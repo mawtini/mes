@@ -292,6 +292,16 @@ export function formatCurrency(val: number): string {
   }).format(val);
 }
 
+/** Price per kg / pcs. Packaging can cost less than a cent, so show up to 4 decimals. */
+export function formatUnitCost(val: number): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  }).format(val);
+}
+
 /** Sort lots First-Expired-First-Out; lots without an Expired date go last. */
 export function compareExpiryFefo(
   a: { expiryDate: string },

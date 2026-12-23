@@ -20,11 +20,12 @@ import type {
   RecipeProcessParameter,
   RoutingStep,
   RolePermissionMatrix,
+  Material,
   RawMaterialLot,
   UnitOfMeasure,
   UserRole,
 } from '../types';
-import { normalizeUnit, UNITS_OF_MEASURE } from '../types';
+import { baseUnitFor, normalizeUnit, UNITS_OF_MEASURE } from '../types';
 import {
   buildCategoryProcessParameters,
   buildDefaultCategoryParameterPresets,
@@ -57,6 +58,7 @@ interface FormulasViewProps {
   categoryParameterPresets?: CategoryParameterPresetMap;
   formulas: FormulaBOM[];
   /** Raw lots, for the BOM material code dropdown. */
+  materials?: Material[];
   rawMaterials?: RawMaterialLot[];
   onNotify: (msg: string) => void;
 }
@@ -142,11 +144,16 @@ export function FormulasView({
   productCategories = ['Sauce', 'Syrup', 'Powder'],
   categoryParameterPresets,
   formulas,
+  materials = [],
   rawMaterials = [],
   onNotify,
 }: FormulasViewProps) {
-  // Material codes for BOM lines: from Lot Inventory and from existing formulas.
+  // Material codes for BOM lines: the Raw Materials & Packaging list. Until that list is
+  // filled in, codes come from Lot Inventory and existing formulas.
   const materialOptions = useMemo(() => {
+    if (materials.length > 0) {
+      return materials.map((m) => ({ code: m.code, name: m.name, category: m.category }));
+    }
     const byCode = new Map<string, string>();
     for (const lot of rawMaterials) {
       const code = lot.materialCode.trim();
@@ -159,9 +166,9 @@ export function FormulasView({
       }
     }
     return [...byCode.entries()]
-      .map(([code, name]) => ({ code, name }))
+      .map(([code, name]) => ({ code, name, category: undefined }))
       .sort((a, b) => a.code.localeCompare(b.code));
-  }, [rawMaterials, formulas]);
+  }, [materials, rawMaterials, formulas]);
   const unitSuggestions = useMemo(() => {
     const set = new Set<string>(UNITS_OF_MEASURE);
     for (const lot of rawMaterials) if (lot.unit) set.add(normalizeUnit(lot.unit));
@@ -1609,11 +1616,14 @@ export function FormulasView({
                       const code = e.target.value;
                       const match = materialOptions.find((m) => m.code === code);
                       const next = [...ingredients];
-                      // Fill in the name only; unit and quantity stay as entered.
+                      // Items from the list are always counted in kg (raw) or pcs (packaging).
                       next[idx] = {
                         ...ing,
                         materialCode: code,
                         materialName: match ? match.name : ing.materialName,
+                        ...(match?.category
+                          ? { category: match.category, unit: baseUnitFor(match.category) }
+                          : {}),
                       };
                       setIngredients(next);
                     }}
@@ -1690,7 +1700,7 @@ export function FormulasView({
               </datalist>
               {materialOptions.length === 0 && (
                 <p className="text-[11px] text-amber-700">
-                  No material codes yet. Receive the material in Lot Inventory first.
+                  No materials yet. An Admin adds them in Raw Materials &amp; Packaging.
                 </p>
               )}
             </div>

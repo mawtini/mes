@@ -75,6 +75,7 @@ export type ActiveTab =
   | 'overview'
   | 'batches'
   | 'inventory'
+  | 'materials'
   | 'batch-check'
   | 'lines-machines'
   | 'formulas'
@@ -213,6 +214,37 @@ export interface FormulaBOM {
   updatedAt?: string | Date;
 }
 
+/** One way a material is delivered, e.g. { unit: 'BOX', quantity: 9 } = 1 BOX is 9 kg. */
+export interface MaterialPackSize {
+  unit: string;
+  /** How many base units (kg or pcs) are in one pack. */
+  quantity: number;
+}
+
+/** An item in the Raw Materials & Packaging list (managed by Admin). */
+export interface Material {
+  id: string;
+  ownerId: string;
+  code: string;
+  name: string;
+  category: MaterialCategory;
+  /** Optional group, e.g. Cocoa, Sugar, Bottle. */
+  materialType: string;
+  packSizes: MaterialPackSize[];
+  createdAt?: string | Date;
+  updatedAt?: string | Date;
+}
+
+export type MaterialInput = Pick<
+  Material,
+  'code' | 'name' | 'category' | 'materialType' | 'packSizes'
+>;
+
+/** Stock and BOMs count raw materials in kg and packaging in pcs. */
+export function baseUnitFor(category: MaterialCategory): 'kg' | 'pcs' {
+  return category === 'Packaging' ? 'pcs' : 'kg';
+}
+
 export interface RawMaterialLot {
   id: string;
   ownerId: string;
@@ -230,6 +262,13 @@ export interface RawMaterialLot {
   expiryDate: string;
   storageZone: string;
   status: RawLotStatus;
+  /** What was written on the DO, before conversion (e.g. 5 BOX of 9 kg). */
+  receivedQty?: number | null;
+  receivedUnit?: string;
+  packSize?: number | null;
+  /** True until Admin enters the price from the invoice. */
+  pricePending?: boolean;
+  invoiceNumber?: string;
   /** Receiving Inspection Record fields (lotNumber holds the DO/Invoice Number). */
   receivedDate?: string;
   batchNumber?: string | null;
@@ -701,6 +740,7 @@ export interface WorkspaceSnapshot {
   profile: UserProfile;
   formulas: FormulaBOM[];
   rawMaterials: RawMaterialLot[];
+  materials: Material[];
   batches: ProductionBatch[];
   finishedGoods: FinishedGoodLot[];
   sensors: ThermalSensor[];

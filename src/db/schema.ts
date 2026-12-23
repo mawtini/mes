@@ -8,6 +8,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
 } from 'drizzle-orm/pg-core';
 import type {
   AllocatedMaterialRecord,
@@ -20,6 +21,7 @@ import type {
   FinishedGoodShipment,
   IssuedMaterialRecord,
   MachineParameterSetting,
+  MaterialPackSize,
   ProcessCheckRecord,
   RecipeProcessParameter,
   RolePermissionMatrix,
@@ -119,6 +121,27 @@ export const formulas = pgTable('formulas', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
+/** Raw Materials & Packaging list, managed by Admin. Stock is counted in kg or pcs. */
+export const materials = pgTable(
+  'materials',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id')
+      .references(() => users.uid, { onDelete: 'cascade' })
+      .notNull(),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    /** 'Ingredient' (kg) | 'Packaging' (pcs) */
+    category: text('category').notNull(),
+    materialType: text('material_type').notNull().default(''),
+    /** e.g. [{ unit: 'BOX', quantity: 9 }] = 1 BOX is 9 kg */
+    packSizes: jsonb('pack_sizes').$type<MaterialPackSize[]>().notNull().default([]),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [unique('materials_owner_code_unique').on(t.ownerId, t.code)]
+);
+
 export const rawMaterials = pgTable('raw_materials', {
   id: text('id').primaryKey(),
   ownerId: text('owner_id')
@@ -153,6 +176,13 @@ export const rawMaterials = pgTable('raw_materials', {
   approvedBy: text('approved_by').notNull().default(''),
   lorryPlateNo: text('lorry_plate_no').notNull().default(''),
   remark: text('remark').notNull().default(''),
+  // As written on the DO, before conversion to kg / pcs (null on older lots).
+  receivedQty: doublePrecision('received_qty'),
+  receivedUnit: text('received_unit').notNull().default(''),
+  packSize: doublePrecision('pack_size'),
+  // True until Admin enters the price from the invoice.
+  pricePending: boolean('price_pending').notNull().default(false),
+  invoiceNumber: text('invoice_number').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

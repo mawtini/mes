@@ -11,6 +11,7 @@ import {
   formulas,
   productionLines,
   rawLotDocuments,
+  materials,
   rawMaterials,
   sensorMaintenanceLogs,
   sensors,
@@ -67,6 +68,7 @@ import type {
   ProductionBatch,
   ProductionLineMachine,
   QcStatus,
+  Material,
   RawMaterialLot,
   RawLotDocType,
   RawLotDocument,
@@ -86,8 +88,9 @@ import type {
   WmsImportResult,
   WorkspaceSnapshot,
 } from '../types.ts';
-import { MAX_BOM_LINES, normalizeUnit, RAW_LOT_DOC_MAX_BYTES, RAW_LOT_DOC_MAX_PER_TYPE } from '../types.ts';
+import { baseUnitFor, MAX_BOM_LINES, normalizeUnit, RAW_LOT_DOC_MAX_BYTES, RAW_LOT_DOC_MAX_PER_TYPE } from '../types.ts';
 import {
+  areUnitsCompatible,
   calculateBomAvailability,
   calculateExpiryDate,
   convertQuantity,
@@ -163,14 +166,14 @@ export async function getActorContextDb(
   };
 }
 
-type DbOrTx = Parameters<Parameters<typeof db.transaction>[0]>[0] | typeof db;
+export type DbOrTx = Parameters<Parameters<typeof db.transaction>[0]>[0] | typeof db;
 
 /** For server routes that need to record an action (e.g. user account changes). */
 export async function writeAuditLogDb(entry: Parameters<typeof writeAuditLog>[1]): Promise<void> {
   await writeAuditLog(db, entry);
 }
 
-async function writeAuditLog(
+export async function writeAuditLog(
   executor: DbOrTx,
   entry: {
     ownerId: string;
@@ -223,7 +226,7 @@ function assertClosedBatchEditable(
   return { isClosedOverride: true, overrideReason: reason };
 }
 
-function makeSafeId(prefix: string): string {
+export function makeSafeId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 8);
   return `${prefix}-${Date.now().toString(36)}-${rand}`.replace(/[^a-zA-Z0-9_-]/g, '');
 }
@@ -755,6 +758,7 @@ export async function getWorkspaceSnapshot(
       initialCheckRows,
       initialLineRows,
       auditRows,
+      materialRows,
     ] = await Promise.all([
       db
         .select()
@@ -808,6 +812,11 @@ export async function getWorkspaceSnapshot(
         .where(eq(auditLogs.ownerId, uid))
         .orderBy(desc(auditLogs.createdAt))
         .limit(500),
+      db
+        .select()
+        .from(materials)
+        .where(eq(materials.ownerId, uid))
+        .orderBy(asc(materials.code)),
     ]);
 
     let maintenanceRows = initialMaintenanceRows;
@@ -907,6 +916,7 @@ export async function getWorkspaceSnapshot(
         rawRows as unknown as RawMaterialLot[],
         await listRawLotDocumentsDb(uid)
       ),
+      materials: materialRows as unknown as Material[],
       batches: batchRows as unknown as ProductionBatch[],
       finishedGoods: fgRows as unknown as FinishedGoodLot[],
       sensors: sensorRows as unknown as ThermalSensor[],
@@ -1167,7 +1177,7 @@ export async function deleteFormulaVersionDb(
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-function cleanText(value: unknown, max: number): string {
+export function cleanText(value: unknown, max: number): string {
   return String(value ?? '').trim().slice(0, max);
 }
 
@@ -1215,46 +1225,38 @@ function cleanReceivingInspection(input: Partial<ReceivingInspectionInput>) {
   };
 }
 
+/**
+ * Saves a delivery. Operations choose the material from the Admin's list and enter the
+ * quantity as written on the DO; stock is saved in kg (raw materials) or pcs (packaging).
+ * There is no price here: Admin enters it when the invoice arrives.
+ */
 export async function receiveRawMaterialLotDb(
   ownerId: string,
   input: {
-    /** DO/Invoice Number (stored in lot_number; may repeat across lots). */
+    /** DO Number (stored in lot_number; may repeat across lots). */
     lotNumber: string;
-    materialCode: string;
-    materialName: string;
-    /** Ingredient or Packaging, chosen on the form. */
-    category?: MaterialCategory;
-    unit: UnitOfMeasure;
-    quantityInitial: number;
+    materialId: string;
+    /** Quantity and unit as written on the DO. */
+    receivedQty: number;
+    receivedUnit: UnitOfMeasure;
+    /** Which pack size of that unit; not needed for kg / pcs. */
+    packSize?: number | null;
     supplier: string;
     expiryDate?: string;
-    /** Cost per unit, as entered on the form. */
-    unitCost: number;
   } & Partial<ReceivingInspectionInput>
 ): Promise<string> {
   const doNumber = cleanText(input.lotNumber, 64);
-  const materialCode = cleanText(input.materialCode, 40).toUpperCase();
-  const materialName = cleanText(input.materialName, 120);
   const supplier = cleanText(input.supplier, 100);
-  const qty = Number(input.quantityInitial);
-  if (!doNumber) throw new ValidationError('DO/Invoice Number is required.');
-  if (!materialCode) throw new ValidationError('Material Code is required.');
-  if (!materialName) throw new ValidationError('Raw material is required.');
-  if (!supplier) throw new ValidationError('Supplier is required.');
-  if (!Number.isFinite(qty) || qty <= 0) {
-    throw new ValidationError('Quantity must be more than 0.');
+  const receivedQty = Number(input.receivedQty);
+  if (!doNumber) throw new ValidationError('DO Number is required.');
+  if (!input.materialId) {
+    throw new ValidationError(
+      'Choose the material from the list. If there is no list, refresh the page (Ctrl+F5).'
+    );
   }
-  const unit = normalizeUnit(input.unit);
-  if (!unit) throw new ValidationError('Unit is required (e.g. kg, CTN, BAG).');
-  const unitCostInput = Number(input.unitCost);
-  if (
-    input.unitCost === undefined ||
-    input.unitCost === null ||
-    String(input.unitCost).trim() === '' ||
-    !Number.isFinite(unitCostInput) ||
-    unitCostInput < 0
-  ) {
-    throw new ValidationError('Unit Cost is required (0 or more).');
+  if (!supplier) throw new ValidationError('Supplier is required.');
+  if (!Number.isFinite(receivedQty) || receivedQty <= 0) {
+    throw new ValidationError('Quantity must be more than 0.');
   }
   const expiryDate = cleanOptionalDate(input.expiryDate, 'Expired date');
   const inspection = cleanReceivingInspection(input);
@@ -1263,54 +1265,149 @@ export async function receiveRawMaterialLotDb(
 
   const lotId = makeSafeId('rm');
   try {
-    // Category comes from the form. Reorder Level is not on the receiving record:
-    // reuse it from the latest lot of the same material, if there is one.
-    // (Older clients that send no category fall back to the previous lot's category.)
+    const [material] = await db
+      .select()
+      .from(materials)
+      .where(and(eq(materials.id, String(input.materialId)), eq(materials.ownerId, ownerId)));
+    if (!material) {
+      throw new ValidationError('This material is no longer in the list. Choose it again.');
+    }
+    const category = material.category as MaterialCategory;
+    const unit = baseUnitFor(category);
+    const receivedUnit = normalizeUnit(input.receivedUnit);
+    // The pack size must be one that Admin has set.
+    const packSize =
+      receivedUnit === unit
+        ? 1
+        : material.packSizes.find(
+            (p) => p.unit === receivedUnit && p.quantity === Number(input.packSize)
+          )?.quantity;
+    if (!packSize) {
+      throw new ValidationError(
+        `${receivedUnit || 'This unit'} is not set up for ${material.code}. Ask an Admin to add the pack size.`
+      );
+    }
+    const qty = Number((receivedQty * packSize).toFixed(3));
+    if (qty <= 0) throw new ValidationError('Quantity is too small.');
+
+    // Reorder Level is not on the receiving record: reuse it from the latest lot of the
+    // same material, if that lot is counted in the same unit.
     const [previous] = await db
-      .select({
-        category: rawMaterials.category,
-        reorderLevel: rawMaterials.reorderLevel,
-      })
+      .select({ unit: rawMaterials.unit, reorderLevel: rawMaterials.reorderLevel })
       .from(rawMaterials)
-      .where(and(eq(rawMaterials.ownerId, ownerId), eq(rawMaterials.materialCode, materialCode)))
+      .where(and(eq(rawMaterials.ownerId, ownerId), eq(rawMaterials.materialCode, material.code)))
       .orderBy(desc(rawMaterials.createdAt))
       .limit(1);
-    const requested = String(input.category ?? '').trim().toLowerCase();
-    const category: MaterialCategory =
-      requested === 'packaging'
-        ? 'Packaging'
-        : requested === 'ingredient'
-          ? 'Ingredient'
-          : previous?.category === 'Packaging'
-            ? 'Packaging'
-            : 'Ingredient';
-    const reorder = Math.max(0, Number(previous?.reorderLevel ?? 0) || 0);
-    const unitCost = Number(unitCostInput.toFixed(4));
-    const status = deriveRawLotStatus(qty, reorder, expiryDate);
+    const reorder = previous?.unit === unit ? Math.max(0, previous.reorderLevel) : 0;
 
     await db.insert(rawMaterials).values({
       id: lotId,
       ownerId,
       lotNumber: doNumber,
-      materialCode,
-      materialName,
+      materialCode: material.code,
+      materialName: material.name,
       category,
       unit,
       quantityInitial: qty,
       quantityAvailable: qty,
+      receivedQty,
+      receivedUnit,
+      packSize,
       reorderLevel: reorder,
-      unitCost,
+      unitCost: 0,
+      pricePending: true,
       supplier,
       expiryDate,
       storageZone: '',
-      status,
+      status: deriveRawLotStatus(qty, reorder, expiryDate),
       ...inspection,
     });
     return lotId;
   } catch (error) {
+    if (error instanceof ValidationError) throw error;
     console.error('Failed to receive raw material lot:', error);
     throw new Error('Unable to save incoming raw material lot.', { cause: error });
   }
+}
+
+/**
+ * Converts an issued / allocated quantity to the lot's unit. Lots converted to kg / pcs by
+ * Admin can have older records in the unit they were delivered in.
+ */
+export function recordQtyInLotUnit(
+  qty: number,
+  unit: UnitOfMeasure,
+  lot: { unit: string; receivedUnit: string; packSize: number | null }
+): number {
+  const clean = Math.max(0, Number(qty) || 0);
+  if (!areUnitsCompatible(unit, lot.unit) && lot.packSize && normalizeUnit(unit) === lot.receivedUnit) {
+    return clean * lot.packSize;
+  }
+  return convertQuantity(clean, unit, lot.unit);
+}
+
+/**
+ * Sets a lot's price and recalculates every batch that used the lot, including the cost
+ * of its finished goods. Returns how many batches changed.
+ */
+export async function applyLotUnitCost(
+  tx: DbOrTx,
+  ownerId: string,
+  lot: typeof rawMaterials.$inferSelect,
+  unitCost: number,
+  actor: ActorContext
+): Promise<number> {
+  await tx
+    .update(rawMaterials)
+    .set({ unitCost, pricePending: false, updatedAt: new Date() })
+    .where(and(eq(rawMaterials.id, lot.id), eq(rawMaterials.ownerId, ownerId)));
+
+  const usedBy = await tx
+    .select()
+    .from(batches)
+    .where(
+      and(
+        eq(batches.ownerId, ownerId),
+        sql`${batches.issuedMaterials} @> ${JSON.stringify([{ lotId: lot.id }])}::jsonb`
+      )
+    )
+    .for('update');
+
+  let changed = 0;
+  for (const batch of usedBy) {
+    const issuedMaterials = batch.issuedMaterials.map((m) =>
+      m.lotId === lot.id
+        ? { ...m, cost: Number((recordQtyInLotUnit(m.actualQty, m.unit, lot) * unitCost).toFixed(2)) }
+        : m
+    );
+    const materialCost = Number(issuedMaterials.reduce((sum, m) => sum + m.cost, 0).toFixed(2));
+    if (materialCost === batch.materialCost) continue;
+    const totalCost = materialCost + batch.laborCost + batch.overheadCost;
+    const denominator = batch.goodQty > 0 ? batch.goodQty : batch.plannedQty;
+    const batchUnitCost = denominator > 0 ? Number((totalCost / denominator).toFixed(2)) : 0;
+
+    await tx
+      .update(batches)
+      .set({ issuedMaterials, materialCost, unitCost: batchUnitCost, updatedAt: new Date() })
+      .where(eq(batches.id, batch.id));
+    await tx
+      .update(finishedGoods)
+      .set({ unitCost: batchUnitCost, updatedAt: new Date() })
+      .where(and(eq(finishedGoods.batchId, batch.id), eq(finishedGoods.ownerId, ownerId)));
+    await writeAuditLog(tx, {
+      ownerId,
+      actor,
+      action: 'UPDATE_MATERIAL_PRICE',
+      entityType: 'batch',
+      entityId: batch.id,
+      batchId: batch.id,
+      oldValue: { materialCost: batch.materialCost, unitCost: batch.unitCost },
+      newValue: { materialCost, unitCost: batchUnitCost },
+      reason: `Price of ${lot.materialCode} (DO ${lot.lotNumber}) set to ${unitCost} per ${lot.unit}`,
+    });
+    changed++;
+  }
+  return changed;
 }
 
 export async function replenishRawMaterialLotDb(
@@ -1337,6 +1434,7 @@ export async function replenishRawMaterialLotDb(
   }
 }
 
+/** Changes stock and receiving details. Name, category and price are Admin's (src/db/materials.ts). */
 export async function adjustRawMaterialLotDb(
   ownerId: string,
   lotId: string,
@@ -1344,11 +1442,7 @@ export async function adjustRawMaterialLotDb(
     mode: 'add' | 'deduct' | 'set';
     quantity: number;
     lotNumber?: string;
-    /** Corrects a misspelled material name on this lot. */
-    materialName?: string;
-    category?: MaterialCategory;
     reorderLevel?: number;
-    unitCost?: number;
     supplier?: string;
     expiryDate?: string;
     storageZone?: string;
@@ -1379,25 +1473,10 @@ export async function adjustRawMaterialLotDb(
       input.lotNumber !== undefined
         ? input.lotNumber.trim().slice(0, 64) || existing.lotNumber
         : existing.lotNumber;
-    const nextMaterialName =
-      input.materialName !== undefined
-        ? cleanText(input.materialName, 120) || existing.materialName
-        : existing.materialName;
-    const requestedCategory = String(input.category ?? '').trim().toLowerCase();
-    const nextCategory: MaterialCategory =
-      requestedCategory === 'packaging'
-        ? 'Packaging'
-        : requestedCategory === 'ingredient'
-          ? 'Ingredient'
-          : (existing.category as MaterialCategory);
     const nextReorder =
       input.reorderLevel !== undefined && Number.isFinite(Number(input.reorderLevel))
         ? Math.max(0, Number(input.reorderLevel))
         : existing.reorderLevel;
-    const nextUnitCost =
-      input.unitCost !== undefined && Number.isFinite(Number(input.unitCost))
-        ? Math.max(0, Number(input.unitCost))
-        : existing.unitCost;
     const nextSupplier =
       input.supplier !== undefined
         ? input.supplier.trim().slice(0, 100) || existing.supplier
@@ -1448,11 +1527,8 @@ export async function adjustRawMaterialLotDb(
       .update(rawMaterials)
       .set({
         lotNumber: nextLotNumber,
-        materialName: nextMaterialName,
-        category: nextCategory,
         quantityAvailable: nextQty,
         reorderLevel: nextReorder,
-        unitCost: nextUnitCost,
         supplier: nextSupplier,
         expiryDate: nextExpiry,
         storageZone: nextZone,
@@ -2520,10 +2596,10 @@ export async function updateIssuedMaterialLotDb(
         .where(and(eq(rawMaterials.id, prevRecord.lotId), eq(rawMaterials.ownerId, ownerId)));
 
       if (prevRawLot) {
-        const prevDeductInLotUnit = convertQuantity(
-          Math.max(0, Number(prevRecord.actualQty) || 0),
-          prevRecord.unit as UnitOfMeasure,
-          prevRawLot.unit as UnitOfMeasure
+        const prevDeductInLotUnit = recordQtyInLotUnit(
+          prevRecord.actualQty,
+          prevRecord.unit,
+          prevRawLot
         );
         const restoredAvail = Number((prevRawLot.quantityAvailable + prevDeductInLotUnit).toFixed(3));
         await tx
@@ -5978,6 +6054,10 @@ export async function importWmsRawMaterialsDb(
   mode: 'set' | 'add' = 'set'
 ): Promise<WmsImportResult> {
   const effectiveActor = actor || defaultActor(ownerId);
+  // It sets materials, units and prices, which only Admin may change.
+  if (effectiveActor.role !== 'admin') {
+    throw new ForbiddenError('Only an Admin can import raw material lots.');
+  }
   const rows = Array.isArray(items) ? items : [];
   if (rows.length === 0) {
     throw new ValidationError('No raw material rows supplied for WMS/CSV import.');
@@ -6023,6 +6103,8 @@ export async function importWmsRawMaterialsDb(
             ? 'Packaging'
             : 'Ingredient';
         const existing = byLotNumber.get(key);
+        // No price in the file: keep the lot's price, or leave a new lot waiting for one.
+        const importedCost = Math.max(0, Number(item.unitCost ?? 0) || 0);
         const reorderLevel = Math.max(
           0,
           Number(item.reorderLevel ?? existing?.reorderLevel ?? 50) || 0
@@ -6056,7 +6138,6 @@ export async function importWmsRawMaterialsDb(
               quantityInitial: nextInitial,
               quantityAvailable: nextAvail,
               reorderLevel,
-              unitCost: Math.max(0, Number(item.unitCost ?? existing.unitCost) || 0),
               supplier: String(item.supplier || existing.supplier || 'CSV / WMS Import').trim().slice(0, 120),
               expiryDate,
               storageZone: String(item.storageZone || existing.storageZone || 'Raw Receiving Dock').trim().slice(0, 80),
@@ -6064,8 +6145,18 @@ export async function importWmsRawMaterialsDb(
               updatedAt: new Date(),
             })
             .where(and(eq(rawMaterials.id, existing.id), eq(rawMaterials.ownerId, ownerId)));
+          if (importedCost > 0 && importedCost !== existing.unitCost) {
+            await applyLotUnitCost(
+              tx,
+              ownerId,
+              { ...existing, unit: safeUnit },
+              importedCost,
+              effectiveActor
+            );
+          }
           byLotNumber.set(key, {
             ...existing,
+            unitCost: importedCost || existing.unitCost,
             materialCode,
             materialName,
             category: safeCategory,
@@ -6094,7 +6185,8 @@ export async function importWmsRawMaterialsDb(
             quantityAvailable: qtyAvail,
             quantityAllocated: 0,
             reorderLevel,
-            unitCost: Math.max(0, Number(item.unitCost ?? 0) || 0),
+            unitCost: importedCost,
+            pricePending: importedCost === 0,
             supplier: String(item.supplier || 'CSV / WMS Import').trim().slice(0, 120),
             expiryDate,
             storageZone: String(item.storageZone || 'Raw Receiving Dock').trim().slice(0, 80),
@@ -6120,7 +6212,7 @@ export async function importWmsRawMaterialsDb(
       return { createdCount, updatedCount, skippedCount, errors };
     });
   } catch (error) {
-    if (error instanceof ValidationError) throw error;
+    if (error instanceof ValidationError || error instanceof ForbiddenError) throw error;
     console.error('Failed to import raw materials:', error);
     throw new Error('Unable to import raw material stock.', { cause: error });
   }

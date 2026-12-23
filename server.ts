@@ -78,6 +78,14 @@ import {
   upsertProductionLineDb,
   upsertThermalSensorDb,
 } from './src/db/repository.ts';
+import {
+  convertLotToBaseUnitDb,
+  createMaterialDb,
+  deleteMaterialDb,
+  importMaterialsDb,
+  setLotPriceDb,
+  updateMaterialDb,
+} from './src/db/materials.ts';
 import { getApexWmsSyncStatus, kickApexWmsSync, startApexWmsSync } from './src/services/apexWmsSync.ts';
 
 // The person doing the action: their own account and role, with the plant's
@@ -424,6 +432,77 @@ async function startServer() {
       res.json({ formula });
     } catch (error: unknown) {
       handleRouteError(res, error, 'Failed to update recipe process parameters');
+    }
+  });
+
+  // Raw Materials & Packaging list: everyone can choose from it, only Admin can change it
+  // (checked in src/db/materials.ts).
+  app.post('/api/materials', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const material = await createMaterialDb(req.user!.uid, req.body || {}, await resolveActor(req));
+      res.status(201).json({ material });
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to add material');
+    }
+  });
+
+  app.post('/api/materials/import', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      res.json(await importMaterialsDb(req.user!.uid, req.body?.items, await resolveActor(req)));
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to import materials');
+    }
+  });
+
+  app.patch('/api/materials/:id', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const material = await updateMaterialDb(
+        req.user!.uid,
+        String(req.params.id),
+        req.body || {},
+        await resolveActor(req)
+      );
+      res.json({ material });
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to update material');
+    }
+  });
+
+  app.delete('/api/materials/:id', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      await deleteMaterialDb(req.user!.uid, String(req.params.id), await resolveActor(req));
+      res.json({ ok: true });
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to delete material');
+    }
+  });
+
+  // Price from the invoice, and converting older lots to kg / pcs: Admin only.
+  app.patch('/api/raw-materials/:id/price', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const result = await setLotPriceDb(
+        req.user!.uid,
+        String(req.params.id),
+        req.body || {},
+        await resolveActor(req)
+      );
+      res.json(result);
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to save the price');
+    }
+  });
+
+  app.post('/api/raw-materials/:id/convert', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const lot = await convertLotToBaseUnitDb(
+        req.user!.uid,
+        String(req.params.id),
+        req.body?.packSize ?? null,
+        await resolveActor(req)
+      );
+      res.json({ lot });
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to convert the lot');
     }
   });
 

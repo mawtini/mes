@@ -14,15 +14,17 @@ import {
   X,
 } from 'lucide-react';
 import {
-  normalizeUnit,
-  UNITS_OF_MEASURE,
+  baseUnitFor,
   type FinishedGoodLot,
+  type Material,
   type MaterialCategory,
   type RawMaterialLot,
   type ReceivingInspectionInput,
-  type UnitOfMeasure,
+  type UserRole,
   type WmsConnectorConfig,
 } from '../types';
+import { ConvertLotModal, LotPriceModal } from './LotAdminModals';
+import { MaterialPicker } from './MaterialPicker';
 import {
   emptyReceivingInspection,
   failedInspectionItems,
@@ -40,7 +42,7 @@ import {
   RawLotDocumentsManager,
   type PendingDocuments,
 } from './RawLotDocumentFields';
-import { daysUntil, formatCurrency } from '../utils/units';
+import { daysUntil, formatCurrency, formatUnitCost } from '../utils/units';
 import {
   parseRawMaterialCsv,
   RAW_MATERIAL_CSV_TEMPLATE,
@@ -67,6 +69,8 @@ import {
 
 interface InventoryViewProps {
   ownerId: string;
+  userRole: UserRole;
+  materials: Material[];
   rawMaterials: RawMaterialLot[];
   finishedGoods: FinishedGoodLot[];
   wmsConfig?: WmsConnectorConfig;
@@ -76,12 +80,19 @@ interface InventoryViewProps {
 
 export function InventoryView({
   ownerId,
+  userRole,
+  materials,
   rawMaterials,
   finishedGoods,
   wmsConfig,
   onOpenAdminSettings,
   onNotify,
 }: InventoryViewProps) {
+  // Only Admin enters prices, converts lots and imports them (also checked on the server).
+  const isAdmin = userRole === 'admin';
+  const [pricingLot, setPricingLot] = useState<RawMaterialLot | null>(null);
+  const [convertingLot, setConvertingLot] = useState<RawMaterialLot | null>(null);
+  const [pendingOnly, setPendingOnly] = useState(false);
   const [subTab, setSubTab] = useState<'raw' | 'finished'>('raw');
   const wmsFileInputRef = useRef<HTMLInputElement | null>(null);
   const csvModalInputRef = useRef<HTMLInputElement | null>(null);
@@ -98,10 +109,7 @@ export function InventoryView({
   const [adjustMode, setAdjustMode] = useState<'add' | 'deduct' | 'set'>('add');
   const [adjustQty, setAdjustQty] = useState('100');
   const [editLotNumber, setEditLotNumber] = useState('');
-  const [editMaterialName, setEditMaterialName] = useState('');
-  const [editCategory, setEditCategory] = useState<MaterialCategory>('Ingredient');
   const [editReorderLevel, setEditReorderLevel] = useState('0');
-  const [editUnitCost, setEditUnitCost] = useState('0');
   const [editExpiryDate, setEditExpiryDate] = useState('');
   const [editSupplier, setEditSupplier] = useState('');
   const [editStorageZone, setEditStorageZone] = useState('');
@@ -118,13 +126,12 @@ export function InventoryView({
   const [busy, setBusy] = useState(false);
 
   // Receive raw lot form (RECEIVING INSPECTION RECORD, ML-PD-FRM-15).
-  // lotNumber holds the DO/Invoice Number.
+  // lotNumber holds the DO Number. The quantity is as written on the DO; the server
+  // converts it to kg / pcs.
   const [lotNumber, setLotNumber] = useState('');
-  const [materialCode, setMaterialCode] = useState('');
-  const [materialName, setMaterialName] = useState('');
-  const [category, setCategory] = useState<MaterialCategory>('Ingredient');
-  const [unit, setUnit] = useState<string>('');
-  const [unitCost, setUnitCost] = useState('');
+  const [material, setMaterial] = useState<Material | null>(null);
+  /** Chosen unit: '' = none yet, 'base' = kg / pcs, otherwise the index in packSizes. */
+  const [unitChoice, setUnitChoice] = useState('');
   const [qtyInitial, setQtyInitial] = useState('');
   const [supplier, setSupplier] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
@@ -138,27 +145,27 @@ export function InventoryView({
   const docsLot = docsLotId ? (rawMaterials.find((l) => l.id === docsLotId) ?? null) : null;
   const patchInspection = (patch: Partial<ReceivingInspectionInput>) =>
     setInspection((prev) => ({ ...prev, ...patch }));
-  const knownMaterials = useMemo(() => {
-    const byCode = new Map<string, RawMaterialLot>();
-    for (const lot of rawMaterials) {
-      if (!byCode.has(lot.materialCode)) byCode.set(lot.materialCode, lot);
-    }
-    return [...byCode.values()].sort((a, b) => a.materialCode.localeCompare(b.materialCode));
-  }, [rawMaterials]);
+  const baseUnit = material ? baseUnitFor(material.category) : 'kg';
+  const chosenPack = !material
+    ? undefined
+    : unitChoice === 'base'
+      ? { unit: baseUnit as string, quantity: 1 }
+      : unitChoice === ''
+        ? undefined
+        : material.packSizes[Number(unitChoice)];
+  const convertedQty = chosenPack
+    ? Number((Number(qtyInitial) * chosenPack.quantity).toFixed(3))
+    : 0;
 
-  const unitSuggestions = useMemo(() => {
-    const set = new Set<string>(UNITS_OF_MEASURE);
-    for (const lot of rawMaterials) if (lot.unit) set.add(normalizeUnit(lot.unit));
-    return [...set];
-  }, [rawMaterials]);
+  function chooseMaterial(next: Material | null) {
+    setMaterial(next);
+    // With pack sizes, Operations picks the one on the DO; without, only kg / pcs is possible.
+    setUnitChoice(next && next.packSizes.length === 0 ? 'base' : '');
+  }
 
   function resetReceiveForm() {
     setLotNumber('');
-    setMaterialCode('');
-    setMaterialName('');
-    setCategory('Ingredient');
-    setUnit('');
-    setUnitCost('');
+    chooseMaterial(null);
     setQtyInitial('');
     setSupplier('');
     setExpiryDate('');
@@ -168,19 +175,22 @@ export function InventoryView({
     setReceiveError(null);
   }
 
+  function materialFor(lot: RawMaterialLot): Material | null {
+    return materials.find((m) => m.code.toLowerCase() === lot.materialCode.toLowerCase()) ?? null;
+  }
+
+  /** Lots from before the materials list can be in CTN, BAG… or have a code in other capitals. */
+  function needsConversion(lot: RawMaterialLot): boolean {
+    const listed = materialFor(lot);
+    return (
+      lot.unit !== baseUnitFor((listed ?? lot).category) ||
+      Boolean(listed && listed.code !== lot.materialCode)
+    );
+  }
+
   function openReceiveModal() {
     resetReceiveForm();
     setShowReceiveModal(true);
-  }
-
-  function handleMaterialCodeChange(code: string) {
-    setMaterialCode(code);
-    const known = knownMaterials.find((m) => m.materialCode.toUpperCase() === code.trim().toUpperCase());
-    if (known) {
-      if (!materialName.trim()) setMaterialName(known.materialName);
-      setUnit(known.unit);
-      setCategory(known.category === 'Packaging' ? 'Packaging' : 'Ingredient');
-    }
   }
 
   // Shipment form
@@ -195,6 +205,7 @@ export function InventoryView({
     const q = search.trim().toLowerCase();
     return rawMaterials.filter((lot) => {
       if (categoryFilter !== 'All' && lot.category !== categoryFilter) return false;
+      if (pendingOnly && !lot.pricePending) return false;
       if (!q) return true;
       return (
         lot.lotNumber.toLowerCase().includes(q) ||
@@ -205,7 +216,7 @@ export function InventoryView({
         (lot.manufacturer ?? '').toLowerCase().includes(q)
       );
     });
-  }, [rawMaterials, categoryFilter, search]);
+  }, [rawMaterials, categoryFilter, search, pendingOnly]);
 
   const filteredFg = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -219,6 +230,8 @@ export function InventoryView({
       );
     });
   }, [finishedGoods, search]);
+
+  const pendingCount = rawMaterials.filter((l) => l.pricePending).length;
 
   const rawValuation = useMemo(
     () => rawMaterials.reduce((sum, r) => sum + r.quantityAvailable * r.unitCost, 0),
@@ -239,14 +252,12 @@ export function InventoryView({
       setReceiveError('Quantity must be more than 0.');
       return;
     }
-    const cleanUnit = normalizeUnit(unit);
-    if (!cleanUnit) {
-      setReceiveError('Unit is required (e.g. kg, CTN, BAG).');
+    if (!material) {
+      setReceiveError('Choose the material from the list.');
       return;
     }
-    const cost = Number(unitCost);
-    if (unitCost.trim() === '' || !Number.isFinite(cost) || cost < 0) {
-      setReceiveError('Unit Cost is required (0 or more).');
+    if (!chosenPack) {
+      setReceiveError('Choose the unit written on the DO.');
       return;
     }
     setBusy(true);
@@ -254,12 +265,10 @@ export function InventoryView({
     try {
       const lotId = await receiveRawMaterialLot(ownerId, {
         lotNumber,
-        materialCode,
-        materialName,
-        category,
-        unit: cleanUnit,
-        quantityInitial: qty,
-        unitCost: cost,
+        materialId: material.id,
+        receivedQty: qty,
+        receivedUnit: chosenPack.unit,
+        packSize: chosenPack.quantity,
         supplier,
         expiryDate,
         ...inspection,
@@ -288,17 +297,15 @@ export function InventoryView({
         );
       } else {
         onNotify(
-          `Received ${materialName} (DO/Invoice ${lotNumber})` +
+          `Received ${convertedQty.toLocaleString()} ${baseUnit} of ${material.name} (DO ${lotNumber})` +
             (toUpload.length ? ` with ${toUpload.length} document(s).` : '.')
         );
       }
       setPendingDocs(emptyPendingDocuments());
       if (addNext) {
         // Next item on the same delivery: keep the delivery details and sign-off.
-        setMaterialCode('');
-        setMaterialName('');
+        chooseMaterial(null);
         setQtyInitial('');
-        setUnitCost('');
         setExpiryDate('');
         setInspection((prev) => ({ ...prev, batchNumber: '', remark: '' }));
       } else {
@@ -317,10 +324,7 @@ export function InventoryView({
     setAdjustMode('add');
     setAdjustQty(String(Math.max(lot.reorderLevel, 100)));
     setEditLotNumber(lot.lotNumber);
-    setEditMaterialName(lot.materialName);
-    setEditCategory(lot.category === 'Packaging' ? 'Packaging' : 'Ingredient');
     setEditReorderLevel(String(lot.reorderLevel));
-    setEditUnitCost(String(lot.unitCost));
     setEditExpiryDate(lot.expiryDate);
     setEditSupplier(lot.supplier);
     setEditStorageZone(lot.storageZone);
@@ -338,10 +342,6 @@ export function InventoryView({
       setAdjustError('Please enter a valid non-negative quantity.');
       return;
     }
-    if (adjustMode === 'set' && !editMaterialName.trim()) {
-      setAdjustError('Raw material name is required.');
-      return;
-    }
 
     setBusy(true);
     setAdjustError(null);
@@ -352,10 +352,7 @@ export function InventoryView({
         ...(adjustMode === 'set'
           ? {
               lotNumber: editLotNumber,
-              materialName: editMaterialName,
-              category: editCategory,
               reorderLevel: Number(editReorderLevel),
-              unitCost: Number(editUnitCost),
               expiryDate: editExpiryDate,
               supplier: editSupplier,
               storageZone: editStorageZone,
@@ -525,6 +522,7 @@ export function InventoryView({
             {rawMaterials.length} tracked lots ·{' '}
             {rawMaterials.filter((m) => m.status === 'Low' || m.status === 'Depleted').length} below
             reorder
+            {pendingCount > 0 && ` · ${pendingCount} without a price yet (not counted)`}
           </div>
         </div>
         <div className="bg-white border border-slate-200 rounded-lg p-4">
@@ -577,6 +575,20 @@ export function InventoryView({
 
         <div className="flex flex-wrap items-center gap-3">
           {subTab === 'raw' && (
+            <button
+              type="button"
+              onClick={() => setPendingOnly((v) => !v)}
+              aria-pressed={pendingOnly}
+              className={`px-2.5 py-2 text-xs font-medium rounded-lg border whitespace-nowrap ${
+                pendingOnly
+                  ? 'bg-amber-50 border-amber-300 text-amber-800'
+                  : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Price pending ({pendingCount})
+            </button>
+          )}
+          {subTab === 'raw' && (
             <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg">
               {(['All', 'Ingredient', 'Packaging'] as const).map((cat) => (
                 <button
@@ -612,19 +624,21 @@ export function InventoryView({
 
           {subTab === 'raw' && (
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setCsvFileName('');
-                  setCsvParseResult(null);
-                  setCsvImportMode('set');
-                  setShowCsvModal(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 bg-white border border-slate-300 hover:border-teal-600 rounded-md whitespace-nowrap"
-              >
-                <Upload className="w-3.5 h-3.5 text-teal-700" />
-                Import CSV
-              </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCsvFileName('');
+                    setCsvParseResult(null);
+                    setCsvImportMode('set');
+                    setShowCsvModal(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 bg-white border border-slate-300 hover:border-teal-600 rounded-md whitespace-nowrap"
+                >
+                  <Upload className="w-3.5 h-3.5 text-teal-700" />
+                  Import CSV
+                </button>
+              )}
               <button
                 type="button"
                 onClick={openReceiveModal}
@@ -710,9 +724,10 @@ export function InventoryView({
           />
           <button
             type="button"
-            disabled={wmsBusy}
+            disabled={wmsBusy || (subTab === 'raw' && !isAdmin)}
+            title={subTab === 'raw' && !isAdmin ? 'Only an Admin can import raw material lots' : undefined}
             onClick={() => wmsFileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-md"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-md disabled:opacity-45"
           >
             <Upload className="w-3.5 h-3.5" />
             {wmsBusy ? 'Importing...' : 'Import JSON / CSV'}
@@ -776,12 +791,38 @@ export function InventoryView({
                         <div className="font-semibold text-slate-900">
                           {lot.quantityAvailable.toLocaleString()} {lot.unit}
                         </div>
+                        {lot.receivedUnit && lot.receivedUnit !== lot.unit && (
+                          <div className="text-[11px] text-slate-500 whitespace-nowrap">
+                            DO: {lot.receivedQty?.toLocaleString()} {lot.receivedUnit} × {lot.packSize}{' '}
+                            {lot.unit}
+                          </div>
+                        )}
                         <div className="text-[11px] text-slate-500">
                           Reorder at {lot.reorderLevel} {lot.unit}
                         </div>
                       </td>
                       <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-slate-700">
-                        {formatCurrency(lot.unitCost)}/{lot.unit}
+                        {lot.pricePending ? (
+                          <span className="font-sans font-medium text-amber-700 whitespace-nowrap">
+                            Price pending
+                          </span>
+                        ) : (
+                          <>
+                            {formatUnitCost(lot.unitCost)}/{lot.unit}
+                          </>
+                        )}
+                        {lot.invoiceNumber && (
+                          <div className="text-[11px] text-slate-500">Inv {lot.invoiceNumber}</div>
+                        )}
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => setPricingLot(lot)}
+                            className="block ml-auto font-sans font-medium text-teal-700 hover:text-teal-800 whitespace-nowrap"
+                          >
+                            {lot.pricePending ? 'Enter price' : 'Edit price'}
+                          </button>
+                        )}
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-mono text-xs text-slate-900">
@@ -835,6 +876,15 @@ export function InventoryView({
                         >
                           Replenish / Adjust
                         </button>
+                        {isAdmin && needsConversion(lot) && (
+                          <button
+                            type="button"
+                            onClick={() => setConvertingLot(lot)}
+                            className="block ml-auto mt-1 text-xs font-medium text-amber-700 hover:text-amber-800"
+                          >
+                            Convert to {baseUnitFor((materialFor(lot) ?? lot).category)}
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
@@ -1016,7 +1066,7 @@ export function InventoryView({
                     </div>
                     <div className="col-span-2">
                       <label className="block text-xs font-medium text-slate-700 mb-1">
-                        DO/Invoice Number
+                        DO Number
                       </label>
                       <input
                         type="text"
@@ -1038,65 +1088,19 @@ export function InventoryView({
                       className="w-full border border-slate-200 rounded px-2.5 py-1.5 text-sm"
                     />
                   </div>
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="col-span-2">
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
-                        Raw material
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={materialName}
-                        onChange={(e) => setMaterialName(e.target.value)}
-                        placeholder="e.g. FROZEN POMELO PULP"
-                        className="w-full border border-slate-200 rounded px-2.5 py-1.5 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
-                        Material Code
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        list="receive-material-codes"
-                        value={materialCode}
-                        onChange={(e) => handleMaterialCodeChange(e.target.value)}
-                        className="w-full border border-slate-200 rounded px-2.5 py-1.5 text-sm font-mono"
-                      />
-                      <datalist id="receive-material-codes">
-                        {knownMaterials.map((m) => (
-                          <option key={m.materialCode} value={m.materialCode}>
-                            {m.materialName}
-                          </option>
-                        ))}
-                      </datalist>
-                    </div>
-                  </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Category</label>
-                    <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-md w-fit">
-                      {(['Ingredient', 'Packaging'] as const).map((cat) => (
-                        <button
-                          key={cat}
-                          type="button"
-                          onClick={() => setCategory(cat)}
-                          aria-pressed={category === cat}
-                          className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
-                            category === cat
-                              ? 'bg-white text-slate-900 shadow-xs'
-                              : 'text-slate-600 hover:text-slate-900'
-                          }`}
-                        >
-                          {cat}
-                        </button>
-                      ))}
-                    </div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Raw material / Packaging
+                    </label>
+                    <MaterialPicker materials={materials} value={material} onChange={chooseMaterial} />
                   </div>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">Quantity</label>
+                      <label htmlFor="receive-qty" className="block text-xs font-medium text-slate-700 mb-1">
+                        Quantity on DO
+                      </label>
                       <input
+                        id="receive-qty"
                         type="number"
                         step="any"
                         min={0}
@@ -1107,42 +1111,41 @@ export function InventoryView({
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">Unit</label>
-                      <input
-                        type="text"
-                        required
-                        maxLength={16}
-                        list="receive-unit-suggestions"
-                        value={unit}
-                        onChange={(e) => setUnit(e.target.value)}
-                        onBlur={(e) => setUnit(normalizeUnit(e.target.value))}
-                        placeholder="e.g. kg, CTN"
-                        className="w-full border border-slate-200 rounded px-2.5 py-1.5 text-sm font-mono"
-                      />
-                      <datalist id="receive-unit-suggestions">
-                        {unitSuggestions.map((u) => (
-                          <option key={u} value={u} />
-                        ))}
-                      </datalist>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
-                        Unit Cost ($)
+                      <label htmlFor="receive-unit" className="block text-xs font-medium text-slate-700 mb-1">
+                        Unit on DO
                       </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        min={0}
+                      <select
+                        id="receive-unit"
                         required
-                        value={unitCost}
-                        onChange={(e) => setUnitCost(e.target.value)}
-                        className="w-full border border-slate-200 rounded px-2.5 py-1.5 text-sm font-mono"
-                      />
-                      <p className="mt-0.5 text-[10px] text-slate-400">
-                        Per {normalizeUnit(unit) || 'unit'}
-                      </p>
+                        disabled={!material}
+                        value={unitChoice}
+                        onChange={(e) => setUnitChoice(e.target.value)}
+                        className="w-full border border-slate-200 rounded px-2.5 py-1.5 text-sm bg-white disabled:bg-slate-50"
+                      >
+                        <option value="">Select…</option>
+                        {material?.packSizes.map((p, i) => (
+                          <option key={`${p.unit}-${p.quantity}`} value={String(i)}>
+                            {p.unit} ({p.quantity} {baseUnit})
+                          </option>
+                        ))}
+                        {material && <option value="base">{baseUnit}</option>}
+                      </select>
                     </div>
                   </div>
+                  {chosenPack && convertedQty > 0 ? (
+                    <div className="bg-teal-50 border border-teal-200 rounded-md px-3 py-2 text-sm text-slate-800">
+                      {unitChoice !== 'base' &&
+                        `${Number(qtyInitial).toLocaleString()} ${chosenPack.unit} × ${chosenPack.quantity} ${baseUnit} = `}
+                      <span className="font-semibold text-teal-800">
+                        {convertedQty.toLocaleString()} {baseUnit}
+                      </span>{' '}
+                      into stock
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-slate-500">
+                      If the unit on the DO is not listed, ask an Admin to add the pack size.
+                    </p>
+                  )}
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-slate-700 mb-1">
@@ -1236,7 +1239,7 @@ export function InventoryView({
                   type="submit"
                   value="next"
                   disabled={busy}
-                  title="Save, then enter the next item on the same DO/Invoice"
+                  title="Save, then enter the next item on the same DO"
                   className="px-4 py-2 text-xs font-medium text-teal-800 border border-teal-700 hover:bg-teal-50 rounded-md"
                 >
                   Save &amp; Add Next Item
@@ -1488,43 +1491,6 @@ export function InventoryView({
 
               {adjustMode === 'set' && (
                 <div className="space-y-3 pt-2 border-t border-slate-100">
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="col-span-2">
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
-                        Raw material
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        maxLength={120}
-                        value={editMaterialName}
-                        onChange={(e) => setEditMaterialName(e.target.value)}
-                        className="w-full border border-slate-200 rounded px-2.5 py-1.5 text-xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
-                        Category
-                      </label>
-                      <div className="flex items-center gap-1 p-0.5 bg-slate-100 rounded-md">
-                        {(['Ingredient', 'Packaging'] as const).map((cat) => (
-                          <button
-                            key={cat}
-                            type="button"
-                            onClick={() => setEditCategory(cat)}
-                            aria-pressed={editCategory === cat}
-                            className={`flex-1 px-2 py-1 text-[11px] font-medium rounded transition-colors ${
-                              editCategory === cat
-                                ? 'bg-white text-slate-900 shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
-                            }`}
-                          >
-                            {cat}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-medium text-slate-700 mb-1">
@@ -1563,20 +1529,6 @@ export function InventoryView({
                         required
                         value={editReorderLevel}
                         onChange={(e) => setEditReorderLevel(e.target.value)}
-                        className="w-full border border-slate-200 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
-                        Unit Cost ($/{adjustingLot.unit})
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        min={0}
-                        required
-                        value={editUnitCost}
-                        onChange={(e) => setEditUnitCost(e.target.value)}
                         className="w-full border border-slate-200 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
                       />
                     </div>
@@ -1766,6 +1718,17 @@ export function InventoryView({
             </form>
           </div>
         </div>
+      )}
+      {pricingLot && (
+        <LotPriceModal lot={pricingLot} onClose={() => setPricingLot(null)} onNotify={onNotify} />
+      )}
+      {convertingLot && (
+        <ConvertLotModal
+          lot={convertingLot}
+          material={materialFor(convertingLot)}
+          onClose={() => setConvertingLot(null)}
+          onNotify={onNotify}
+        />
       )}
       {/* Upload Raw Material CSV Modal */}
       {showCsvModal && (

@@ -27,6 +27,8 @@ import type {
   ProcessCheckRecord,
   ProductionBatch,
   ProductionLineMachine,
+  Material,
+  MaterialInput,
   RawMaterialLot,
   RawLotDocType,
   RawLotDocument,
@@ -292,17 +294,16 @@ export async function deleteJobOrder(batchId: string): Promise<void> {
 export async function receiveRawMaterialLot(
   _ownerId: string,
   input: {
-    /** DO/Invoice Number. */
+    /** DO Number. */
     lotNumber: string;
-    materialCode: string;
-    materialName: string;
-    category: MaterialCategory;
-    unit: UnitOfMeasure;
-    quantityInitial: number;
+    materialId: string;
+    /** As written on the DO; the server converts it to kg / pcs. */
+    receivedQty: number;
+    receivedUnit: UnitOfMeasure;
+    packSize: number | null;
     supplier: string;
     /** Expired date; '' = none. */
     expiryDate: string;
-    unitCost: number;
   } & ReceivingInspectionInput
 ): Promise<string> {
   const res = await apiRequest<{ id: string }>('/api/raw-materials', {
@@ -330,10 +331,7 @@ export async function adjustRawMaterialLot(
     mode: 'add' | 'deduct' | 'set';
     quantity: number;
     lotNumber?: string;
-    materialName?: string;
-    category?: MaterialCategory;
     reorderLevel?: number;
-    unitCost?: number;
     supplier?: string;
     expiryDate?: string;
     storageZone?: string;
@@ -348,6 +346,58 @@ export async function adjustRawMaterialLot(
   );
   notifyWorkspaceChanged();
   return res.lot;
+}
+
+/** Saves the invoice price of a lot (Admin only). Batches that used it are recalculated. */
+export async function setLotPrice(
+  lotId: string,
+  payload: { amount: number; basis: 'unit' | 'pack' | 'total'; invoiceNumber: string }
+): Promise<{ lot: RawMaterialLot; updatedBatches: number }> {
+  const res = await apiRequest<{ lot: RawMaterialLot; updatedBatches: number }>(
+    `/api/raw-materials/${encodeURIComponent(lotId)}/price`,
+    { method: 'PATCH', body: JSON.stringify(payload) }
+  );
+  notifyWorkspaceChanged();
+  return res;
+}
+
+/** Converts an older lot (e.g. in CTN) to kg / pcs (Admin only). */
+export async function convertLotToBaseUnit(
+  lotId: string,
+  packSize: number | null
+): Promise<RawMaterialLot> {
+  const res = await apiRequest<{ lot: RawMaterialLot }>(
+    `/api/raw-materials/${encodeURIComponent(lotId)}/convert`,
+    { method: 'POST', body: JSON.stringify({ packSize }) }
+  );
+  notifyWorkspaceChanged();
+  return res.lot;
+}
+
+/** Adds (no id) or updates a material in the Raw Materials & Packaging list (Admin only). */
+export async function saveMaterial(input: MaterialInput, materialId?: string): Promise<Material> {
+  const res = await apiRequest<{ material: Material }>(
+    materialId ? `/api/materials/${encodeURIComponent(materialId)}` : '/api/materials',
+    { method: materialId ? 'PATCH' : 'POST', body: JSON.stringify(input) }
+  );
+  notifyWorkspaceChanged();
+  return res.material;
+}
+
+export async function deleteMaterial(materialId: string): Promise<void> {
+  await apiRequest(`/api/materials/${encodeURIComponent(materialId)}`, { method: 'DELETE' });
+  notifyWorkspaceChanged();
+}
+
+export async function importMaterials(
+  items: MaterialInput[]
+): Promise<{ createdCount: number; updatedCount: number; errors: string[] }> {
+  const res = await apiRequest<{ createdCount: number; updatedCount: number; errors: string[] }>(
+    '/api/materials/import',
+    { method: 'POST', body: JSON.stringify({ items }) }
+  );
+  notifyWorkspaceChanged();
+  return res;
 }
 
 export async function deleteRawMaterialLot(lotId: string): Promise<void> {

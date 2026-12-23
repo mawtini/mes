@@ -9,6 +9,7 @@ import {
   FileSpreadsheet,
   GitBranch,
   LayoutDashboard,
+  Package,
   LogOut,
   KeyRound,
   Users,
@@ -33,6 +34,7 @@ import type {
   CategoryParameterPresetMap,
   FinishedGoodLot,
   FormulaBOM,
+  Material,
   ProductionBatch,
   ProductionLineMachine,
   RawMaterialLot,
@@ -69,6 +71,7 @@ import { FormulasView } from './components/FormulasView';
 import { BatchCheckView } from './components/BatchCheckView';
 import { LinesMachinesView } from './components/LinesMachinesView';
 import { TraceabilityView } from './components/TraceabilityView';
+import { MaterialsView } from './components/MaterialsView';
 import { MonthlyProductionReport } from './components/MonthlyProductionReport';
 import { BatchReportModal } from './components/BatchReportModal';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
@@ -77,6 +80,7 @@ const NAV_ITEMS: { id: ActiveTab; label: string; icon: typeof LayoutDashboard }[
   { id: 'overview', label: 'Plant Overview', icon: LayoutDashboard },
   { id: 'batches', label: 'Batch Execution', icon: ClipboardList },
   { id: 'inventory', label: 'Lot Inventory', icon: Boxes },
+  { id: 'materials', label: 'Raw Materials & Packaging', icon: Package },
   { id: 'batch-check', label: 'Batch Check', icon: ClipboardCheck },
   { id: 'lines-machines', label: 'Line & Machine', icon: Settings2 },
   { id: 'formulas', label: 'Formulas & BOM', icon: FileSpreadsheet },
@@ -88,6 +92,7 @@ const TAB_TITLES: Record<ActiveTab, string> = {
   overview: 'Plant Floor Overview',
   batches: 'Batch Manufacturing & 9-Step Execution',
   inventory: 'Raw Materials & Finished Goods Inventory',
+  materials: 'Raw Materials & Packaging List',
   'batch-check': 'Batch Check — Sauce, Syrup & Powder Condition Records',
   'lines-machines': 'Production Line & Machine Settings',
   formulas: 'Product Master & Versioned Formulas',
@@ -155,6 +160,7 @@ function MesWorkspace({
   const [userRole, setUserRole] = useState<UserRole>('manager');
   const [formulas, setFormulas] = useState<FormulaBOM[]>([]);
   const [rawMaterials, setRawMaterials] = useState<RawMaterialLot[]>([]);
+  const [materials, setMaterials] = useState<Material[]>([]);
   const [batches, setBatches] = useState<ProductionBatch[]>([]);
   const [finishedGoods, setFinishedGoods] = useState<FinishedGoodLot[]>([]);
   const [sensors, setSensors] = useState<ThermalSensor[]>([]);
@@ -214,6 +220,7 @@ function MesWorkspace({
       setUserRole(snapshot.profile.role);
       setFormulas(snapshot.formulas);
       setRawMaterials(snapshot.rawMaterials);
+      setMaterials(snapshot.materials);
       setBatches(snapshot.batches);
       setFinishedGoods(snapshot.finishedGoods);
       setSensors(snapshot.sensors);
@@ -326,6 +333,9 @@ function MesWorkspace({
     }
   }
 
+  // Only Admin manages the materials list (also checked on the server).
+  const navItems = NAV_ITEMS.filter((item) => item.id !== 'materials' || userRole === 'admin');
+
   function handleOpenBatch(batchId: string) {
     setSelectedBatchId(batchId);
     setActiveTab('batches');
@@ -362,7 +372,7 @@ function MesWorkspace({
           </div>
 
           <nav className="p-3 space-y-1">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
@@ -378,7 +388,7 @@ function MesWorkspace({
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
                     <Icon className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{item.label}</span>
+                    <span className="whitespace-normal text-left">{item.label}</span>
                   </span>
                   {item.id === 'batches' && qcPendingCount > 0 && (
                     <span className="font-mono text-xs text-amber-700 tabular-nums">
@@ -593,7 +603,7 @@ function MesWorkspace({
 
         {/* Mobile Navigation Bar */}
         <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-2 flex items-center gap-1 overflow-x-auto">
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -689,6 +699,8 @@ function MesWorkspace({
               {activeTab === 'inventory' && (
                 <InventoryView
                   ownerId={user.uid}
+                  userRole={userRole}
+                  materials={materials}
                   rawMaterials={rawMaterials}
                   finishedGoods={finishedGoods}
                   wmsConfig={wmsConfig}
@@ -696,6 +708,14 @@ function MesWorkspace({
                     setAdminInitialTab('rest');
                     setShowAdminSettings(true);
                   }}
+                  onNotify={showToast}
+                />
+              )}
+
+              {activeTab === 'materials' && userRole === 'admin' && (
+                <MaterialsView
+                  materials={materials}
+                  rawMaterials={rawMaterials}
                   onNotify={showToast}
                 />
               )}
@@ -732,6 +752,7 @@ function MesWorkspace({
                   userRole={userRole}
                   rolePermissions={rolePermissions}
                   formulas={formulas}
+                  materials={materials}
                   rawMaterials={rawMaterials}
                   productCategories={productCategories}
                   categoryParameterPresets={categoryParameterPresets}
@@ -821,6 +842,7 @@ function MesWorkspace({
             sensorConfig,
             wmsConfig,
             formulas,
+            materials,
             rawMaterials,
             batches,
             finishedGoods,

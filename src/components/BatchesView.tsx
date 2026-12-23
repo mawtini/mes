@@ -4186,6 +4186,13 @@ export function BatchesView({
                           {formatCurrency(selectedBatch.unitCost)}/
                           {selectedBatch.outputUnit.slice(0, -1) || 'unit'}
                         </div>
+                        {(selectedBatch.issuedMaterials || []).some(
+                          (m) => rawMaterials.find((r) => r.id === m.lotId)?.pricePending
+                        ) && (
+                          <div className="text-[11px] text-amber-700">
+                            Not final: some material prices are pending
+                          </div>
+                        )}
                       </div>
                     </div>
 

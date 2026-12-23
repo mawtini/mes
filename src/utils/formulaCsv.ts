@@ -164,21 +164,26 @@ export function parseFormulaCsv(text: string, fileName: string): ParsedFormulaCs
   };
 }
 
-/** Reads and parses a CSV file. Excel's plain "CSV" isn't UTF-8, so "Crème" needs the fallback. */
-export async function readFormulaCsvFile(file: File): Promise<ParsedFormulaCsv> {
+/** The text of a CSV file, or null for an Excel workbook. */
+export async function readCsvText(file: File): Promise<string | null> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   // Excel workbooks are ZIP files, which start with "PK".
-  if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) return null;
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    // Excel's plain "CSV" isn't UTF-8, so "Crème" needs this.
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
+export async function readFormulaCsvFile(file: File): Promise<ParsedFormulaCsv> {
+  const text = await readCsvText(file);
+  if (text === null) {
     return {
       ...parseFormulaCsv('', file.name),
       problems: ['This is an Excel workbook. Open the BOM sheet and save it as CSV first.'],
     };
-  }
-  let text: string;
-  try {
-    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    text = new TextDecoder('windows-1252').decode(bytes);
   }
   return parseFormulaCsv(text, file.name);
 }
