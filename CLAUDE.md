@@ -13,8 +13,8 @@ and say which file to change and why.
   `mes_app`, port 5432). `.env` points at the laptop's own database and sync goes to `http://localhost:3000`
   (the dev ApexWMS). Never point it at the server.
 - **Server:** Lenovo SR250, Windows Server 2025, `192.168.0.46`. MES on port **3100**, ApexWMS on 3000.
-  The MES runs from source as a Task Scheduler task "Kettler MES Service" (SYSTEM, at startup); confirm the
-  server folder at the first deploy (on the laptop it was `C:\MES`, log in `logs\mes-service.log`).
+  The MES runs from source in `C:\MES` (a git clone of `main`) as a Task Scheduler task "Kettler MES Service"
+  (SYSTEM, at startup), log in `C:\MES\logs\mes-service.log`.
 - Both machines use **Node 24 LTS**. Node 26 broke `npm ci` (lock file). After any package change, check that
   `package-lock.json` still contains `win32-x64` packages.
 
@@ -52,7 +52,8 @@ change → test at localhost:3100 (and a QC Pass reaching the dev ApexWMS if the
 2. stop the task ("Kettler MES Service" / `deploy\windows\stop-mes-service.ps1`);
 3. `git pull`, `npm ci`, `npm run build` (+ `npm run db:push` if tables changed);
 4. `Start-ScheduledTask "Kettler MES Service"`, then check http://192.168.0.46:3100 from another PC;
-5. tag the version (`mes-v9`, ...). Current deployed version: tag `mes-v8.1`.
+5. tag the version (`mes-v9`, ...). Current deployed version: tag `mes-v9` (commit `16e3403`,
+   23 Dec 2026). The version before it is kept on the server in `C:\MES-v8.1`.
 
 ## History and decisions
 See the claude.ai Project "Warehouse Management System", doc `claude/MES-ApexWMS-integration.md`.
