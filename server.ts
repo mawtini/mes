@@ -25,6 +25,7 @@ import {
   closeProductionBatchDb,
   createBatchCheckRecordDb,
   createFormulaVersionDb,
+  deleteFormulaVersionDb,
   createSensorMaintenanceLogDb,
   createWorkOrderDb,
   deleteBatchCheckRecordDb,
@@ -423,6 +424,17 @@ async function startServer() {
       res.json({ formula });
     } catch (error: unknown) {
       handleRouteError(res, error, 'Failed to update recipe process parameters');
+    }
+  });
+
+  // Delete a formula version: Admin only, and only while no Job Order uses it.
+  app.delete('/api/formulas/:id', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const actor = await resolveActor(req);
+      await deleteFormulaVersionDb(req.user!.uid, String(req.params.id), actor);
+      res.json({ ok: true });
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to delete formula');
     }
   });
 

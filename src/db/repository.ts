@@ -1111,6 +1111,60 @@ export async function approveFormulaVersionDb(
   }
 }
 
+/**
+ * Deletes one formula version. Admin only, and only while no Job Order uses it: batch
+ * records, reports and traceability read the formula their batch was made with.
+ */
+export async function deleteFormulaVersionDb(
+  ownerId: string,
+  formulaId: string,
+  actor: ActorContext
+): Promise<void> {
+  if (actor.role !== 'admin') {
+    throw new ForbiddenError('Only an Admin can delete product formulas.');
+  }
+  await db.transaction(async (tx) => {
+    // Locked, so a Job Order can't start using the formula while it is being deleted.
+    const [formula] = await tx
+      .select()
+      .from(formulas)
+      .where(and(eq(formulas.id, formulaId), eq(formulas.ownerId, ownerId)))
+      .for('update');
+    if (!formula) throw new ValidationError('Formula not found. It may already be deleted.');
+    const usedBy = await tx
+      .select({ batchNumber: batches.batchNumber })
+      .from(batches)
+      .where(eq(batches.formulaId, formulaId));
+    if (usedBy.length > 0) {
+      const list = usedBy
+        .slice(0, 5)
+        .map((b) => b.batchNumber)
+        .join(', ');
+      throw new ValidationError(
+        `Cannot delete ${formula.sku} ${formula.version}: ${usedBy.length} Job Order(s) use it (${list}${
+          usedBy.length > 5 ? ', …' : ''
+        }).`
+      );
+    }
+
+    await tx
+      .delete(formulas)
+      .where(and(eq(formulas.id, formulaId), eq(formulas.ownerId, ownerId)));
+
+    // The audit log keeps a full copy of the deleted formula.
+    await writeAuditLog(tx, {
+      ownerId,
+      actor,
+      action: 'DELETE_FORMULA_VERSION',
+      entityType: 'formula',
+      entityId: formulaId,
+      oldValue: formula,
+      newValue: null,
+      reason: 'Formula version deleted by Admin',
+    });
+  });
+}
+
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function cleanText(value: unknown, max: number): string {

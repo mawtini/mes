@@ -33,6 +33,7 @@ import {
 import {
   approveFormulaVersion,
   createFormulaVersion,
+  deleteFormulaVersion,
   updateCategoryParameterPresets,
   updateFormulaProcessParameters,
   updatePlantOptions,
@@ -582,6 +583,22 @@ export function FormulasView({
     }
   }
 
+  // Delete a formula version (Admin only; the server refuses if a Job Order uses it).
+  const [confirmDeleteFormulaId, setConfirmDeleteFormulaId] = useState<string | null>(null);
+
+  async function handleDeleteFormula(formula: FormulaBOM) {
+    setBusy(true);
+    try {
+      await deleteFormulaVersion(formula.id);
+      onNotify(`Deleted ${formula.sku} ${formula.version}.`);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'Unable to delete the formula.');
+    } finally {
+      setConfirmDeleteFormulaId(null);
+      setBusy(false);
+    }
+  }
+
   async function handleApproveDraft(formula: FormulaBOM) {
     const prevApproved = formulas.find(
       (f) => f.sku === formula.sku && f.approvalStatus === 'Approved' && f.id !== formula.id
@@ -1045,19 +1062,19 @@ export function FormulasView({
                   </p>
                 </div>
 
-                {canManageFormulas && (
-                  <div className="flex items-center gap-2">
-                    {selectedFormula.approvalStatus === 'Draft' && (
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleApproveDraft(selectedFormula)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-emerald-700 hover:bg-emerald-800 rounded-md whitespace-nowrap"
-                      >
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        Approve Version
-                      </button>
-                    )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {canManageFormulas && selectedFormula.approvalStatus === 'Draft' && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void handleApproveDraft(selectedFormula)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-emerald-700 hover:bg-emerald-800 rounded-md whitespace-nowrap"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      Approve Version
+                    </button>
+                  )}
+                  {canManageFormulas && (
                     <button
                       type="button"
                       onClick={() => openNewVersionFromExisting(selectedFormula)}
@@ -1066,9 +1083,50 @@ export function FormulasView({
                       <CopyPlus className="w-3.5 h-3.5" />
                       Create New Version
                     </button>
-                  </div>
-                )}
+                  )}
+                  {userRole === 'admin' && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setConfirmDeleteFormulaId(selectedFormula.id)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-700 border border-red-200 bg-white hover:bg-red-50 rounded-md whitespace-nowrap disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete Version
+                    </button>
+                  )}
+                </div>
               </div>
+
+              {userRole === 'admin' && confirmDeleteFormulaId === selectedFormula.id && (
+                <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 bg-red-50 text-xs text-red-900">
+                  <span>
+                    Delete {selectedFormula.sku} {selectedFormula.version} (
+                    {selectedFormula.approvalStatus})? This can&apos;t be undone. Other versions of
+                    this product are kept.
+                    {selectedFormula.approvalStatus === 'Approved' &&
+                      ' This product will have no approved version until you approve another one.'}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setConfirmDeleteFormulaId(null)}
+                      className="px-3 py-1.5 font-medium text-slate-700 bg-white border border-slate-300 rounded-md"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void handleDeleteFormula(selectedFormula)}
+                      className="px-3 py-1.5 font-medium text-white bg-red-600 hover:bg-red-700 rounded-md disabled:opacity-50"
+                    >
+                      Delete Formula
+                    </button>
+                  </span>
+                </div>
+              )}
 
               {isMasked && (
                 <div className="px-5 py-3 bg-amber-50/70 text-xs text-amber-900 flex items-center gap-2">

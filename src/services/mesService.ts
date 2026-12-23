@@ -209,6 +209,12 @@ export async function updateFormulaProcessParameters(
   return res.formula;
 }
 
+/** Deletes one formula version (Admin only; not while a Job Order uses it). */
+export async function deleteFormulaVersion(formulaId: string): Promise<void> {
+  await apiRequest(`/api/formulas/${encodeURIComponent(formulaId)}`, { method: 'DELETE' });
+  notifyWorkspaceChanged();
+}
+
 export async function approveFormulaVersion(
   formulaId: string,
   previousApprovedId?: string
