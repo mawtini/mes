@@ -154,6 +154,9 @@ export interface UserProfile {
   updatedAt?: string | Date;
 }
 
+/** Most BOM lines one formula can have. */
+export const MAX_BOM_LINES = 100;
+
 export interface BomIngredient {
   materialCode: string;
   materialName: string;

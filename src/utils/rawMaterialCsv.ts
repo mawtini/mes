@@ -156,7 +156,8 @@ function detectCsvDelimiter(headerLine: string): ',' | ';' | '\t' {
   return ',';
 }
 
-export function splitDelimitedCsvRows(text: string): string[][] {
+/** keepBlankRows: keep empty rows, so that row numbers match the spreadsheet. */
+export function splitDelimitedCsvRows(text: string, keepBlankRows = false): string[][] {
   const cleanText = text.replace(/^\uFEFF/, '').trim();
   if (!cleanText) return [];
   const firstNewline = cleanText.search(/\r?\n/);
@@ -185,7 +186,7 @@ export function splitDelimitedCsvRows(text: string): string[][] {
         i++;
       }
       row.push(cell.trim());
-      if (row.some((c) => c.length > 0)) {
+      if (keepBlankRows || row.some((c) => c.length > 0)) {
         rows.push(row);
       }
       row = [];
@@ -195,7 +196,7 @@ export function splitDelimitedCsvRows(text: string): string[][] {
     }
   }
   row.push(cell.trim());
-  if (row.some((c) => c.length > 0)) {
+  if (keepBlankRows || row.some((c) => c.length > 0)) {
     rows.push(row);
   }
   return rows;

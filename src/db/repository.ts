@@ -86,7 +86,7 @@ import type {
   WmsImportResult,
   WorkspaceSnapshot,
 } from '../types.ts';
-import { normalizeUnit, RAW_LOT_DOC_MAX_BYTES, RAW_LOT_DOC_MAX_PER_TYPE } from '../types.ts';
+import { MAX_BOM_LINES, normalizeUnit, RAW_LOT_DOC_MAX_BYTES, RAW_LOT_DOC_MAX_PER_TYPE } from '../types.ts';
 import {
   calculateBomAvailability,
   calculateExpiryDate,
@@ -970,6 +970,11 @@ export async function createFormulaVersionDb(
 ): Promise<string> {
   const effectiveActor = actor || defaultActor(ownerId);
   assertActorPermission(effectiveActor, 'manageFormulasBom', 'create BOM formula versions');
+  if (payload.ingredients.length > MAX_BOM_LINES) {
+    throw new ValidationError(
+      `This formula has ${payload.ingredients.length} BOM lines. The most allowed is ${MAX_BOM_LINES}.`
+    );
+  }
   const newId = makeSafeId('frm');
   const category = String(payload.category || 'Sauce').trim().slice(0, 40) || 'Sauce';
   const processParameters = sanitizeProcessParameters(
@@ -994,9 +999,10 @@ export async function createFormulaVersionDb(
         oemCustomer: payload.oemCustomer.trim().slice(0, 100),
         laborCostPerBatch: Math.max(0, Number(payload.laborCostPerBatch) || 0),
         overheadCostPerBatch: Math.max(0, Number(payload.overheadCostPerBatch) || 0),
-        ingredients: payload.ingredients
-          .slice(0, 30)
-          .map((ing) => ({ ...ing, unit: normalizeUnit(ing.unit) || ing.unit })),
+        ingredients: payload.ingredients.map((ing) => ({
+          ...ing,
+          unit: normalizeUnit(ing.unit) || ing.unit,
+        })),
         routingSteps: payload.routingSteps.slice(0, 15),
         processParameters,
       });

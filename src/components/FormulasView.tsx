@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   CopyPlus,
   Edit3,
@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Sliders,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import type {
@@ -17,6 +18,7 @@ import type {
   CategoryParameterPresetMap,
   FormulaBOM,
   RecipeProcessParameter,
+  RoutingStep,
   RolePermissionMatrix,
   RawMaterialLot,
   UnitOfMeasure,
@@ -38,6 +40,13 @@ import {
 } from '../services/mesService';
 import { hasFeaturePermission } from '../services/permissions';
 import { formatCurrency } from '../utils/units';
+import {
+  FORMULA_CSV_TEMPLATE,
+  readFormulaCsvFile,
+  type ParsedFormulaCsv,
+} from '../utils/formulaCsv';
+import { triggerBrowserDownload } from '../services/wmsConnector';
+import { FormulaCsvImportModal, isValidShelfLife } from './FormulaCsvImportModal';
 
 interface FormulasViewProps {
   ownerId: string;
@@ -66,10 +75,51 @@ const PARAMETER_KEY_OPTIONS: { key: string; label: string; defaultUnit: string }
   { key: 'custom', label: 'custom', defaultUnit: 'units' },
 ];
 
+/** Starting routing for a product that has no formula yet. */
+const DEFAULT_ROUTING_STEPS: RoutingStep[] = [
+  {
+    stepNumber: 1,
+    name: 'Cold Blending & Standardization',
+    targetDurationMin: 20,
+    targetTempC: 12,
+    minTempC: 6,
+    maxTempC: 18,
+    targetBrix: null,
+    targetPh: 4.5,
+    targetWeightG: null,
+    equipment: 'Kettle Line 1',
+  },
+  {
+    stepNumber: 2,
+    name: 'Filling & Vacuum Capping',
+    targetDurationMin: 25,
+    targetTempC: 15,
+    minTempC: 10,
+    maxTempC: 22,
+    targetBrix: null,
+    targetPh: 4.5,
+    targetWeightG: 355,
+    equipment: 'Rotary Filler A',
+  },
+];
+
 function incrementVersion(ver: string): string {
   const match = ver.match(/^v?(\d+)\.(\d+)$/i);
   if (!match) return `${ver}.1`;
   return `v${match[1]}.${Number(match[2]) + 1}`;
+}
+
+function findApprovedFormula(formulas: FormulaBOM[], sku: string): FormulaBOM | undefined {
+  return formulas.find(
+    (f) => f.approvalStatus === 'Approved' && f.sku.toLowerCase() === sku.toLowerCase()
+  );
+}
+
+/** The highest version of a SKU ("v1.10" is newer than "v1.9"). */
+function findLatestFormula(formulas: FormulaBOM[], sku: string): FormulaBOM | undefined {
+  return formulas
+    .filter((f) => f.sku.toLowerCase() === sku.toLowerCase())
+    .sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }))[0];
 }
 
 function makeNewParam(index: number): RecipeProcessParameter {
@@ -197,6 +247,12 @@ export function FormulasView({
     getParamsForCategory(availableCategories[0] || 'Sauce')
   );
 
+  // CSV import (one file fills the form; several files open the review list)
+  const csvInputRef = useRef<HTMLInputElement | null>(null);
+  const [csvNotes, setCsvNotes] = useState<ParsedFormulaCsv | null>(null);
+  const [csvRouting, setCsvRouting] = useState<RoutingStep[] | null>(null);
+  const [csvBatch, setCsvBatch] = useState<ParsedFormulaCsv[] | null>(null);
+
   // Inline recipe category + process parameter spec editor
   const [editingParamsFormulaId, setEditingParamsFormulaId] = useState<string | null>(null);
   const [draftFormulaCategory, setDraftFormulaCategory] = useState<string>('Sauce');
@@ -267,6 +323,8 @@ export function FormulasView({
         : getParamsForCategory(baseCategory)
       ).map((p) => ({ ...p }))
     );
+    setCsvNotes(null);
+    setCsvRouting(null);
     setShowVersionModal(true);
   }
 
@@ -298,7 +356,57 @@ export function FormulasView({
       },
     ]);
     setModalParams(getParamsForCategory(defaultCat));
+    setCsvNotes(null);
+    setCsvRouting(null);
     setShowVersionModal(true);
+  }
+
+  /** Fills the New Product Formula form from one CSV. Nothing is saved until the user saves. */
+  function fillFormFromCsv(parsed: ParsedFormulaCsv) {
+    const latest = findLatestFormula(formulas, parsed.sku);
+    const nextCategory = latest?.category || formulaCategory;
+    setSupersedingId(findApprovedFormula(formulas, parsed.sku)?.id);
+    setSku(latest?.sku ?? parsed.sku);
+    setProductName(parsed.productName);
+    setStandardBatchSize(parsed.batchSize > 0 ? String(parsed.batchSize) : '');
+    setOutputUnit(parsed.outputUnit);
+    setIngredients(parsed.ingredients);
+    // Not in the CSV: keep the values of the previous version, otherwise staff type them in.
+    setVersion(latest ? incrementVersion(latest.version) : 'v1.0');
+    setPackSize(latest?.packSize ?? '');
+    setShelfLifeDays(latest ? String(latest.shelfLifeDays) : '');
+    setLaborCost(String(latest?.laborCostPerBatch ?? 0));
+    setOverheadCost(String(latest?.overheadCostPerBatch ?? 0));
+    setIsConfidentialOem(latest?.isConfidentialOem ?? false);
+    setOemCustomer(latest?.oemCustomer ?? '');
+    setFormulaCategory(nextCategory);
+    if (latest?.processParameters?.length) {
+      setModalParams(latest.processParameters.map((p) => ({ ...p })));
+    } else if (nextCategory !== formulaCategory) {
+      setModalParams(getParamsForCategory(nextCategory));
+    }
+    setCsvRouting(latest?.routingSteps ?? DEFAULT_ROUTING_STEPS);
+    setCsvNotes(parsed);
+  }
+
+  async function handleSelectFormulaCsvFiles(fileList: FileList | null) {
+    const files = Array.from(fileList ?? []);
+    if (files.length === 0) return;
+    try {
+      const parsed = await Promise.all(files.map(readFormulaCsvFile));
+      if (parsed.length > 1) {
+        setShowVersionModal(false);
+        setCsvBatch(parsed);
+      } else if (parsed[0].ingredients.length === 0) {
+        onNotify(`${parsed[0].fileName}: ${parsed[0].problems.join(' ')}`);
+      } else {
+        fillFormFromCsv(parsed[0]);
+      }
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'Unable to read the CSV file.');
+    } finally {
+      if (csvInputRef.current) csvInputRef.current.value = '';
+    }
   }
 
   function handleSelectTemplateCategory(nextCat: string) {
@@ -377,6 +485,26 @@ export function FormulasView({
   }
 
   async function handleSaveVersion(approvalStatus: 'Draft' | 'Approved') {
+    if (!sku.trim() || !productName.trim()) {
+      onNotify('Enter the SKU and product name.');
+      return;
+    }
+    if (!packSize.trim()) {
+      onNotify('Enter the pack size.');
+      return;
+    }
+    if (!isValidShelfLife(shelfLifeDays)) {
+      onNotify('Enter the shelf life in whole days (1 to 3650).');
+      return;
+    }
+    if (!(Number(standardBatchSize) > 0) || !outputUnit.trim()) {
+      onNotify('Enter the batch size and its unit.');
+      return;
+    }
+    if (ingredients.length === 0) {
+      onNotify('Add at least one BOM line.');
+      return;
+    }
     const missingCode = ingredients.findIndex((ing) => !ing.materialCode.trim());
     if (missingCode !== -1) {
       onNotify(`BOM line ${missingCode + 1}: choose a material code.`);
@@ -394,32 +522,7 @@ export function FormulasView({
     }
     setBusy(true);
     try {
-      const baseRouting = selectedFormula?.routingSteps || [
-        {
-          stepNumber: 1,
-          name: 'Cold Blending & Standardization',
-          targetDurationMin: 20,
-          targetTempC: 12,
-          minTempC: 6,
-          maxTempC: 18,
-          targetBrix: null,
-          targetPh: 4.5,
-          targetWeightG: null,
-          equipment: 'Kettle Line 1',
-        },
-        {
-          stepNumber: 2,
-          name: 'Filling & Vacuum Capping',
-          targetDurationMin: 25,
-          targetTempC: 15,
-          minTempC: 10,
-          maxTempC: 22,
-          targetBrix: null,
-          targetPh: 4.5,
-          targetWeightG: 355,
-          equipment: 'Rotary Filler A',
-        },
-      ];
+      const baseRouting = csvRouting || selectedFormula?.routingSteps || DEFAULT_ROUTING_STEPS;
 
       const newId = await createFormulaVersion(
         ownerId,
@@ -428,8 +531,8 @@ export function FormulasView({
           productName,
           category: formulaCategory,
           packSize,
-          shelfLifeDays: Number(shelfLifeDays) || 180,
-          standardBatchSize: Number(standardBatchSize) || 500,
+          shelfLifeDays: Number(shelfLifeDays),
+          standardBatchSize: Number(standardBatchSize),
           outputUnit,
           version,
           approvalStatus,
@@ -1224,6 +1327,66 @@ export function FormulasView({
               </button>
             </div>
 
+            {/* Import from CSV (Product BOM Template) */}
+            <div className="p-3 bg-[#F7F8FA] border border-slate-200 rounded-md space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-slate-600">
+                  Fill this in from the Product BOM Template, saved as CSV. Choose several files to
+                  import many products at once.
+                </p>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerBrowserDownload(
+                        FORMULA_CSV_TEMPLATE,
+                        'product-bom-template.csv',
+                        'text/csv;charset=utf-8'
+                      )
+                    }
+                    className="text-xs font-medium text-teal-700 hover:text-teal-800"
+                  >
+                    Download template
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => csvInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 rounded hover:bg-teal-100"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    Import CSV
+                  </button>
+                  <input
+                    ref={csvInputRef}
+                    type="file"
+                    accept=".csv,text/csv"
+                    multiple
+                    aria-label="Import BOM CSV files"
+                    className="hidden"
+                    onChange={(e) => void handleSelectFormulaCsvFiles(e.target.files)}
+                  />
+                </div>
+              </div>
+              {csvNotes && (
+                <div className="text-xs space-y-1">
+                  <p className="font-medium text-teal-800">
+                    Filled from {csvNotes.fileName}: {csvNotes.ingredients.length} BOM lines. Check
+                    the pack size, shelf life, labor and overhead, then save.
+                  </p>
+                  {csvNotes.problems.map((p) => (
+                    <p key={p} className="text-red-700">
+                      Fix before saving: {p}
+                    </p>
+                  ))}
+                  {csvNotes.warnings.map((w) => (
+                    <p key={w} className="text-amber-700">
+                      Check: {w}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
@@ -1519,6 +1682,21 @@ export function FormulasView({
             </div>
           </div>
         </div>
+      )}
+
+      {csvBatch && (
+        <FormulaCsvImportModal
+          files={csvBatch}
+          ownerId={ownerId}
+          categories={availableCategories}
+          defaultCategory={formulaCategory}
+          findLatest={(code) => findLatestFormula(formulas, code)}
+          nextVersion={incrementVersion}
+          getParamsForCategory={getParamsForCategory}
+          defaultRouting={DEFAULT_ROUTING_STEPS}
+          onNotify={onNotify}
+          onClose={() => setCsvBatch(null)}
+        />
       )}
     </div>
   );
