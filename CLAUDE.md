@@ -30,6 +30,7 @@ There are no automated tests in this repo, so test each change by hand at localh
 ## Rules
 - **Keep the ApexWMS sync working:** `src/services/apexWmsSync.ts` sends after a QC decision and retries every
   60 s (md5 fingerprint, errors in `finished_goods.wms_sync_error`). The trigger is QC Pass, not "Released".
+  Cost is not in the fingerprint: when it changes, only that lot's `wms_synced_hash` is cleared, so it is sent again.
   MES output unit must match the ApexWMS SKU unit; there is no conversion. SKU codes are the same in both.
 - Keep the browser "WMS REST Connector" (`src/services/wmsConnector.ts`) OFF in Admin Settings; the server-side
   sync is the one in use.
@@ -39,7 +40,15 @@ There are no automated tests in this repo, so test each change by hand at localh
   `sqlService.ts`, `.kettler-auth-secret`).
 - Admin-only actions must be checked on the server, not only hidden in the UI.
 - Raw lot documents are stored in PostgreSQL (`raw_lot_documents`, bytea): PDF/PNG/JPEG, 10 MB, 5 per type.
-- Units are free text, tidied by `normalizeUnit()`; only kg↔g and L↔ml convert.
+- Units are free text, tidied by `normalizeUnit()`; only kg↔g and L↔ml convert. Everything else needs a pack size.
+- **Receiving:** Operations works from the DO only. They choose the item from the Raw Materials & Packaging list
+  (`materials` table, `src/db/materials.ts`) and enter the DO quantity; the server converts it with the item's pack
+  size. Stock and BOMs count raw materials in **kg** and packaging in **pcs**. Changing a pack size never changes
+  lots already received.
+- **Admin role only** (the Manager signs in with an Admin account): the materials list, prices, converting old lots
+  to kg/pcs, and importing raw lots. Other roles see prices but can't change them.
+- **Prices come later, from the invoice:** new lots have `price_pending`. `applyLotUnitCost()` saves the price and
+  recalculates every batch and finished-goods lot that used the lot. Always change a lot's price through it.
 - Never commit `.env`, backups (`*.bak`, `*.dump`), `pgpass.conf` or passwords. They are in `.gitignore`.
 - Don't run `npm audit fix --force`.
 - One commit per change, with a clear message. **Say clearly when a change needs `npm run db:push`**, because
@@ -51,9 +60,10 @@ change → test at localhost:3100 (and a QC Pass reaching the dev ApexWMS if the
 1. back up the database (run `C:\Backups\nightly-backup.bat`) and copy the current MES folder;
 2. stop the task ("Kettler MES Service" / `deploy\windows\stop-mes-service.ps1`);
 3. `git pull`, `npm ci`, `npm run build` (+ `npm run db:push` if tables changed);
+   If ApexWMS changes too, deploy ApexWMS first;
 4. `Start-ScheduledTask "Kettler MES Service"`, then check http://192.168.0.46:3100 from another PC;
-5. tag the version (`mes-v9`, ...). Current deployed version: tag `mes-v9` (commit `16e3403`,
-   23 Dec 2026). The version before it is kept on the server in `C:\MES-v8.1`.
+5. tag the version (`mes-v10`, ...), pushing the tag from the laptop. Current deployed version: tag `mes-v10` (commit `b9d71ed`,
+   24 Dec 2026). The version before it is kept on the server in `C:\MES-v9`.
 
 ## History and decisions
 See the claude.ai Project "Warehouse Management System", doc `claude/MES-ApexWMS-integration.md`.
