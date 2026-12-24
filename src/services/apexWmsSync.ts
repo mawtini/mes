@@ -8,6 +8,8 @@
  * - Runs right after a QC decision, and again every WMS_SYNC_INTERVAL_MS as a retry.
  * - A lot counts as sent once ApexWMS accepts it; `wms_synced_hash` then holds a
  *   fingerprint of what was sent, so any later change (new quantity, QC hold) is sent again.
+ * - The cost is not in the fingerprint. When a late invoice price changes it, the MES clears
+ *   the hash of just that lot (applyLotUnitCost), so other lots are not sent again.
  * - ApexWMS only applies differences, so sending the same lot twice is harmless.
  * - If ApexWMS is offline, nothing is lost: the lots are retried on the next round.
  *
@@ -168,7 +170,8 @@ async function syncOnce(cfg: SyncConfig): Promise<void> {
         await db
           .update(finishedGoods)
           .set({ wmsSyncedHash: r.fingerprint, wmsSyncedAt: new Date(), wmsSyncError: '' })
-          .where(eq(finishedGoods.id, r.id));
+          // If the cost changed while we were sending, leave the lot for the next round.
+          .where(and(eq(finishedGoods.id, r.id), eq(finishedGoods.unitCost, r.unitCost)));
         sent++;
       } else {
         failed++;

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, ne, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
   DEFAULT_SENSOR_CONFIG,
@@ -1392,8 +1392,15 @@ export async function applyLotUnitCost(
       .where(eq(batches.id, batch.id));
     await tx
       .update(finishedGoods)
-      .set({ unitCost: batchUnitCost, updatedAt: new Date() })
-      .where(and(eq(finishedGoods.batchId, batch.id), eq(finishedGoods.ownerId, ownerId)));
+      // Clearing the hash makes the ApexWMS sync send the lot again with its new cost.
+      .set({ unitCost: batchUnitCost, wmsSyncedHash: null, updatedAt: new Date() })
+      .where(
+        and(
+          eq(finishedGoods.batchId, batch.id),
+          eq(finishedGoods.ownerId, ownerId),
+          ne(finishedGoods.unitCost, batchUnitCost)
+        )
+      );
     await writeAuditLog(tx, {
       ownerId,
       actor,

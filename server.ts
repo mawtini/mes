@@ -487,6 +487,7 @@ async function startServer() {
         await resolveActor(req)
       );
       res.json(result);
+      kickApexWmsSync(); // corrected finished-goods costs
     } catch (error: unknown) {
       handleRouteError(res, error, 'Failed to save the price');
     }
