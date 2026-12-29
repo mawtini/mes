@@ -1539,13 +1539,13 @@ export function BatchesView({
 
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter batch, lot, SKU..."
-              className="pl-9 pr-3 py-1.5 text-sm bg-white border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 w-56"
+              className="pl-9 pr-3 py-1.5 text-sm bg-white border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 w-56"
             />
           </div>
           <button
@@ -1587,7 +1587,7 @@ export function BatchesView({
       {/* Main Split: Batch List (Left) + 9-Step Execution Workbench (Right) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-4 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between text-xs font-medium text-slate-600">
             <span>Job Orders ({filteredBatches.length})</span>
             <span>Status</span>
           </div>
@@ -1595,7 +1595,7 @@ export function BatchesView({
             {filteredBatches.length === 0 ? (
               <div className="p-8 text-center">
                 <p className="text-sm font-medium text-slate-900">No matching batches</p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-600">
                   Adjust filters or create a new job order.
                 </p>
               </div>
@@ -1616,13 +1616,13 @@ export function BatchesView({
                         <span className="font-mono text-xs font-semibold text-slate-900">
                           {batch.batchNumber}
                         </span>
-                        <span className="text-xs text-slate-400">·</span>
-                        <span className="text-xs text-slate-500">{batch.plannedDate}</span>
+                        <span className="text-xs text-slate-500">·</span>
+                        <span className="text-xs text-slate-600">{batch.plannedDate}</span>
                       </div>
                       <div className="mt-0.5 text-sm font-medium text-slate-900 truncate">
                         {batch.productName}
                       </div>
-                      <div className="mt-0.5 text-xs text-slate-500 truncate">
+                      <div className="mt-0.5 text-xs text-slate-600 truncate">
                         {batch.lineName} · {batch.plannedQty.toLocaleString()} {batch.outputUnit}
                       </div>
                     </div>
@@ -1641,7 +1641,7 @@ export function BatchesView({
                         {batch.status}
                       </div>
                       {batch.yieldPct > 0 && (
-                        <div className="font-mono text-[11px] text-slate-500 tabular-nums mt-0.5">
+                        <div className="font-mono text-xs text-slate-600 tabular-nums mt-0.5">
                           {batch.yieldPct.toFixed(1)}% yield
                         </div>
                       )}
@@ -1656,7 +1656,7 @@ export function BatchesView({
         {/* Right: 9-Step EBR Batch Execution Workbench */}
         <div className="xl:col-span-8 bg-white border border-slate-200 rounded-lg overflow-hidden">
           {!selectedBatch ? (
-            <div className="p-12 text-center text-sm text-slate-500">
+            <div className="p-12 text-center text-sm text-slate-600">
               Select a job order to manage its electronic batch production record.
             </div>
           ) : (
@@ -1708,7 +1708,7 @@ export function BatchesView({
                           value={overrideReason}
                           onChange={(e) => setOverrideReason(e.target.value)}
                           placeholder="Mandatory override reason (QA/CAPA ref)..."
-                          className="w-64 px-2.5 py-1 text-xs rounded border border-amber-300 bg-white text-slate-900 placeholder:text-slate-400"
+                          className="w-64 px-2.5 py-1 text-xs rounded border border-amber-300 bg-white text-slate-900 placeholder:text-slate-500"
                         />
                       )}
                     </div>
@@ -1720,7 +1720,7 @@ export function BatchesView({
               <div className="p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
                       <span className="font-mono font-semibold text-slate-900">
                         {selectedBatch.batchNumber}
                       </span>
@@ -1756,11 +1756,11 @@ export function BatchesView({
 
                   <div className="flex flex-col items-end gap-2">
                     <div className="text-right">
-                      <div className="text-xs text-slate-500">Planned Output</div>
+                      <div className="text-xs text-slate-600">Planned Output</div>
                       <div className="font-mono text-base font-semibold text-slate-900 tabular-nums">
                         {selectedBatch.plannedQty.toLocaleString()} {selectedBatch.outputUnit}
                       </div>
-                      <div className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                      <div className="text-xs text-slate-600 mt-0.5 tabular-nums">
                         Status:{' '}
                         <span className="font-semibold text-slate-900">
                           {selectedBatch.status}
@@ -1838,46 +1838,46 @@ export function BatchesView({
                 {/* EBR Header Metadata Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 p-3 bg-[#F7F8FA] border border-slate-200 rounded-md text-xs">
                   <div>
-                    <div className="text-[11px] text-slate-500">Line / Equipment</div>
+                    <div className="text-xs text-slate-600">Line / Equipment</div>
                     <div className="font-medium text-slate-900 mt-0.5">
                       {selectedBatch.equipmentName || selectedBatch.lineName}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-slate-500">Shift &amp; Crew</div>
+                    <div className="text-xs text-slate-600">Shift &amp; Crew</div>
                     <div className="font-medium text-slate-900 mt-0.5">
                       {selectedBatch.shift || 'Shift A'}
                     </div>
-                    <div className="text-[11px] text-slate-500 truncate">
+                    <div className="text-xs text-slate-600 truncate">
                       {selectedBatch.assignedTeam}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-slate-500">Pack Size</div>
+                    <div className="text-xs text-slate-600">Pack Size</div>
                     <div className="font-mono font-medium text-slate-900 mt-0.5">
                       {selectedBatch.packSize || selectedFormula?.packSize || selectedBatch.outputUnit}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-slate-500">Planned Start → End</div>
-                    <div className="font-mono text-[11px] text-slate-900 mt-0.5 tabular-nums">
+                    <div className="text-xs text-slate-600">Planned Start → End</div>
+                    <div className="font-mono text-xs text-slate-900 mt-0.5 tabular-nums">
                       {selectedBatch.plannedStartAt || `${selectedBatch.plannedDate} 06:30`}
                     </div>
-                    <div className="font-mono text-[11px] text-slate-500 tabular-nums">
+                    <div className="font-mono text-xs text-slate-600 tabular-nums">
                       → {selectedBatch.plannedEndAt || `${selectedBatch.plannedDate} 10:30`}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-slate-500">Actual Start → End</div>
-                    <div className="font-mono text-[11px] text-slate-900 mt-0.5 tabular-nums">
+                    <div className="text-xs text-slate-600">Actual Start → End</div>
+                    <div className="font-mono text-xs text-slate-900 mt-0.5 tabular-nums">
                       {selectedBatch.actualStartAt || 'Not started'}
                     </div>
-                    <div className="font-mono text-[11px] text-slate-500 tabular-nums">
+                    <div className="font-mono text-xs text-slate-600 tabular-nums">
                       → {selectedBatch.actualEndAt || 'In progress / pending'}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-slate-500">Operators</div>
+                    <div className="text-xs text-slate-600">Operators</div>
                     <div className="text-slate-900 mt-0.5">
                       {(selectedBatch.operators && selectedBatch.operators.length > 0
                         ? selectedBatch.operators
@@ -1900,14 +1900,14 @@ export function BatchesView({
                       <button
                         type="button"
                         onClick={() => setEditingHeader(false)}
-                        className="p-1 text-slate-400 hover:text-slate-700 rounded"
+                        className="p-1 text-slate-500 hover:text-slate-700 rounded"
                       >
                         <X className="w-4 h-4" />
                       </button>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Production Line
                         </label>
                         <input
@@ -1921,7 +1921,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Equipment / Vessel
                         </label>
                         <input
@@ -1932,7 +1932,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Planned Qty ({selectedBatch.outputUnit})
                         </label>
                         <input
@@ -1945,7 +1945,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Planned Date
                         </label>
                         <input
@@ -1956,7 +1956,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Order Source
                         </label>
                         <select
@@ -1969,7 +1969,7 @@ export function BatchesView({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Source Ref
                         </label>
                         <input
@@ -1981,7 +1981,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">Pack Size</label>
+                        <label className="block text-xs text-slate-600 mb-1">Pack Size</label>
                         <input
                           type="text"
                           value={hdrPackSize}
@@ -1990,7 +1990,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">Shift</label>
+                        <label className="block text-xs text-slate-600 mb-1">Shift</label>
                         <input
                           type="text"
                           value={hdrShift}
@@ -1999,7 +1999,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">Assigned Team</label>
+                        <label className="block text-xs text-slate-600 mb-1">Assigned Team</label>
                         <input
                           type="text"
                           value={hdrTeam}
@@ -2008,7 +2008,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Planned Start
                         </label>
                         <input
@@ -2020,7 +2020,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">Planned End</label>
+                        <label className="block text-xs text-slate-600 mb-1">Planned End</label>
                         <input
                           type="text"
                           value={hdrPlannedEnd}
@@ -2030,7 +2030,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">Actual Start</label>
+                        <label className="block text-xs text-slate-600 mb-1">Actual Start</label>
                         <input
                           type="text"
                           value={hdrActualStart}
@@ -2040,7 +2040,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">Actual End</label>
+                        <label className="block text-xs text-slate-600 mb-1">Actual End</label>
                         <input
                           type="text"
                           value={hdrActualEnd}
@@ -2050,7 +2050,7 @@ export function BatchesView({
                         />
                       </div>
                       <div className="sm:col-span-2">
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Operators (comma-separated)
                         </label>
                         <input
@@ -2090,7 +2090,7 @@ export function BatchesView({
                     return (
                       <div key={st.num} className="flex items-center gap-1.5">
                         <span
-                          className={`w-5 h-5 rounded-full text-[11px] font-mono font-semibold flex items-center justify-center shrink-0 ${
+                          className={`w-5 h-5 rounded-full text-xs font-mono font-semibold flex items-center justify-center shrink-0 ${
                             completed
                               ? 'bg-emerald-700 text-white'
                               : current
@@ -2106,7 +2106,7 @@ export function BatchesView({
                               ? 'font-semibold text-slate-900'
                               : completed
                                 ? 'text-slate-700'
-                                : 'text-slate-400'
+                                : 'text-slate-500'
                           }`}
                         >
                           {st.label}
@@ -2124,7 +2124,7 @@ export function BatchesView({
                     <h3 className="text-sm font-semibold text-slate-900">
                       Steps 2–4. Material Allocation, Availability &amp; Lot Issue
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-slate-600 mt-0.5">
                       {isConfidentialMasked
                         ? 'OEM Operator Mode active: proprietary ingredient names hidden; weigh strictly by code and target.'
                         : 'Compare allocated vs actual lot quantities with operator & timestamp audit per lot.'}
@@ -2162,7 +2162,7 @@ export function BatchesView({
                 <div className="overflow-x-auto border border-slate-200 rounded-md">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                      <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                         <th className="py-2 px-3">Material</th>
                         <th className="py-2 px-3 text-right">Required</th>
                         <th className="py-2 px-3">Allocated / Stock</th>
@@ -2198,7 +2198,7 @@ export function BatchesView({
                               <div className="font-medium text-slate-900">
                                 {isConfidentialMasked ? line.anonymizedCode : line.materialName}
                               </div>
-                              <div className="font-mono text-[11px] text-slate-500">
+                              <div className="font-mono text-xs text-slate-600">
                                 {isConfidentialMasked ? 'Confidential OEM Spec' : line.materialCode}{' '}
                                 · {line.category}
                               </div>
@@ -2218,13 +2218,13 @@ export function BatchesView({
                                   {line.availableQtyInBomUnit} {line.unit} avail
                                 </span>
                                 {line.isShort && (
-                                  <span className="ml-1.5 text-[11px] text-red-700">
+                                  <span className="ml-1.5 text-xs text-red-700">
                                     (Short {line.shortageQty})
                                   </span>
                                 )}
                               </div>
                               {allocatedRec && (
-                                <div className="mt-0.5 text-[11px] text-slate-600 font-mono">
+                                <div className="mt-0.5 text-xs text-slate-600 font-mono">
                                   Alloc: {allocatedRec.allocatedQty} {allocatedRec.unit} ·{' '}
                                   {allocatedRec.lotNumber} ({allocatedRec.allocatedBy})
                                 </div>
@@ -2304,7 +2304,7 @@ export function BatchesView({
                                               setEditIssuedLotId(alreadyIssued.lotId);
                                               setEditIssuedQty(String(alreadyIssued.actualQty));
                                             }}
-                                            className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded"
+                                            className="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded"
                                             title="Edit issued lot or quantity (logged with before/after diff)"
                                           >
                                             <Edit3 className="w-3 h-3" />
@@ -2313,7 +2313,7 @@ export function BatchesView({
                                         )}
                                       </div>
                                     </div>
-                                    <div className="text-[11px] text-slate-500">
+                                    <div className="text-xs text-slate-600">
                                       Added by <strong className="text-slate-700">{alreadyIssued.operator}</strong> ·{' '}
                                       <span className="font-mono">{alreadyIssued.issuedAt}</span>
                                     </div>
@@ -2384,7 +2384,7 @@ export function BatchesView({
                                   )}
                                 </div>
                               ) : (
-                                <span className="text-slate-400">
+                                <span className="text-slate-500">
                                   {selectedBatch.status === 'Planned'
                                     ? 'Release job order to issue'
                                     : isLockedForUser
@@ -2588,13 +2588,13 @@ export function BatchesView({
                           <h3 className="text-sm font-semibold text-slate-900">
                             Step 5. Process Readings (Manual / Sensor) &amp; Recipe Limits
                           </h3>
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className="text-xs text-slate-600 mt-0.5">
                             Enter readings manually or pull optional sensors. Out-of-spec values are flagged red and require a note or deviation record.
                           </p>
                         </div>
 
                         <div className="min-w-[210px] space-y-1">
-                          <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
+                          <div className="flex items-center justify-between text-xs font-mono tabular-nums">
                             <span className="text-slate-600">Batch Time Readings</span>
                             <span
                               className={`font-semibold ${
@@ -2636,23 +2636,23 @@ export function BatchesView({
                       {/* Recipe Process Parameter Limits Banner */}
                       {selectedFormulaParams.length > 0 && (
                         <div className="border border-slate-200 bg-[#F7F8FA] rounded-md p-3 space-y-2">
-                          <div className="text-[11px] font-semibold text-slate-700">
+                          <div className="text-xs font-semibold text-slate-700">
                             Recipe Target / Min / Max Limits ({selectedBatch.sku} ·{' '}
                             {selectedBatch.formulaVersion})
                           </div>
-                          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-[11px]">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-xs">
                             {selectedFormulaParams.map((p) => (
                               <div
                                 key={p.key}
                                 className="bg-white border border-slate-200 rounded px-2 py-1.5"
                               >
-                                <div className="text-slate-500 truncate" title={p.name}>
+                                <div className="text-slate-600 truncate" title={p.name}>
                                   {p.name}
                                 </div>
                                 <div className="font-mono font-semibold text-slate-900 tabular-nums mt-0.5">
                                   {p.min ?? '—'}–{p.max ?? '—'} {p.unit}
                                 </div>
-                                <div className="font-mono text-[10px] text-teal-700 tabular-nums">
+                                <div className="font-mono text-xs text-teal-700 tabular-nums">
                                   Target: {p.target ?? '—'} {p.unit}
                                 </div>
                               </div>
@@ -2672,7 +2672,7 @@ export function BatchesView({
                               <span className="font-mono font-semibold text-slate-900">
                                 {linkedBatchCheckSpec.productCategory}
                               </span>
-                              <span className="text-slate-400">·</span>
+                              <span className="text-slate-500">·</span>
                               <span className="text-slate-700 font-medium">
                                 {linkedBatchCheckSpec.productName}
                               </span>
@@ -2682,7 +2682,7 @@ export function BatchesView({
                                 <button
                                   type="button"
                                   onClick={() => setShowSpecSwitcher((v) => !v)}
-                                  className="px-2 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-200 hover:border-teal-600 rounded"
+                                  className="px-2 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:border-teal-600 rounded"
                                 >
                                   {showSpecSwitcher ? 'Cancel' : 'Change Spec'}
                                 </button>
@@ -2691,7 +2691,7 @@ export function BatchesView({
                                 <button
                                   type="button"
                                   onClick={() => onNavigate('batch-check')}
-                                  className="px-2 py-1 text-[11px] font-medium text-teal-800 bg-white border border-teal-200 hover:bg-teal-50 rounded"
+                                  className="px-2 py-1 text-xs font-medium text-teal-800 bg-white border border-teal-200 hover:bg-teal-50 rounded"
                                 >
                                   Open Batch Check
                                 </button>
@@ -2723,11 +2723,11 @@ export function BatchesView({
                             </div>
                           )}
 
-                          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-[11px]">
+                          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs">
                             {(linkedBatchCheckSpec.phMin !== null ||
                               linkedBatchCheckSpec.phMax !== null) && (
                               <div className="bg-white border border-slate-200 rounded px-2.5 py-1.5">
-                                <div className="text-slate-500">Required pH</div>
+                                <div className="text-slate-600">Required pH</div>
                                 <div className="font-mono font-semibold text-slate-900 tabular-nums mt-0.5">
                                   {formatCheckRange(
                                     linkedBatchCheckSpec.phMin,
@@ -2740,7 +2740,7 @@ export function BatchesView({
                             {(linkedBatchCheckSpec.awMin !== null ||
                               linkedBatchCheckSpec.awMax !== null) && (
                               <div className="bg-white border border-slate-200 rounded px-2.5 py-1.5">
-                                <div className="text-slate-500">Required Aw</div>
+                                <div className="text-slate-600">Required Aw</div>
                                 <div className="font-mono font-semibold text-slate-900 tabular-nums mt-0.5">
                                   {formatCheckRange(
                                     linkedBatchCheckSpec.awMin,
@@ -2753,7 +2753,7 @@ export function BatchesView({
                             {(linkedBatchCheckSpec.brixMin !== null ||
                               linkedBatchCheckSpec.brixMax !== null) && (
                               <div className="bg-white border border-slate-200 rounded px-2.5 py-1.5">
-                                <div className="text-slate-500">Required Brix (%)</div>
+                                <div className="text-slate-600">Required Brix (%)</div>
                                 <div className="font-mono font-semibold text-slate-900 tabular-nums mt-0.5">
                                   {formatCheckRange(
                                     linkedBatchCheckSpec.brixMin,
@@ -2769,7 +2769,7 @@ export function BatchesView({
                                 key={param.id}
                                 className="bg-white border border-slate-200 rounded px-2.5 py-1.5"
                               >
-                                <div className="text-slate-500 truncate" title={param.name}>
+                                <div className="text-slate-600 truncate" title={param.name}>
                                   Required {param.name}
                                 </div>
                                 <div className="font-mono font-semibold text-slate-900 tabular-nums mt-0.5">
@@ -2837,7 +2837,7 @@ export function BatchesView({
                         <div className="overflow-x-auto border border-slate-200 rounded-md">
                           <table className="w-full text-left border-collapse text-xs">
                             <thead>
-                              <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                              <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                                 <th className="py-2 px-3"># / Time</th>
                                 <th className="py-2 px-3 text-right">Temp °C</th>
                                 {(showBrixCol || showPhCol) && (
@@ -2928,13 +2928,13 @@ export function BatchesView({
                                     <td className="py-2 px-3 text-right font-mono tabular-nums">
                                       {weightKg !== null ? `${weightKg}kg` : '—'}
                                     </td>
-                                    <td className="py-2 px-3 text-right font-mono tabular-nums text-[11px] text-slate-700 whitespace-nowrap">
+                                    <td className="py-2 px-3 text-right font-mono tabular-nums text-xs text-slate-700 whitespace-nowrap">
                                       {chk.recordedViscosityCp ?? '—'} cP /{' '}
                                       {chk.recordedSpeedRpm ?? '—'} rpm /{' '}
                                       {chk.recordedPressureBar ?? '—'} bar
                                     </td>
                                     {showSpecParamsColumn && (
-                                      <td className="py-2 px-3 text-[11px]">
+                                      <td className="py-2 px-3 text-xs">
                                         {chk.batchCheckReadings &&
                                         chk.batchCheckReadings.length > 0 ? (
                                           <div className="space-y-0.5">
@@ -2960,18 +2960,18 @@ export function BatchesView({
                                             ))}
                                           </div>
                                         ) : (
-                                          <span className="text-slate-400">—</span>
+                                          <span className="text-slate-500">—</span>
                                         )}
                                       </td>
                                     )}
                                     <td className="py-2 px-3 text-slate-600">
-                                      <div className="font-mono text-[11px]">
+                                      <div className="font-mono text-xs">
                                         <span className="font-semibold text-slate-800">
                                           {chk.source || 'Manual'}
                                         </span>{' '}
                                         ({chk.sensorCode})
                                       </div>
-                                      <div className="text-[11px] text-slate-500">
+                                      <div className="text-xs text-slate-600">
                                         {chk.operator}
                                       </div>
                                     </td>
@@ -2986,7 +2986,7 @@ export function BatchesView({
                                         {chk.withinSpec ? 'In Spec' : 'OUT OF SPEC'}
                                       </div>
                                       {(chk.deviationRecord || chk.notes) && (
-                                        <div className="text-[11px] text-slate-600 max-w-[200px]">
+                                        <div className="text-xs text-slate-600 max-w-[200px]">
                                           {chk.deviationRecord ? `${chk.deviationRecord} · ` : ''}
                                           {chk.notes}
                                         </div>
@@ -3002,7 +3002,7 @@ export function BatchesView({
                                               onClick={() =>
                                                 void handleDeleteProcessCheck(checkKey)
                                               }
-                                              className="px-2 py-0.5 text-[11px] font-semibold text-white bg-red-600 hover:bg-red-700 rounded"
+                                              className="px-2 py-0.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded"
                                             >
                                               Confirm Delete
                                             </button>
@@ -3011,7 +3011,7 @@ export function BatchesView({
                                               onClick={() =>
                                                 setConfirmDeleteCheckKey(null)
                                               }
-                                              className="px-2 py-0.5 text-[11px] text-slate-600 hover:text-slate-900 border border-slate-200 rounded bg-white"
+                                              className="px-2 py-0.5 text-xs text-slate-600 hover:text-slate-900 border border-slate-200 rounded bg-white"
                                             >
                                               Cancel
                                             </button>
@@ -3023,7 +3023,7 @@ export function BatchesView({
                                               onClick={() =>
                                                 startEditProcessCheck(chk, idx)
                                               }
-                                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-200 hover:border-teal-600 hover:text-teal-700 rounded transition-colors"
+                                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:border-teal-600 hover:text-teal-700 rounded transition-colors"
                                             >
                                               <Edit3 className="w-3 h-3" />
                                               Edit
@@ -3035,7 +3035,7 @@ export function BatchesView({
                                                 setEditCheckDraft(null);
                                                 setConfirmDeleteCheckKey(checkKey);
                                               }}
-                                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-red-700 bg-white border border-slate-200 hover:border-red-300 hover:bg-red-50 rounded transition-colors"
+                                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-red-700 bg-white border border-slate-200 hover:border-red-300 hover:bg-red-50 rounded transition-colors"
                                             >
                                               <Trash2 className="w-3 h-3" />
                                               Delete
@@ -3086,7 +3086,7 @@ export function BatchesView({
                                           : null
                                       )
                                     }
-                                    className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded"
+                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded"
                                   >
                                     <Thermometer className="w-3 h-3" />
                                     Pull {s.sensorCode} ({s.currentTempC.toFixed(1)}°C)
@@ -3099,7 +3099,7 @@ export function BatchesView({
                                     setEditCheckDraft(null);
                                     setStep5Error(null);
                                   }}
-                                  className="p-1 text-slate-400 hover:text-slate-700 rounded"
+                                  className="p-1 text-slate-500 hover:text-slate-700 rounded"
                                 >
                                   <X className="w-4 h-4" />
                                 </button>
@@ -3117,7 +3117,7 @@ export function BatchesView({
 
                             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
                               <div>
-                                <label className="block text-[11px] text-slate-500 mb-1">
+                                <label className="block text-xs text-slate-600 mb-1">
                                   Time *
                                 </label>
                                 <button
@@ -3138,7 +3138,7 @@ export function BatchesView({
                                 </button>
                               </div>
                               <div>
-                                <label className="block text-[11px] text-slate-500 mb-1">
+                                <label className="block text-xs text-slate-600 mb-1">
                                   Source
                                 </label>
                                 <select
@@ -3160,7 +3160,7 @@ export function BatchesView({
                                 </select>
                               </div>
                               <div>
-                                <label className="block text-[11px] text-slate-500 mb-1">
+                                <label className="block text-xs text-slate-600 mb-1">
                                   Temp (°C)
                                 </label>
                                 <input
@@ -3181,7 +3181,7 @@ export function BatchesView({
                               </div>
                               {showBrixField && (
                                 <div>
-                                  <label className="block text-[11px] text-slate-500 mb-1">
+                                  <label className="block text-xs text-slate-600 mb-1">
                                     Brix (%){specBrixRequired ? ' *' : ''}
                                   </label>
                                   <input
@@ -3208,7 +3208,7 @@ export function BatchesView({
                               )}
                               {showPhField && (
                                 <div>
-                                  <label className="block text-[11px] text-slate-500 mb-1">
+                                  <label className="block text-xs text-slate-600 mb-1">
                                     pH{specPhRequired ? ' *' : ''}
                                   </label>
                                   <input
@@ -3234,7 +3234,7 @@ export function BatchesView({
                                 </div>
                               )}
                               <div>
-                                <label className="block text-[11px] text-slate-500 mb-1">
+                                <label className="block text-xs text-slate-600 mb-1">
                                   Weight (kg)
                                 </label>
                                 <input
@@ -3253,7 +3253,7 @@ export function BatchesView({
 
                             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                               <div>
-                                <label className="block text-[11px] text-slate-500 mb-1">
+                                <label className="block text-xs text-slate-600 mb-1">
                                   Viscosity (cP)
                                 </label>
                                 <input
@@ -3273,7 +3273,7 @@ export function BatchesView({
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] text-slate-500 mb-1">
+                                <label className="block text-xs text-slate-600 mb-1">
                                   Speed (RPM)
                                 </label>
                                 <input
@@ -3293,7 +3293,7 @@ export function BatchesView({
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] text-slate-500 mb-1">
+                                <label className="block text-xs text-slate-600 mb-1">
                                   Pressure (bar)
                                 </label>
                                 <input
@@ -3314,7 +3314,7 @@ export function BatchesView({
                               </div>
                               {showAwField && (
                                 <div>
-                                  <label className="block text-[11px] text-slate-500 mb-1">
+                                  <label className="block text-xs text-slate-600 mb-1">
                                     Aw{specAwRequired ? ' *' : ''}
                                   </label>
                                   <input
@@ -3340,7 +3340,7 @@ export function BatchesView({
                                 </div>
                               )}
                               <div>
-                                <label className="block text-[11px] text-slate-500 mb-1">
+                                <label className="block text-xs text-slate-600 mb-1">
                                   Duration (min)
                                 </label>
                                 <input
@@ -3359,7 +3359,7 @@ export function BatchesView({
                             {linkedBatchCheckSpec &&
                               (linkedBatchCheckSpec.additionalParams || []).length > 0 && (
                                 <div className="pt-2 border-t border-slate-100 space-y-2">
-                                  <div className="text-[11px] font-semibold text-slate-700">
+                                  <div className="text-xs font-semibold text-slate-700">
                                     Required Batch Check Parameters ({linkedBatchCheckSpec.productCategory})
                                   </div>
                                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -3373,10 +3373,10 @@ export function BatchesView({
                                       );
                                       return (
                                         <div key={param.id}>
-                                          <label className="block text-[11px] text-slate-600 mb-1">
+                                          <label className="block text-xs text-slate-600 mb-1">
                                             {param.name}
                                             {param.unit ? ` (${param.unit})` : ''} *{' '}
-                                            <span className="font-mono text-slate-400">
+                                            <span className="font-mono text-slate-500">
                                               [{formatCheckRange(
                                                 param.minTarget,
                                                 param.maxTarget,
@@ -3473,7 +3473,7 @@ export function BatchesView({
                               <span className="text-xs font-semibold text-slate-900">
                                 Log Process Step Reading (1-by-1 Record Entry)
                               </span>
-                              <div className="text-[11px] font-mono tabular-nums mt-0.5 text-slate-600">
+                              <div className="text-xs font-mono tabular-nums mt-0.5 text-slate-600">
                                 {hasThreeSaved
                                   ? `All 3 required time readings logged (${savedCount} total)`
                                   : `${savedCount}/3 time readings saved · Logging Reading #${nextSlotNumber}`}
@@ -3535,14 +3535,14 @@ export function BatchesView({
                                   <span className="font-mono font-semibold text-slate-900">
                                     Time Reading #{nextSlotNumber}
                                   </span>
-                                  <span className="font-mono text-[11px] text-slate-500">
+                                  <span className="font-mono text-xs text-slate-600">
                                     {nextSlotNumber <= 3
                                       ? `(Required ${nextSlotNumber} of 3)`
                                       : '(Additional)'}
                                   </span>
                                 </div>
                                 <span
-                                  className={`font-mono text-[11px] font-semibold ${statusTextTone}`}
+                                  className={`font-mono text-xs font-semibold ${statusTextTone}`}
                                 >
                                   {!hasDraftTime
                                     ? 'Tap Time Req'
@@ -3569,7 +3569,7 @@ export function BatchesView({
 
                               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">
                                 <div>
-                                  <label className="block text-[11px] text-slate-500 mb-1">
+                                  <label className="block text-xs text-slate-600 mb-1">
                                     Time *
                                   </label>
                                   <button
@@ -3592,7 +3592,7 @@ export function BatchesView({
                                   </button>
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] text-slate-500 mb-1">
+                                  <label className="block text-xs text-slate-600 mb-1">
                                     Source
                                   </label>
                                   <select
@@ -3610,7 +3610,7 @@ export function BatchesView({
                                   </select>
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] text-slate-500 mb-1">
+                                  <label className="block text-xs text-slate-600 mb-1">
                                     Temp (°C)
                                   </label>
                                   <input
@@ -3635,7 +3635,7 @@ export function BatchesView({
                                 </div>
                                 {showBrixField && (
                                   <div>
-                                    <label className="block text-[11px] text-slate-500 mb-1">
+                                    <label className="block text-xs text-slate-600 mb-1">
                                       Brix (%){specBrixRequired ? ' *' : ''}
                                     </label>
                                     <input
@@ -3660,7 +3660,7 @@ export function BatchesView({
                                 )}
                                 {showPhField && (
                                   <div>
-                                    <label className="block text-[11px] text-slate-500 mb-1">
+                                    <label className="block text-xs text-slate-600 mb-1">
                                       pH{specPhRequired ? ' *' : ''}
                                     </label>
                                     <input
@@ -3684,7 +3684,7 @@ export function BatchesView({
                                   </div>
                                 )}
                                 <div>
-                                  <label className="block text-[11px] text-slate-500 mb-1">
+                                  <label className="block text-xs text-slate-600 mb-1">
                                     Weight (kg)
                                   </label>
                                   <input
@@ -3706,7 +3706,7 @@ export function BatchesView({
 
                               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                                 <div>
-                                  <label className="block text-[11px] text-slate-500 mb-1">
+                                  <label className="block text-xs text-slate-600 mb-1">
                                     Viscosity (cP)
                                   </label>
                                   <input
@@ -3725,7 +3725,7 @@ export function BatchesView({
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] text-slate-500 mb-1">
+                                  <label className="block text-xs text-slate-600 mb-1">
                                     Speed (RPM)
                                   </label>
                                   <input
@@ -3744,7 +3744,7 @@ export function BatchesView({
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] text-slate-500 mb-1">
+                                  <label className="block text-xs text-slate-600 mb-1">
                                     Pressure (bar)
                                   </label>
                                   <input
@@ -3764,7 +3764,7 @@ export function BatchesView({
                                 </div>
                                 {showAwField && (
                                   <div>
-                                    <label className="block text-[11px] text-slate-500 mb-1">
+                                    <label className="block text-xs text-slate-600 mb-1">
                                       Aw{specAwRequired ? ' *' : ''}
                                     </label>
                                     <input
@@ -3786,7 +3786,7 @@ export function BatchesView({
                                   </div>
                                 )}
                                 <div>
-                                  <label className="block text-[11px] text-slate-500 mb-1">
+                                  <label className="block text-xs text-slate-600 mb-1">
                                     Duration (min)
                                   </label>
                                   <input
@@ -3804,11 +3804,11 @@ export function BatchesView({
                               {linkedBatchCheckSpec &&
                                 (linkedBatchCheckSpec.additionalParams || []).length > 0 && (
                                   <div className="pt-2 border-t border-slate-100 space-y-2">
-                                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                                    <div className="flex items-center justify-between gap-2 text-xs">
                                       <span className="font-semibold text-slate-800">
                                         Required Batch Check Parameters ({linkedBatchCheckSpec.productCategory})
                                       </span>
-                                      <span className="text-slate-500">
+                                      <span className="text-slate-600">
                                         Must be read with each Step 5 record
                                       </span>
                                     </div>
@@ -3823,10 +3823,10 @@ export function BatchesView({
                                         );
                                         return (
                                           <div key={param.id}>
-                                            <label className="block text-[11px] text-slate-600 mb-1">
+                                            <label className="block text-xs text-slate-600 mb-1">
                                               {param.name}
                                               {param.unit ? ` (${param.unit})` : ''} *{' '}
-                                              <span className="font-mono text-slate-400">
+                                              <span className="font-mono text-slate-500">
                                                 [{formatCheckRange(
                                                   param.minTarget,
                                                   param.maxTarget,
@@ -3945,7 +3945,7 @@ export function BatchesView({
                         <button
                           type="button"
                           onClick={() => setEditingOutput(false)}
-                          className="px-2 py-1 text-[11px] font-medium text-slate-600 border border-slate-200 bg-white hover:bg-slate-50 rounded"
+                          className="px-2 py-1 text-xs font-medium text-slate-600 border border-slate-200 bg-white hover:bg-slate-50 rounded"
                         >
                           Cancel Edit
                         </button>
@@ -3963,7 +3963,7 @@ export function BatchesView({
                       <div>
                         <label
                           htmlFor="out-lot-number"
-                          className="block text-[11px] text-slate-600 mb-1"
+                          className="block text-xs text-slate-600 mb-1"
                         >
                           Batch Number *
                         </label>
@@ -3979,7 +3979,7 @@ export function BatchesView({
                           placeholder="As printed on the pack"
                           className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs font-mono bg-white disabled:bg-slate-100"
                         />
-                        <p className="mt-1 text-[11px] text-slate-500">
+                        <p className="mt-1 text-xs text-slate-600">
                           {selectedBatch.finishedGoodId
                             ? 'Locked: this lot is already posted.'
                             : 'Shown in ApexWMS. Cannot be changed after QC Pass.'}
@@ -3988,7 +3988,7 @@ export function BatchesView({
                       <div>
                         <label
                           htmlFor="out-production-date"
-                          className="block text-[11px] text-slate-600 mb-1"
+                          className="block text-xs text-slate-600 mb-1"
                         >
                           Production Date *
                         </label>
@@ -4002,20 +4002,20 @@ export function BatchesView({
                           className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs font-mono bg-white"
                         />
                         {selectedBatch.finishedGoodId && (
-                          <p className="mt-1 text-[11px] text-slate-500">
+                          <p className="mt-1 text-xs text-slate-600">
                             After a change here, save QC Pass again to update ApexWMS.
                           </p>
                         )}
                       </div>
                       <div>
-                        <div className="text-[11px] text-slate-600 mb-1">Expiry Date</div>
+                        <div className="text-xs text-slate-600 mb-1">Expiry Date</div>
                         <div className="py-1.5 text-xs font-mono text-slate-900">
                           {outProductionDate && selectedFormula
                             ? calculateExpiryDate(outProductionDate, selectedFormula.shelfLifeDays)
                             : linkedFinishedGood?.expiryDate || '—'}
                         </div>
                         {selectedFormula && (
-                          <p className="mt-1 text-[11px] text-slate-500">
+                          <p className="mt-1 text-xs text-slate-600">
                             Production date + {selectedFormula.shelfLifeDays} days shelf life
                           </p>
                         )}
@@ -4023,7 +4023,7 @@ export function BatchesView({
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Good ({selectedBatch.outputUnit})
                         </label>
                         <input
@@ -4036,7 +4036,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Output Mass
                         </label>
                         <div className="flex gap-1">
@@ -4061,7 +4061,7 @@ export function BatchesView({
                         </div>
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Pack Size
                         </label>
                         <input
@@ -4073,7 +4073,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Rejected *
                         </label>
                         <input
@@ -4086,7 +4086,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           QC Samples *
                         </label>
                         <input
@@ -4099,7 +4099,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Rework
                         </label>
                         <input
@@ -4110,7 +4110,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           By-Product
                         </label>
                         <input
@@ -4122,7 +4122,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-500 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Waste (kg) *
                         </label>
                         <input
@@ -4145,7 +4145,7 @@ export function BatchesView({
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
                         {Number(outRejected) > 0 && (
                           <div>
-                            <label className="block text-[11px] text-slate-600 mb-1">
+                            <label className="block text-xs text-slate-600 mb-1">
                               Reject Reason Code *
                             </label>
                             <select
@@ -4163,7 +4163,7 @@ export function BatchesView({
                         )}
                         {Number(outRework) > 0 && (
                           <div>
-                            <label className="block text-[11px] text-slate-600 mb-1">
+                            <label className="block text-xs text-slate-600 mb-1">
                               Rework Reason Code *
                             </label>
                             <select
@@ -4181,7 +4181,7 @@ export function BatchesView({
                         )}
                         {Number(outByProduct) > 0 && (
                           <div>
-                            <label className="block text-[11px] text-slate-600 mb-1">
+                            <label className="block text-xs text-slate-600 mb-1">
                               By-Product Reason Code *
                             </label>
                             <select
@@ -4199,7 +4199,7 @@ export function BatchesView({
                         )}
                         {Number(outWasteKg) > 0 && (
                           <div>
-                            <label className="block text-[11px] text-slate-600 mb-1">
+                            <label className="block text-xs text-slate-600 mb-1">
                               Waste Reason Code *
                             </label>
                             <select
@@ -4237,7 +4237,7 @@ export function BatchesView({
                   <div className="space-y-2 py-3 border-y border-slate-100">
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
                       <div>
-                        <div className="text-xs text-slate-500">Good Output / Yield</div>
+                        <div className="text-xs text-slate-600">Good Output / Yield</div>
                         <div className="mt-1 font-mono text-sm font-semibold text-slate-900 tabular-nums">
                           {selectedBatch.goodQty.toLocaleString()} {selectedBatch.outputUnit} ·{' '}
                           <span
@@ -4252,7 +4252,7 @@ export function BatchesView({
                         </div>
                       </div>
                       <div>
-                        <div className="text-xs text-slate-500">Output Mass &amp; Pack</div>
+                        <div className="text-xs text-slate-600">Output Mass &amp; Pack</div>
                         <div className="mt-1 font-mono text-sm text-slate-900 tabular-nums">
                           {selectedBatch.outputMassQty || 0}{' '}
                           {selectedBatch.outputMassUnit || 'kg'} ·{' '}
@@ -4260,7 +4260,7 @@ export function BatchesView({
                         </div>
                       </div>
                       <div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-slate-600">
                           Reject / Rework / By-Prod / Waste
                         </div>
                         <div className="mt-1 font-mono text-sm text-slate-900 tabular-nums">
@@ -4269,7 +4269,7 @@ export function BatchesView({
                         </div>
                       </div>
                       <div>
-                        <div className="text-xs text-slate-500">Materials + Labor + OH</div>
+                        <div className="text-xs text-slate-600">Materials + Labor + OH</div>
                         <div className="mt-1 font-mono text-sm text-slate-900 tabular-nums">
                           {formatCurrency(
                             selectedBatch.materialCost +
@@ -4279,7 +4279,7 @@ export function BatchesView({
                         </div>
                       </div>
                       <div>
-                        <div className="text-xs text-slate-500">Cost per Unit</div>
+                        <div className="text-xs text-slate-600">Cost per Unit</div>
                         <div className="mt-1 font-mono text-sm font-semibold text-slate-900 tabular-nums">
                           {formatCurrency(selectedBatch.unitCost)}/
                           {selectedBatch.outputUnit.slice(0, -1) || 'unit'}
@@ -4287,7 +4287,7 @@ export function BatchesView({
                         {(selectedBatch.issuedMaterials || []).some(
                           (m) => rawMaterials.find((r) => r.id === m.lotId)?.pricePending
                         ) && (
-                          <div className="text-[11px] text-amber-700">
+                          <div className="text-xs text-amber-700">
                             Not final: some material prices are pending
                           </div>
                         )}
@@ -4300,12 +4300,12 @@ export function BatchesView({
                         selectedBatch.status !== 'In Progress' &&
                         !isClosed &&
                         !editingOutput)) && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
                         <div className="flex flex-wrap items-center gap-2">
                           {selectedBatch.lossReasonCodes &&
                             selectedBatch.lossReasonCodes.length > 0 && (
                               <>
-                                <span className="text-slate-500 font-medium">Loss Reasons:</span>
+                                <span className="text-slate-600 font-medium">Loss Reasons:</span>
                                 {selectedBatch.lossReasonCodes.map((lr, idx) => (
                                   <span
                                     key={`${lr.lossType}-${idx}`}
@@ -4373,7 +4373,7 @@ export function BatchesView({
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-[11px] text-slate-600 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           In-Process QC Summary
                         </label>
                         <input
@@ -4384,7 +4384,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-600 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Final Lab / QC Results
                         </label>
                         <input
@@ -4395,7 +4395,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-600 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Destination FG Warehouse Zone
                         </label>
                         <input
@@ -4406,7 +4406,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-600 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Retained Sample Qty
                         </label>
                         <input
@@ -4418,7 +4418,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-600 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Retained Sample Code
                         </label>
                         <input
@@ -4429,7 +4429,7 @@ export function BatchesView({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-slate-600 mb-1">
+                        <label className="block text-xs text-slate-600 mb-1">
                           Retained Sample Location
                         </label>
                         <input
@@ -4441,7 +4441,7 @@ export function BatchesView({
                       </div>
                       <div className="sm:col-span-2 lg:col-span-3 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <label className="block text-[11px] font-medium text-slate-700">
+                          <label className="block text-xs font-medium text-slate-700">
                             QC Inspection Notes (Micro, Sensory, Seal Integrity)
                           </label>
                           <div className="flex items-center gap-2">
@@ -4464,7 +4464,7 @@ export function BatchesView({
                                   }
                                 }
                               }}
-                              className="border border-amber-300 bg-white text-slate-800 rounded px-2 py-1 text-[11px] font-medium focus:outline-none focus:border-amber-500"
+                              className="border border-amber-300 bg-white text-slate-800 rounded px-2 py-1 text-xs font-medium focus:outline-none focus:border-amber-500"
                             >
                               <option value="">Quick Note...</option>
                               {QUICK_QC_DEVIATION_NOTES.map((reason) => (
@@ -4477,7 +4477,7 @@ export function BatchesView({
                               <button
                                 type="button"
                                 onClick={() => setQcNotes('')}
-                                className="text-[11px] font-medium text-slate-500 hover:text-slate-800 px-1.5 py-0.5 rounded hover:bg-amber-100/60"
+                                className="text-xs font-medium text-slate-600 hover:text-slate-800 px-1.5 py-0.5 rounded hover:bg-amber-100/60"
                               >
                                 Clear
                               </button>
@@ -4485,7 +4485,7 @@ export function BatchesView({
                           </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] font-medium text-amber-900 mr-0.5">
+                          <span className="text-xs font-medium text-amber-900 mr-0.5">
                             Quick Note:
                           </span>
                           {QUICK_QC_DEVIATION_NOTES.map((reason) => {
@@ -4515,7 +4515,7 @@ export function BatchesView({
                                     setQcNotes([...existingParts, reason].join('; '));
                                   }
                                 }}
-                                className={`px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors whitespace-nowrap ${
+                                className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
                                   isSelected
                                     ? 'bg-amber-200/80 border-amber-500 text-amber-950'
                                     : 'bg-white border-amber-200 text-slate-700 hover:border-amber-400 hover:bg-amber-50'
@@ -4577,24 +4577,24 @@ export function BatchesView({
                   selectedBatch.qcInProcessSummary) && (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-[#F7F8FA] border border-slate-200 rounded text-xs">
                     <div>
-                      <div className="text-[11px] text-slate-500">In-Process QC</div>
+                      <div className="text-xs text-slate-600">In-Process QC</div>
                       <div className="text-slate-900 mt-0.5">
                         {selectedBatch.qcInProcessSummary || '—'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[11px] text-slate-500">Final QC Results</div>
+                      <div className="text-xs text-slate-600">Final QC Results</div>
                       <div className="text-slate-900 mt-0.5">
                         {selectedBatch.qcFinalResults || '—'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[11px] text-slate-500">Retained Sample</div>
+                      <div className="text-xs text-slate-600">Retained Sample</div>
                       <div className="font-mono text-slate-900 mt-0.5">
                         {selectedBatch.retainedSampleQty} units ·{' '}
                         {selectedBatch.retainedSampleCode || '—'}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs text-slate-600">
                         {selectedBatch.retainedSampleLocation}
                       </div>
                     </div>
@@ -4659,7 +4659,7 @@ export function BatchesView({
                 </div>
                 <div className="border border-slate-200 rounded-md p-3 bg-[#F7F8FA] text-xs space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-slate-500">Finished Product Batch:</span>
+                    <span className="text-slate-600">Finished Product Batch:</span>
                     <span className="font-mono font-semibold text-slate-900">
                       {linkedFinishedGood
                         ? `${linkedFinishedGood.lotNumber} (${linkedFinishedGood.quantityProduced} ${linkedFinishedGood.unit} · ${linkedFinishedGood.warehouseZone})`
@@ -4669,7 +4669,7 @@ export function BatchesView({
                     </span>
                   </div>
                   {selectedBatch.issuedMaterials.length === 0 ? (
-                    <div className="text-slate-500 italic">
+                    <div className="text-slate-600 italic">
                       No raw material lots issued yet.
                     </div>
                   ) : (
@@ -4683,15 +4683,15 @@ export function BatchesView({
                             <div className="font-mono font-semibold text-slate-900">
                               {m.lotNumber}
                             </div>
-                            <div className="text-[11px] text-slate-600">
+                            <div className="text-xs text-slate-600">
                               {isConfidentialMasked ? m.materialCode : m.materialName}
                             </div>
                           </div>
-                          <div className="text-right font-mono text-[11px]">
+                          <div className="text-right font-mono text-xs">
                             <div className="font-semibold text-slate-900">
                               {m.actualQty} {m.unit}
                             </div>
-                            <div className="text-slate-500">
+                            <div className="text-slate-600">
                               {m.operator} · {m.issuedAt}
                             </div>
                           </div>
@@ -4713,7 +4713,7 @@ export function BatchesView({
                   </div>
                   {selectedBatchAuditLogs.length > 0 && (
                     <div className="flex flex-wrap items-center gap-2">
-                      <div className="flex items-center gap-0.5 p-0.5 bg-slate-100 rounded border border-slate-200 text-[11px]">
+                      <div className="flex items-center gap-0.5 p-0.5 bg-slate-100 rounded border border-slate-200 text-xs">
                         {(
                           [
                             ['all', 'All Events'],
@@ -4736,7 +4736,7 @@ export function BatchesView({
                         ))}
                       </div>
                       <div className="relative">
-                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           type="text"
                           value={auditSearchQuery}
@@ -4787,14 +4787,14 @@ export function BatchesView({
 
                   if (selectedBatchAuditLogs.length === 0) {
                     return (
-                      <p className="text-xs text-slate-500 italic">
+                      <p className="text-xs text-slate-600 italic">
                         No audit entries recorded for this batch yet.
                       </p>
                     );
                   }
                   if (filteredAudit.length === 0) {
                     return (
-                      <p className="text-xs text-slate-500 italic">
+                      <p className="text-xs text-slate-600 italic">
                         No audit events match the active filter or search term.
                       </p>
                     );
@@ -4803,7 +4803,7 @@ export function BatchesView({
                     <div className="overflow-x-auto border border-slate-200 rounded-md max-h-96 overflow-y-auto">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium sticky top-0 z-10">
+                          <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium sticky top-0 z-10">
                             <th className="py-2 px-3">When</th>
                             <th className="py-2 px-3">Who &amp; Role</th>
                             <th className="py-2 px-3">Action</th>
@@ -4822,20 +4822,20 @@ export function BatchesView({
                             const changes = extractAuditFieldChanges(log.oldValue, log.newValue);
                             return (
                               <tr key={log.id} className="align-top hover:bg-slate-50/70">
-                                <td className="py-2 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                                <td className="py-2 px-3 font-mono text-xs text-slate-600 whitespace-nowrap">
                                   {whenStr}
                                 </td>
                                 <td className="py-2 px-3 whitespace-nowrap">
                                   <span className="font-medium text-slate-900">
                                     {log.actorName}
                                   </span>{' '}
-                                  <span className="font-mono text-[10px] text-slate-500">
+                                  <span className="font-mono text-xs text-slate-600">
                                     ({log.actorRole})
                                   </span>
                                 </td>
-                                <td className="py-2 px-3 font-mono text-[11px] text-slate-800 whitespace-nowrap">
+                                <td className="py-2 px-3 font-mono text-xs text-slate-800 whitespace-nowrap">
                                   <span
-                                    className={`inline-block px-1.5 py-0.5 rounded border text-[10px] font-semibold ${
+                                    className={`inline-block px-1.5 py-0.5 rounded border text-xs font-semibold ${
                                       log.action === 'CLOSED_BATCH_OVERRIDE'
                                         ? 'bg-amber-50 text-amber-900 border-amber-300'
                                         : log.action.startsWith('UPDATE_') ||
@@ -4846,13 +4846,13 @@ export function BatchesView({
                                   >
                                     {log.action}
                                   </span>
-                                  <div className="text-[10px] text-slate-400 mt-0.5">
+                                  <div className="text-xs text-slate-500 mt-0.5">
                                     {log.entityType}
                                   </div>
                                 </td>
-                                <td className="py-2 px-3 text-[11px] text-slate-700 min-w-[260px]">
+                                <td className="py-2 px-3 text-xs text-slate-700 min-w-[260px]">
                                   {changes.length === 0 ? (
-                                    <span className="text-slate-400">—</span>
+                                    <span className="text-slate-500">—</span>
                                   ) : (
                                     <div className="space-y-1">
                                       {changes.map((c) => (
@@ -4865,7 +4865,7 @@ export function BatchesView({
                                               <span className="font-mono text-red-700 bg-red-50 border border-red-200/80 px-1 py-0.5 rounded">
                                                 {formatAuditValue(c.before)}
                                               </span>{' '}
-                                              <span className="text-slate-400">→</span>{' '}
+                                              <span className="text-slate-500">→</span>{' '}
                                             </>
                                           )}
                                           <span className="font-mono text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-1 py-0.5 rounded">
@@ -4876,7 +4876,7 @@ export function BatchesView({
                                     </div>
                                   )}
                                 </td>
-                                <td className="py-2 px-3 text-[11px] text-slate-600 max-w-[220px]">
+                                <td className="py-2 px-3 text-xs text-slate-600 max-w-[220px]">
                                   {log.reason || '—'}
                                 </td>
                               </tr>
@@ -4904,7 +4904,7 @@ export function BatchesView({
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded"
+                className="p-1 text-slate-500 hover:text-slate-700 rounded"
               >
                 <X className="w-4 h-4" />
               </button>

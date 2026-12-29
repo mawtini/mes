@@ -514,11 +514,11 @@ export function InventoryView({
       {/* Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white border border-slate-200 rounded-lg p-4">
-          <div className="text-xs text-slate-500">Raw Material &amp; Packaging Value</div>
+          <div className="text-xs text-slate-600">Raw Material &amp; Packaging Value</div>
           <div className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
             {formatCurrency(rawValuation)}
           </div>
-          <div className="mt-1 text-xs text-slate-500">
+          <div className="mt-1 text-xs text-slate-600">
             {rawMaterials.length} tracked lots ·{' '}
             {rawMaterials.filter((m) => m.status === 'Low' || m.status === 'Depleted').length} below
             reorder
@@ -526,21 +526,21 @@ export function InventoryView({
           </div>
         </div>
         <div className="bg-white border border-slate-200 rounded-lg p-4">
-          <div className="text-xs text-slate-500">QC-Released Finished Goods Value</div>
+          <div className="text-xs text-slate-600">QC-Released Finished Goods Value</div>
           <div className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
             {formatCurrency(fgValuation)}
           </div>
-          <div className="mt-1 text-xs text-slate-500">
+          <div className="mt-1 text-xs text-slate-600">
             {finishedGoods.reduce((s, f) => s + f.quantityAvailable, 0).toLocaleString()} units
             available across {finishedGoods.length} lots
           </div>
         </div>
         <div className="bg-white border border-slate-200 rounded-lg p-4">
-          <div className="text-xs text-slate-500">Auto-Posting Integration</div>
+          <div className="text-xs text-slate-600">Auto-Posting Integration</div>
           <div className="mt-1 text-sm font-semibold text-emerald-700">
             Zero manual FG stock keying
           </div>
-          <div className="mt-1 text-xs text-slate-500">
+          <div className="mt-1 text-xs text-slate-600">
             Passed batches auto-post with batch/lot ID and calculated expiry date
           </div>
         </div>
@@ -608,7 +608,7 @@ export function InventoryView({
           )}
 
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
@@ -658,7 +658,7 @@ export function InventoryView({
           <span className="font-semibold text-slate-800">
             WMS Exchange ({subTab === 'raw' ? 'Raw Material Stock' : 'Finished Goods Lots'}):
           </span>
-          <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+          <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700">
             {wmsConfig?.enabled ? 'REST Connector ON' : 'File Mode (No WMS Server Required)'}
           </span>
         </div>
@@ -751,7 +751,7 @@ export function InventoryView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-500">
+                <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-600">
                   <th className="py-2.5 px-4">DO/Invoice Number</th>
                   <th className="py-2.5 px-4">Raw material &amp; Material Code</th>
                   <th className="py-2.5 px-4">Supplier</th>
@@ -772,7 +772,7 @@ export function InventoryView({
                         <div className="font-mono text-xs font-semibold text-slate-900">
                           {lot.lotNumber}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs text-slate-600">
                           Batch Number: {lot.batchNumber || '-'}
                           {lot.receivedDate ? ` · Date: ${lot.receivedDate}` : ''}
                         </div>
@@ -780,7 +780,7 @@ export function InventoryView({
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-medium text-slate-900">{lot.materialName}</div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-slate-600">
                           <span className="font-mono">{lot.materialCode}</span> · {lot.category}
                         </div>
                       </td>
@@ -792,12 +792,12 @@ export function InventoryView({
                           {lot.quantityAvailable.toLocaleString()} {lot.unit}
                         </div>
                         {lot.receivedUnit && lot.receivedUnit !== lot.unit && (
-                          <div className="text-[11px] text-slate-500 whitespace-nowrap">
+                          <div className="text-xs text-slate-600 whitespace-nowrap">
                             DO: {lot.receivedQty?.toLocaleString()} {lot.receivedUnit} × {lot.packSize}{' '}
                             {lot.unit}
                           </div>
                         )}
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs text-slate-600">
                           Reorder at {lot.reorderLevel} {lot.unit}
                         </div>
                       </td>
@@ -812,7 +812,7 @@ export function InventoryView({
                           </>
                         )}
                         {lot.invoiceNumber && (
-                          <div className="text-[11px] text-slate-500">Inv {lot.invoiceNumber}</div>
+                          <div className="text-xs text-slate-600">Inv {lot.invoiceNumber}</div>
                         )}
                         {isAdmin && (
                           <button
@@ -825,15 +825,15 @@ export function InventoryView({
                         )}
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-mono text-xs text-slate-900">
+                        <div className="whitespace-nowrap font-mono text-xs text-slate-900">
                           {lot.expiryDate || '-'}
                         </div>
                         {expDays === null ? (
-                          <div className="text-[11px] text-slate-400">No expiry</div>
+                          <div className="text-xs text-slate-500">No expiry</div>
                         ) : (
                           <div
-                            className={`text-[11px] tabular-nums ${
-                              expDays <= 30 ? 'text-amber-700 font-medium' : 'text-slate-500'
+                            className={`text-xs tabular-nums ${
+                              expDays <= 30 ? 'text-amber-700 font-medium' : 'text-slate-600'
                             }`}
                           >
                             {expDays > 0 ? `${expDays}d left` : 'Expired'}
@@ -854,8 +854,8 @@ export function InventoryView({
                         </span>
                         {hasInspectionRecord(lot) && (
                           <div
-                            className={`text-[11px] whitespace-nowrap ${
-                              failedItems.length ? 'text-amber-700' : 'text-slate-500'
+                            className={`text-xs whitespace-nowrap ${
+                              failedItems.length ? 'text-amber-700' : 'text-slate-600'
                             }`}
                             title={
                               failedItems.length
@@ -898,7 +898,7 @@ export function InventoryView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-500">
+                <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-600">
                   <th className="py-2.5 px-4">Finished Lot / Batch</th>
                   <th className="py-2.5 px-4">Product &amp; SKU</th>
                   <th className="py-2.5 px-4">Warehouse</th>
@@ -912,7 +912,7 @@ export function InventoryView({
               <tbody className="divide-y divide-slate-100 text-sm">
                 {filteredFg.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-10 text-center text-sm text-slate-500">
+                    <td colSpan={8} className="py-10 text-center text-sm text-slate-600">
                       No finished goods posted yet. Pass a batch in QC Hold to auto-post inventory.
                     </td>
                   </tr>
@@ -923,13 +923,13 @@ export function InventoryView({
                         <div className="font-mono text-xs font-semibold text-slate-900">
                           {fg.lotNumber}
                         </div>
-                        <div className="font-mono text-[11px] text-slate-500">
+                        <div className="font-mono text-xs text-slate-600">
                           Job order {fg.batchNumber}
                         </div>
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-medium text-slate-900">{fg.productName}</div>
-                        <div className="font-mono text-xs text-slate-500">{fg.sku}</div>
+                        <div className="font-mono text-xs text-slate-600">{fg.sku}</div>
                       </td>
                       <td className="py-3 px-4 text-xs text-slate-700">
                         <div>{fg.warehouseZone}</div>
@@ -939,20 +939,20 @@ export function InventoryView({
                         <div className="font-semibold text-slate-900">
                           {fg.quantityAvailable.toLocaleString()} {fg.unit}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs text-slate-600">
                           of {fg.quantityProduced.toLocaleString()} produced
                         </div>
                       </td>
                       <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-slate-800">
                         {formatCurrency(fg.unitCost)}
                       </td>
-                      <td className="py-3 px-4 font-mono text-xs">
+                      <td className="py-3 px-4 whitespace-nowrap font-mono text-xs">
                         <div className="text-slate-600">{fg.productionDate}</div>
                         <div className="text-slate-900 font-medium">Exp {fg.expiryDate}</div>
                       </td>
                       <td className="py-3 px-4 text-xs text-slate-600">
                         {fg.shipments.length === 0 ? (
-                          <span className="text-slate-400">In stock</span>
+                          <span className="text-slate-500">In stock</span>
                         ) : (
                           fg.shipments.map((s, idx) => (
                             <div
@@ -973,7 +973,7 @@ export function InventoryView({
                             setShippingLot(fg);
                             setShipQty(String(Math.min(200, fg.quantityAvailable)));
                           }}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800 disabled:text-slate-400 whitespace-nowrap"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800 disabled:text-slate-500 whitespace-nowrap"
                         >
                           <Truck className="w-3.5 h-3.5" />
                           Ship Lot
@@ -995,7 +995,7 @@ export function InventoryView({
             <div className="flex items-start justify-between px-6 pt-5 pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">Documents</h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   <span className="font-mono">{docsLot.lotNumber}</span> · {docsLot.materialName}
                   {docsLot.batchNumber ? ` · Batch ${docsLot.batchNumber}` : ''}
                 </p>
@@ -1003,7 +1003,7 @@ export function InventoryView({
               <button
                 type="button"
                 onClick={() => setDocsLotId(null)}
-                className="p-1 text-slate-400 hover:text-slate-700"
+                className="p-1 text-slate-500 hover:text-slate-700"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -1034,14 +1034,14 @@ export function InventoryView({
                 <h3 className="text-base font-semibold text-slate-900">
                   Receive Raw Material / Packaging Lot
                 </h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-600">
                   Receiving Inspection Record · ML-PD-FRM-15
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowReceiveModal(false)}
-                className="p-1 text-slate-400 hover:text-slate-700"
+                className="p-1 text-slate-500 hover:text-slate-700"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -1142,7 +1142,7 @@ export function InventoryView({
                       into stock
                     </div>
                   ) : (
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-600">
                       If the unit on the DO is not listed, ask an Admin to add the pack size.
                     </p>
                   )}
@@ -1169,7 +1169,7 @@ export function InventoryView({
                         onChange={(e) => setExpiryDate(e.target.value)}
                         className="w-full border border-slate-200 rounded px-2.5 py-1.5 text-sm font-mono"
                       />
-                      <p className="mt-0.5 text-[10px] text-slate-400">Leave blank if none</p>
+                      <p className="mt-0.5 text-xs text-slate-500">Leave blank if none</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-3">
@@ -1220,10 +1220,10 @@ export function InventoryView({
               )}
               <div className="pt-3 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100">
                 {uploadProgress ? (
-                  <span className="mr-auto text-xs text-slate-500">{uploadProgress}</span>
+                  <span className="mr-auto text-xs text-slate-600">{uploadProgress}</span>
                 ) : (
                   countPendingDocuments(pendingDocs) > 0 && (
-                    <span className="mr-auto text-xs text-slate-500">
+                    <span className="mr-auto text-xs text-slate-600">
                       {countPendingDocuments(pendingDocs)} document(s) will be uploaded after saving
                     </span>
                   )
@@ -1269,7 +1269,7 @@ export function InventoryView({
               <button
                 type="button"
                 onClick={() => setShippingLot(null)}
-                className="p-1 text-slate-400 hover:text-slate-700"
+                className="p-1 text-slate-500 hover:text-slate-700"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1360,7 +1360,7 @@ export function InventoryView({
                 <h3 className="text-base font-semibold text-slate-900">
                   Replenish or Correct Stock Lot
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   <span className="font-mono font-semibold text-slate-700">
                     {adjustingLot.lotNumber}
                   </span>{' '}
@@ -1374,7 +1374,7 @@ export function InventoryView({
                   setConfirmDeleteLotId(null);
                   setAdjustError(null);
                 }}
-                className="p-1 text-slate-400 hover:text-slate-700"
+                className="p-1 text-slate-500 hover:text-slate-700"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1450,13 +1450,13 @@ export function InventoryView({
                 return (
                   <div className="bg-[#F7F8FA] border border-slate-200 rounded-md px-3.5 py-2.5 flex items-center justify-between text-xs">
                     <div>
-                      <span className="text-slate-500">Current On Hand:</span>{' '}
+                      <span className="text-slate-600">Current On Hand:</span>{' '}
                       <span className="font-mono font-semibold text-slate-900 tabular-nums">
                         {adjustingLot.quantityAvailable.toLocaleString()} {adjustingLot.unit}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-500">After Save:</span>{' '}
+                      <span className="text-slate-600">After Save:</span>{' '}
                       <span className="font-mono font-semibold text-teal-800 tabular-nums">
                         {nextQty.toLocaleString()} {adjustingLot.unit}
                       </span>
@@ -1483,7 +1483,7 @@ export function InventoryView({
                   className="w-full border border-slate-200 rounded px-3 py-2 text-sm font-mono tabular-nums focus:outline-none focus:border-teal-600"
                 />
                 {adjustMode === 'deduct' && (
-                  <p className="mt-1 text-[11px] text-slate-500">
+                  <p className="mt-1 text-xs text-slate-600">
                     Use this if stock was replenished twice or entered too high. Cannot drop below 0.
                   </p>
                 )}
@@ -1493,7 +1493,7 @@ export function InventoryView({
                 <div className="space-y-3 pt-2 border-t border-slate-100">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
                         DO/Invoice Number
                       </label>
                       <input
@@ -1505,8 +1505,8 @@ export function InventoryView({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
-                        Expired date <span className="font-normal text-slate-400">(blank = none)</span>
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                        Expired date <span className="font-normal text-slate-500">(blank = none)</span>
                       </label>
                       <input
                         type="date"
@@ -1519,7 +1519,7 @@ export function InventoryView({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
                         Reorder Level ({adjustingLot.unit})
                       </label>
                       <input
@@ -1536,7 +1536,7 @@ export function InventoryView({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
                         Supplier
                       </label>
                       <input
@@ -1548,7 +1548,7 @@ export function InventoryView({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
                         Storage Zone
                       </label>
                       <input
@@ -1638,7 +1638,7 @@ export function InventoryView({
                       </div>
                     </div>
                   ) : (
-                    <div className="pt-3 border-t border-slate-100 text-xs text-slate-500">
+                    <div className="pt-3 border-t border-slate-100 text-xs text-slate-600">
                       This lot was received before the Receiving Inspection Record was added.{' '}
                       <button
                         type="button"
@@ -1667,7 +1667,7 @@ export function InventoryView({
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteLotId(null)}
-                        className="text-xs text-slate-500 hover:text-slate-800"
+                        className="text-xs text-slate-600 hover:text-slate-800"
                       >
                         Cancel
                       </button>
@@ -1739,14 +1739,14 @@ export function InventoryView({
                 <h3 className="text-base font-semibold text-slate-900">
                   Import Raw Materials — Upload CSV
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   Upload a CSV spreadsheet to bulk-create new raw material lots or update existing lot stock.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowCsvModal(false)}
-                className="p-1 text-slate-400 hover:text-slate-700"
+                className="p-1 text-slate-500 hover:text-slate-700"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1826,7 +1826,7 @@ export function InventoryView({
               <div className="text-sm font-medium text-slate-900">
                 {csvFileName ? `Selected: ${csvFileName}` : 'Click to choose a CSV file or drag & drop here'}
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 Required columns: <span className="font-mono">lotNumber</span> (DO/Invoice Number),{' '}
                 <span className="font-mono">materialCode</span>,{' '}
                 <span className="font-mono">materialName</span>,{' '}
@@ -1849,7 +1849,7 @@ export function InventoryView({
                       </span>
                     )}
                   </div>
-                  <span className="text-slate-500">
+                  <span className="text-slate-600">
                     Total parsed: {csvParseResult.rows.length}
                   </span>
                 </div>
@@ -1864,7 +1864,7 @@ export function InventoryView({
                   <div className="overflow-x-auto border border-slate-200 rounded-md max-h-64 overflow-y-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium sticky top-0">
+                        <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium sticky top-0">
                           <th className="py-2 px-3">Row</th>
                           <th className="py-2 px-3">Action</th>
                           <th className="py-2 px-3">DO/Invoice Number</th>
@@ -1890,7 +1890,7 @@ export function InventoryView({
                               key={row.rowNumber}
                               className={row.error ? 'bg-red-50/50' : 'hover:bg-slate-50'}
                             >
-                              <td className="py-2 px-3 font-mono text-slate-500">
+                              <td className="py-2 px-3 font-mono text-slate-600">
                                 {row.rowNumber}
                               </td>
                               <td className="py-2 px-3 whitespace-nowrap">
@@ -1911,7 +1911,7 @@ export function InventoryView({
                                 <div className="font-medium text-slate-900">
                                   {row.materialName || '—'}
                                 </div>
-                                <div className="font-mono text-[11px] text-slate-500">
+                                <div className="font-mono text-xs text-slate-600">
                                   {row.materialCode || '—'} · {row.category}
                                 </div>
                               </td>

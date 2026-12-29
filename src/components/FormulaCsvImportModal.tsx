@@ -217,7 +217,7 @@ export function FormulaCsvImportModal({
             <h3 className="text-base font-semibold text-slate-900">
               Import {files.length} Product Formulas from CSV
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Each ticked product is saved as a Draft for approval. Pack size, shelf life, labor and
               overhead are not in the CSV: fill them in once in the top row, then change any product
               that is different.
@@ -228,7 +228,7 @@ export function FormulaCsvImportModal({
             disabled={busy}
             onClick={onClose}
             aria-label="Close"
-            className="p-1 text-slate-400 hover:text-slate-700"
+            className="p-1 text-slate-500 hover:text-slate-700"
           >
             <X className="w-4 h-4" />
           </button>
@@ -237,7 +237,7 @@ export function FormulaCsvImportModal({
         <div className="overflow-auto border border-slate-200 rounded-md min-h-0">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+              <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                 <th className="py-2 px-2 w-8" />
                 <th className="py-2 px-2 min-w-[220px]">Product</th>
                 <th className="py-2 px-2">Batch</th>
@@ -313,7 +313,7 @@ export function FormulaCsvImportModal({
                     <td className="py-1.5 px-2 font-mono whitespace-nowrap">
                       {row.version}
                       {row.previous && (
-                        <div className="font-sans text-slate-500">was {row.previous.version}</div>
+                        <div className="font-sans text-slate-600">was {row.previous.version}</div>
                       )}
                     </td>
                     {renderDetailInputs(

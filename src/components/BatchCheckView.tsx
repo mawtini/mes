@@ -936,14 +936,14 @@ export function BatchCheckView({
       {/* Top Summary Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">
+          <div className="text-xs font-medium text-slate-600">
             Configured Batch Specs
           </div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
               {specs.length}
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-600">
               {availableCategories
                 .slice(0, 3)
                 .map((cat) => `${categoryCounts[cat] ?? 0} ${cat}`)
@@ -953,21 +953,21 @@ export function BatchCheckView({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">
+          <div className="text-xs font-medium text-slate-600">
             Condition Checks Logged
           </div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
               {records.length}
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-600">
               Category-configured quality metrics
             </span>
           </div>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">
+          <div className="text-xs font-medium text-slate-600">
             Hold / Out-of-Spec Records
           </div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
@@ -991,7 +991,7 @@ export function BatchCheckView({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between">
-          <div className="text-xs font-medium text-slate-500">
+          <div className="text-xs font-medium text-slate-600">
             Quick QC Actions
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -1033,7 +1033,7 @@ export function BatchCheckView({
                   }`}
                 >
                   {cat}{' '}
-                  <span className="font-mono tabular-nums text-slate-500 ml-1">
+                  <span className="font-mono tabular-nums text-slate-600 ml-1">
                     {categoryCounts[cat] ?? 0}
                   </span>
                 </button>
@@ -1072,7 +1072,7 @@ export function BatchCheckView({
                   ? 'Edit Batch Quality Requirement'
                   : 'Define Batch Quality Requirement'}
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Configure tolerances per category setup — pH, Water Activity (Aw), and Brix are optional and only checked when enabled for the category.
               </p>
             </div>
@@ -1082,7 +1082,7 @@ export function BatchCheckView({
                 setShowSpecForm(false);
                 setEditingSpecId(null);
               }}
-              className="p-1.5 text-slate-400 hover:text-slate-700 rounded"
+              className="p-1.5 text-slate-500 hover:text-slate-700 rounded"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1161,7 +1161,7 @@ export function BatchCheckView({
                   <button
                     type="button"
                     onClick={() => applyCategoryDefaults(specCategory)}
-                    className="px-2.5 py-2 text-[11px] font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded whitespace-nowrap"
+                    className="px-2.5 py-2 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded whitespace-nowrap"
                   >
                     Load {specCategory} Setup
                   </button>
@@ -1172,7 +1172,7 @@ export function BatchCheckView({
                     value={newCategoryInput}
                     onChange={(e) => setNewCategoryInput(e.target.value)}
                     placeholder="New category..."
-                    className="flex-1 border border-slate-200 rounded px-2 py-1 text-[11px] bg-white"
+                    className="flex-1 border border-slate-200 rounded px-2 py-1 text-xs bg-white"
                   />
                   <button
                     type="button"
@@ -1188,7 +1188,7 @@ export function BatchCheckView({
                       setNewCategoryInput('');
                       onNotify(`Added product category "${val}".`);
                     }}
-                    className="px-2 py-1 text-[11px] font-medium text-slate-700 border border-slate-200 hover:bg-slate-50 rounded whitespace-nowrap"
+                    className="px-2 py-1 text-xs font-medium text-slate-700 border border-slate-200 hover:bg-slate-50 rounded whitespace-nowrap"
                   >
                     + Add Category
                   </button>
@@ -1202,7 +1202,7 @@ export function BatchCheckView({
                 <span className="font-semibold text-slate-800">
                   Optional Core Checks for {specCategory} Category
                 </span>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-xs text-slate-600">
                   pH, Water Activity (Aw), and Brix are NOT compulsory — tick only what applies to this category setup.
                 </span>
               </div>
@@ -1230,7 +1230,7 @@ export function BatchCheckView({
                       <span>Include pH Check</span>
                     </span>
                     <span
-                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                      className={`text-xs font-mono px-1.5 py-0.5 rounded ${
                         phEnabled
                           ? 'bg-teal-50 text-teal-800'
                           : 'bg-slate-200 text-slate-600'
@@ -1241,7 +1241,7 @@ export function BatchCheckView({
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-1">
+                      <label className="block text-xs text-slate-600 mb-1">
                         Min pH
                       </label>
                       <input
@@ -1251,11 +1251,11 @@ export function BatchCheckView({
                         value={phMin}
                         onChange={(e) => setPhMin(e.target.value)}
                         placeholder={phEnabled ? '3.90' : 'Optional / Off'}
-                        className="w-full border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-400 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
+                        className="w-full border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-500 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-1">
+                      <label className="block text-xs text-slate-600 mb-1">
                         Max pH
                       </label>
                       <input
@@ -1265,7 +1265,7 @@ export function BatchCheckView({
                         value={phMax}
                         onChange={(e) => setPhMax(e.target.value)}
                         placeholder={phEnabled ? '4.30' : 'Optional / Off'}
-                        className="w-full border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-400 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
+                        className="w-full border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-500 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
                       />
                     </div>
                   </div>
@@ -1294,7 +1294,7 @@ export function BatchCheckView({
                       <span>Include Water Activity (Aw)</span>
                     </span>
                     <span
-                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                      className={`text-xs font-mono px-1.5 py-0.5 rounded ${
                         awEnabled
                           ? 'bg-teal-50 text-teal-800'
                           : 'bg-slate-200 text-slate-600'
@@ -1305,7 +1305,7 @@ export function BatchCheckView({
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-1">
+                      <label className="block text-xs text-slate-600 mb-1">
                         Min Aw
                       </label>
                       <input
@@ -1317,11 +1317,11 @@ export function BatchCheckView({
                         value={awMin}
                         onChange={(e) => setAwMin(e.target.value)}
                         placeholder={awEnabled ? '0.150' : 'Optional / Off'}
-                        className="w-full border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-400 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
+                        className="w-full border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-500 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-1">
+                      <label className="block text-xs text-slate-600 mb-1">
                         Max Aw
                       </label>
                       <input
@@ -1333,7 +1333,7 @@ export function BatchCheckView({
                         value={awMax}
                         onChange={(e) => setAwMax(e.target.value)}
                         placeholder={awEnabled ? '0.420' : 'Optional / Off'}
-                        className="w-full border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-400 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
+                        className="w-full border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-500 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
                       />
                     </div>
                   </div>
@@ -1362,7 +1362,7 @@ export function BatchCheckView({
                       <span>Include Brix (°Bx)</span>
                     </span>
                     <span
-                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                      className={`text-xs font-mono px-1.5 py-0.5 rounded ${
                         brixEnabled
                           ? 'bg-teal-50 text-teal-800'
                           : 'bg-slate-200 text-slate-600'
@@ -1373,7 +1373,7 @@ export function BatchCheckView({
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-1">
+                      <label className="block text-xs text-slate-600 mb-1">
                         Min Brix
                       </label>
                       <input
@@ -1383,11 +1383,11 @@ export function BatchCheckView({
                         value={brixMin}
                         onChange={(e) => setBrixMin(e.target.value)}
                         placeholder={brixEnabled ? '8.5' : 'Optional / Off'}
-                        className="w-full border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-400 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
+                        className="w-full border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-500 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-1">
+                      <label className="block text-xs text-slate-600 mb-1">
                         Max Brix
                       </label>
                       <input
@@ -1397,7 +1397,7 @@ export function BatchCheckView({
                         value={brixMax}
                         onChange={(e) => setBrixMax(e.target.value)}
                         placeholder={brixEnabled ? '11.0' : 'Optional / Off'}
-                        className="w-full border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-400 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
+                        className="w-full border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-500 rounded px-2.5 py-1.5 text-xs font-mono tabular-nums"
                       />
                     </div>
                   </div>
@@ -1412,7 +1412,7 @@ export function BatchCheckView({
                   <div className="text-xs font-semibold text-slate-800">
                     Additional Required Parameters
                   </div>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs text-slate-600">
                     Add category-specific checks (e.g., Viscosity, Moisture %, Specific Gravity, Sieve Mesh, Hot-Fill Temp)
                   </p>
                 </div>
@@ -1427,7 +1427,7 @@ export function BatchCheckView({
               </div>
 
               {additionalParamRows.length === 0 ? (
-                <div className="text-xs text-slate-500 py-3 px-4 border border-dashed border-slate-200 rounded">
+                <div className="text-xs text-slate-600 py-3 px-4 border border-dashed border-slate-200 rounded">
                   No additional parameters configured. Click &ldquo;Add Parameter&rdquo; if this batch requires extra checks beyond pH, Aw, and Brix.
                 </div>
               ) : (
@@ -1499,7 +1499,7 @@ export function BatchCheckView({
                           type="button"
                           onClick={() => removeParamRow(idx)}
                           title="Remove parameter"
-                          className="p-1.5 text-slate-400 hover:text-red-700 rounded"
+                          className="p-1.5 text-slate-500 hover:text-red-700 rounded"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1560,7 +1560,7 @@ export function BatchCheckView({
                   ? 'Edit Batch Condition Check'
                   : 'Record Batch Condition Check'}
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Record metrics enabled for {recordFormSpec.productCategory} category setup and any additional parameters
               </p>
             </div>
@@ -1570,7 +1570,7 @@ export function BatchCheckView({
                 setShowRecordForm(false);
                 setEditingRecordId(null);
               }}
-              className="p-1.5 text-slate-400 hover:text-slate-700 rounded"
+              className="p-1.5 text-slate-500 hover:text-slate-700 rounded"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1713,7 +1713,7 @@ export function BatchCheckView({
                           ? `Category Triplicate Checks (${recordFormSpec.productCategory})`
                           : `${recordFormSpec.productCategory} Category — Optional Core Metrics Disabled`}
                       </div>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="text-xs text-slate-600 mt-0.5">
                         {visibleMetrics.length > 0
                           ? 'Only parameters enabled in this category setup require triplicate readings (R1, R2, R3).'
                           : `pH, Aw, and Brix are not required for this ${recordFormSpec.productCategory} setup — enter the configured category parameters below.`}
@@ -1724,7 +1724,7 @@ export function BatchCheckView({
                         <button
                           type="button"
                           onClick={() => setShowOptionalMetrics((v) => !v)}
-                          className="px-2.5 py-1 text-[11px] font-medium text-teal-800 bg-white border border-teal-200 hover:bg-teal-50 rounded whitespace-nowrap"
+                          className="px-2.5 py-1 text-xs font-medium text-teal-800 bg-white border border-teal-200 hover:bg-teal-50 rounded whitespace-nowrap"
                         >
                           {showOptionalMetrics
                             ? `Hide Optional (${hiddenMetricNames.join('/')})`
@@ -1733,7 +1733,7 @@ export function BatchCheckView({
                       )}
                       {activeTriplicateGroups.length > 0 && (
                         <div className="min-w-[200px] space-y-1">
-                          <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
+                          <div className="flex items-center justify-between text-xs font-mono tabular-nums">
                             <span className="text-slate-600">
                               {completedTriplicateGroups.length}/{activeTriplicateGroups.length}{' '}
                               params ready
@@ -1789,7 +1789,7 @@ export function BatchCheckView({
                             ? 'text-emerald-700'
                             : evalData.isActive
                               ? 'text-amber-700'
-                              : 'text-slate-500';
+                              : 'text-slate-600';
 
                         const counterLabel = evalData.isComplete
                           ? `3/3 · Avg ${evalData.average!.toFixed(metric.decimals)}${metric.unitSuffix}`
@@ -1807,14 +1807,14 @@ export function BatchCheckView({
                                 <div className="font-semibold text-slate-900">
                                   {metric.label}
                                 </div>
-                                <div className="font-mono text-[11px] text-slate-500 mt-0.5">
+                                <div className="font-mono text-xs text-slate-600 mt-0.5">
                                   {metric.configured
                                     ? `Spec: ${metric.specText}`
                                     : 'Optional (Not required by category)'}
                                 </div>
                               </div>
                               <span
-                                className={`font-mono text-[11px] font-semibold tabular-nums whitespace-nowrap ${counterTone}`}
+                                className={`font-mono text-xs font-semibold tabular-nums whitespace-nowrap ${counterTone}`}
                               >
                                 {counterLabel}
                               </span>
@@ -1853,7 +1853,7 @@ export function BatchCheckView({
                                       ? 'text-emerald-700'
                                       : evalData.isActive
                                         ? 'text-amber-700'
-                                        : 'text-slate-500';
+                                        : 'text-slate-600';
                                 const inputClass =
                                   ok === false
                                     ? 'border-red-500 bg-red-50/70 text-red-800 focus:border-red-600'
@@ -1866,7 +1866,7 @@ export function BatchCheckView({
                                 return (
                                   <div key={slotIdx}>
                                     <label
-                                      className={`flex items-center justify-between text-[10px] font-mono font-semibold mb-1 ${slotLabelColor}`}
+                                      className={`flex items-center justify-between text-xs font-mono font-semibold mb-1 ${slotLabelColor}`}
                                     >
                                       <span>R{slotIdx + 1}</span>
                                       <span>
@@ -1905,7 +1905,7 @@ export function BatchCheckView({
                               })}
                             </div>
 
-                            <p className={`mt-2 text-[11px] font-medium ${counterTone}`}>
+                            <p className={`mt-2 text-xs font-medium ${counterTone}`}>
                               {evalData.hasOutOfSpec
                                 ? `${evalData.outOfSpecLabels.join(', ')} outside target tolerance (${evalData.capturedCount}/3 captured)`
                                 : evalData.isComplete
@@ -1947,7 +1947,7 @@ export function BatchCheckView({
                             {param.name}
                             {param.unit ? ` (${param.unit})` : ''}
                           </span>
-                          <span className="font-mono text-[11px] text-slate-500">
+                          <span className="font-mono text-xs text-slate-600">
                             Target:{' '}
                             {formatRange(
                               param.minTarget,
@@ -1974,7 +1974,7 @@ export function BatchCheckView({
                           }`}
                         />
                         {inBounds === false && (
-                          <p className="mt-1 text-[11px] text-red-700 font-medium">
+                          <p className="mt-1 text-xs text-red-700 font-medium">
                             Reading exceeds parameter tolerance
                           </p>
                         )}
@@ -2076,7 +2076,7 @@ export function BatchCheckView({
                           prev.filter((_, i) => i !== idx)
                         )
                       }
-                      className="p-1.5 text-slate-400 hover:text-red-700 rounded"
+                      className="p-1.5 text-slate-500 hover:text-red-700 rounded"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -2164,7 +2164,7 @@ export function BatchCheckView({
               <h2 className="text-base font-semibold text-slate-900">
                 Batch Requirements ({filteredSpecs.length})
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Select a batch to inspect specifications or log condition readings
               </p>
             </div>
@@ -2175,7 +2175,7 @@ export function BatchCheckView({
               <p className="text-sm font-medium text-slate-800">
                 No {categoryFilter === 'All' ? '' : categoryFilter} batch requirements configured
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 Create a batch requirement to define pH, Aw, Brix, and custom QC limits.
               </p>
               <button
@@ -2213,7 +2213,7 @@ export function BatchCheckView({
                           <span className="font-mono font-semibold text-slate-900">
                             {spec.batchNumber}
                           </span>
-                          <span className="text-slate-300">/</span>
+                          <span className="text-slate-500">/</span>
                           <span className="font-medium text-teal-800">
                             {spec.productCategory}
                           </span>
@@ -2237,11 +2237,11 @@ export function BatchCheckView({
                             {latest.conditionStatus}
                           </span>
                         ) : (
-                          <span className="text-xs text-slate-400">
+                          <span className="text-xs text-slate-500">
                             No checks yet
                           </span>
                         )}
-                        <div className="text-[11px] font-mono text-slate-500 tabular-nums">
+                        <div className="text-xs font-mono text-slate-600 tabular-nums">
                           {specRecordCount} check{specRecordCount === 1 ? '' : 's'}
                         </div>
                       </div>
@@ -2249,13 +2249,13 @@ export function BatchCheckView({
 
                     <div className="mt-3 grid grid-cols-3 gap-2 text-xs font-mono tabular-nums bg-[#F7F8FA] border border-slate-200 rounded p-2">
                       <div>
-                        <span className="text-[10px] font-sans text-slate-500 block">
+                        <span className="text-xs font-sans text-slate-600 block">
                           pH
                         </span>
                         <span
                           className={
                             spec.phMin === null && spec.phMax === null
-                              ? 'text-slate-400 font-sans text-[11px]'
+                              ? 'text-slate-500 font-sans text-xs'
                               : 'text-slate-900'
                           }
                         >
@@ -2265,13 +2265,13 @@ export function BatchCheckView({
                         </span>
                       </div>
                       <div>
-                        <span className="text-[10px] font-sans text-slate-500 block">
+                        <span className="text-xs font-sans text-slate-600 block">
                           Aw
                         </span>
                         <span
                           className={
                             spec.awMin === null && spec.awMax === null
-                              ? 'text-slate-400 font-sans text-[11px]'
+                              ? 'text-slate-500 font-sans text-xs'
                               : 'text-slate-900'
                           }
                         >
@@ -2281,13 +2281,13 @@ export function BatchCheckView({
                         </span>
                       </div>
                       <div>
-                        <span className="text-[10px] font-sans text-slate-500 block">
+                        <span className="text-xs font-sans text-slate-600 block">
                           Brix
                         </span>
                         <span
                           className={
                             spec.brixMin === null && spec.brixMax === null
-                              ? 'text-slate-400 font-sans text-[11px]'
+                              ? 'text-slate-500 font-sans text-xs'
                               : 'text-slate-900'
                           }
                         >
@@ -2299,7 +2299,7 @@ export function BatchCheckView({
                     </div>
 
                     <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
-                      <span className="text-slate-500">
+                      <span className="text-slate-600">
                         {(spec.additionalParams || []).length} additional param
                         {(spec.additionalParams || []).length === 1 ? '' : 's'}
                       </span>
@@ -2331,7 +2331,7 @@ export function BatchCheckView({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteSpecId(null)}
-                              className="text-slate-500 hover:text-slate-800"
+                              className="text-slate-600 hover:text-slate-800"
                             >
                               Cancel
                             </button>
@@ -2340,7 +2340,7 @@ export function BatchCheckView({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteSpecId(spec.id)}
-                            className="text-slate-400 hover:text-red-700"
+                            className="text-slate-500 hover:text-red-700"
                             title="Delete requirement"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -2361,7 +2361,7 @@ export function BatchCheckView({
             <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-4 pb-3 border-b border-slate-100">
                 <div>
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <div className="flex items-center gap-2 text-xs text-slate-600">
                     <span className="font-mono font-semibold text-slate-900">
                       {selectedSpec.batchNumber}
                     </span>
@@ -2394,13 +2394,13 @@ export function BatchCheckView({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="bg-[#F7F8FA] border border-slate-200 rounded p-3">
-                  <div className="text-[11px] font-medium text-slate-500">
+                  <div className="text-xs font-medium text-slate-600">
                     pH Target Window
                   </div>
                   <div
                     className={`mt-1 text-sm font-semibold tabular-nums ${
                       selectedSpec.phMin === null && selectedSpec.phMax === null
-                        ? 'text-slate-400 text-xs font-normal'
+                        ? 'text-slate-500 text-xs font-normal'
                         : 'font-mono text-slate-900'
                     }`}
                   >
@@ -2410,13 +2410,13 @@ export function BatchCheckView({
                   </div>
                 </div>
                 <div className="bg-[#F7F8FA] border border-slate-200 rounded p-3">
-                  <div className="text-[11px] font-medium text-slate-500">
+                  <div className="text-xs font-medium text-slate-600">
                     Water Activity (Aw)
                   </div>
                   <div
                     className={`mt-1 text-sm font-semibold tabular-nums ${
                       selectedSpec.awMin === null && selectedSpec.awMax === null
-                        ? 'text-slate-400 text-xs font-normal'
+                        ? 'text-slate-500 text-xs font-normal'
                         : 'font-mono text-slate-900'
                     }`}
                   >
@@ -2426,13 +2426,13 @@ export function BatchCheckView({
                   </div>
                 </div>
                 <div className="bg-[#F7F8FA] border border-slate-200 rounded p-3">
-                  <div className="text-[11px] font-medium text-slate-500">
+                  <div className="text-xs font-medium text-slate-600">
                     Soluble Solids (Brix)
                   </div>
                   <div
                     className={`mt-1 text-sm font-semibold tabular-nums ${
                       selectedSpec.brixMin === null && selectedSpec.brixMax === null
-                        ? 'text-slate-400 text-xs font-normal'
+                        ? 'text-slate-500 text-xs font-normal'
                         : 'font-mono text-slate-900'
                     }`}
                   >
@@ -2464,7 +2464,7 @@ export function BatchCheckView({
                             {param.name}
                           </div>
                           {param.targetNote && (
-                            <div className="text-[11px] text-slate-500 truncate">
+                            <div className="text-xs text-slate-600 truncate">
                               {param.targetNote}
                             </div>
                           )}
@@ -2498,7 +2498,7 @@ export function BatchCheckView({
                 <h2 className="text-base font-semibold text-slate-900">
                   Condition Records ({visibleRecords.length})
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   Timestamped category quality &amp; parameter checks
                 </p>
               </div>
@@ -2533,7 +2533,7 @@ export function BatchCheckView({
                 <p className="text-sm font-medium text-slate-800">
                   No condition records logged yet
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-600 mt-1">
                   Record configured quality &amp; parameter readings for this batch.
                 </p>
               </div>
@@ -2562,7 +2562,7 @@ export function BatchCheckView({
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-500">
+                        <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-600">
                           <th className="py-2.5 px-4">Timestamp / Stage</th>
                           <th className="py-2.5 px-3">Batch / Type</th>
                           {showPhCol && <th className="py-2.5 px-3 text-right">pH</th>}
@@ -2580,11 +2580,11 @@ export function BatchCheckView({
                               <div className="font-mono text-slate-900 whitespace-nowrap">
                                 {rec.recordedAt}
                               </div>
-                              <div className="text-slate-500 mt-0.5">
+                              <div className="text-slate-600 mt-0.5">
                                 {rec.samplingStage} · {rec.inspectorName}
                               </div>
                               {rec.notes && (
-                                <div className="text-[11px] text-slate-600 mt-1 max-w-xs">
+                                <div className="text-xs text-slate-600 mt-1 max-w-xs">
                                   {rec.notes}
                                 </div>
                               )}
@@ -2605,7 +2605,7 @@ export function BatchCheckView({
                                     : '—'}
                                 </div>
                                 {rec.phReadings && rec.phReadings.length === 3 && (
-                                  <div className="text-[10px] text-slate-500 mt-0.5 whitespace-nowrap">
+                                  <div className="text-xs text-slate-600 mt-0.5 whitespace-nowrap">
                                     {rec.phReadings.map((v) => v.toFixed(2)).join(' · ')}
                                   </div>
                                 )}
@@ -2619,7 +2619,7 @@ export function BatchCheckView({
                                     : '—'}
                                 </div>
                                 {rec.awReadings && rec.awReadings.length === 3 && (
-                                  <div className="text-[10px] text-slate-500 mt-0.5 whitespace-nowrap">
+                                  <div className="text-xs text-slate-600 mt-0.5 whitespace-nowrap">
                                     {rec.awReadings.map((v) => v.toFixed(3)).join(' · ')}
                                   </div>
                                 )}
@@ -2633,7 +2633,7 @@ export function BatchCheckView({
                                     : '—'}
                                 </div>
                                 {rec.brixReadings && rec.brixReadings.length === 3 && (
-                                  <div className="text-[10px] text-slate-500 mt-0.5 whitespace-nowrap">
+                                  <div className="text-xs text-slate-600 mt-0.5 whitespace-nowrap">
                                     {rec.brixReadings.map((v) => v.toFixed(1)).join(' · ')}
                                   </div>
                                 )}
@@ -2641,7 +2641,7 @@ export function BatchCheckView({
                             )}
                         <td className="py-3 px-3">
                           {(rec.additionalReadings || []).length === 0 ? (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-slate-500">—</span>
                           ) : (
                             <div className="space-y-1">
                               {rec.additionalReadings.map((ar, i) => (
@@ -2698,7 +2698,7 @@ export function BatchCheckView({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteRecordId(null)}
-                                className="text-slate-500 hover:text-slate-800"
+                                className="text-slate-600 hover:text-slate-800"
                               >
                                 Cancel
                               </button>
@@ -2708,7 +2708,7 @@ export function BatchCheckView({
                               <button
                                 type="button"
                                 onClick={() => openEditRecordForm(rec)}
-                                className="text-slate-500 hover:text-teal-700"
+                                className="text-slate-600 hover:text-teal-700"
                                 title="Edit condition record"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
@@ -2716,7 +2716,7 @@ export function BatchCheckView({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteRecordId(rec.id)}
-                                className="text-slate-400 hover:text-red-700"
+                                className="text-slate-500 hover:text-red-700"
                                 title="Delete condition record"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

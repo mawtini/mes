@@ -137,7 +137,7 @@ export function SensorSettingsModal({
               <h2 className="text-base font-semibold text-slate-900">
                 Sensor Adapter &amp; Local Gateway Settings
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 100% optional hardware bridge. Master switch defaults to OFF for full manual operation.
               </p>
             </div>
@@ -145,7 +145,7 @@ export function SensorSettingsModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-800 rounded-md"
+            className="p-2 text-slate-500 hover:text-slate-800 rounded-md"
             aria-label="Close sensor settings"
           >
             <X className="w-5 h-5" />
@@ -191,7 +191,7 @@ export function SensorSettingsModal({
                 <div className="text-sm font-semibold text-slate-900">
                   Master Sensor Monitoring Switch
                 </div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-slate-600">
                   {draft.masterEnabled
                     ? 'ON — Active lines poll/subscribe and auto-tag readings source = Sensor.'
                     : 'OFF (Default) — No background polling or sockets. Manual entry & file import remain available.'}
@@ -238,7 +238,7 @@ export function SensorSettingsModal({
                   }`}
                 >
                   <div className="font-semibold text-xs">{title}</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">{desc}</div>
+                  <div className="text-xs text-slate-600 mt-0.5">{desc}</div>
                 </button>
               ))}
             </div>
@@ -253,7 +253,7 @@ export function SensorSettingsModal({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     Live Readings URL (GET)
                   </label>
                   <input
@@ -267,7 +267,7 @@ export function SensorSettingsModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     Back-Fill History URL (optional; defaults to /history)
                   </label>
                   <input
@@ -330,7 +330,7 @@ export function SensorSettingsModal({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     Broker WebSocket URL (ws:// or wss://)
                   </label>
                   <input
@@ -344,7 +344,7 @@ export function SensorSettingsModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     Topic Filter
                   </label>
                   <input
@@ -358,7 +358,7 @@ export function SensorSettingsModal({
                   />
                 </div>
               </div>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-slate-600">
                 Expects UTF-8 JSON payloads containing <code className="font-mono">tempC</code>,{' '}
                 <code className="font-mono">brix</code>, <code className="font-mono">ph</code>,{' '}
                 <code className="font-mono">lineName</code>, and ISO{' '}
@@ -370,7 +370,7 @@ export function SensorSettingsModal({
           {/* Timing & Alarm Intervals */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="border border-slate-200 rounded-lg p-3">
-              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Polling Interval (sec)
               </label>
               <input
@@ -386,10 +386,10 @@ export function SensorSettingsModal({
                 }
                 className="w-full min-h-[40px] border border-slate-200 rounded-md px-3 py-1.5 font-mono text-sm"
               />
-              <p className="text-[10px] text-slate-500 mt-1">How often live UI updates (2–300s)</p>
+              <p className="text-xs text-slate-600 mt-1">How often live UI updates (2–300s)</p>
             </div>
             <div className="border border-slate-200 rounded-lg p-3">
-              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Batch Auto-Save Interval (sec)
               </label>
               <input
@@ -405,12 +405,12 @@ export function SensorSettingsModal({
                 }
                 className="w-full min-h-[40px] border border-slate-200 rounded-md px-3 py-1.5 font-mono text-sm"
               />
-              <p className="text-[10px] text-slate-500 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 Writes buffered sensor points to Step 5
               </p>
             </div>
             <div className="border border-slate-200 rounded-lg p-3">
-              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Offline Alarm Threshold (sec)
               </label>
               <input
@@ -426,7 +426,7 @@ export function SensorSettingsModal({
                 }
                 className="w-full min-h-[40px] border border-slate-200 rounded-md px-3 py-1.5 font-mono text-sm"
               />
-              <p className="text-[10px] text-slate-500 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 Flags offline alarm if stream stalls
               </p>
             </div>
@@ -438,12 +438,12 @@ export function SensorSettingsModal({
               <div className="font-semibold text-slate-800">
                 2. Per-Line Sensor Capture Switches
               </div>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-xs text-slate-600">
                 Only captures when both Master Switch &amp; Line Switch are ON
               </span>
             </div>
             {uniqueLineNames.length === 0 ? (
-              <p className="text-slate-500 text-xs">
+              <p className="text-slate-600 text-xs">
                 No production lines registered yet. Add lines in Line &amp; Machine.
               </p>
             ) : (
@@ -458,12 +458,12 @@ export function SensorSettingsModal({
                       className={`min-h-[44px] px-3.5 py-2 rounded-md border flex items-center justify-between text-left transition-colors ${
                         enabled
                           ? 'border-teal-300 bg-teal-50/50 text-slate-900'
-                          : 'border-slate-200 bg-slate-50 text-slate-500'
+                          : 'border-slate-200 bg-slate-50 text-slate-600'
                       }`}
                     >
                       <span className="font-medium truncate pr-2">{lineName}</span>
                       <span
-                        className={`font-mono text-[11px] font-semibold px-2 py-0.5 rounded ${
+                        className={`font-mono text-xs font-semibold px-2 py-0.5 rounded ${
                           enabled
                             ? 'bg-emerald-100 text-emerald-800'
                             : 'bg-slate-200 text-slate-600'
@@ -504,14 +504,14 @@ export function SensorSettingsModal({
               </div>
             </div>
             {showGatewayGuide && (
-              <div className="pt-2 border-t border-slate-200 space-y-2 text-[11px] text-slate-700">
+              <div className="pt-2 border-t border-slate-200 space-y-2 text-xs text-slate-700">
                 <p className="flex items-start gap-1.5">
                   <Info className="w-3.5 h-3.5 text-teal-700 shrink-0 mt-0.5" />
                   <span>
                     Run <code className="font-mono bg-white px-1 border rounded">gateway-bridge/gateway-example.mjs</code> on a PC inside your plant LAN that can reach your Modbus TCP/RTU, OPC-UA, or RS-232/485 scales/kettles. It buffers timestamped JSON readings into <code className="font-mono bg-white px-1 border rounded">readings-buffer.jsonl</code> so the applet can back-fill gaps whenever a tablet sleeps or closes.
                   </span>
                 </p>
-                <pre className="bg-slate-900 text-slate-100 p-3 rounded-md font-mono text-[11px] overflow-x-auto">
+                <pre className="bg-slate-900 text-slate-100 p-3 rounded-md font-mono text-xs overflow-x-auto">
                   {GATEWAY_SCRIPT_SNIPPET}
                 </pre>
               </div>
@@ -521,7 +521,7 @@ export function SensorSettingsModal({
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-slate-200 bg-[#F7F8FA] flex flex-wrap items-center justify-between gap-3">
-          <span className="text-[11px] text-slate-500">
+          <span className="text-xs text-slate-600">
             {canConfigureSensors ? (
               <>
                 Sensor entries are always tagged <code className="font-mono">source = Sensor</code> and never overwrite Manual entries.

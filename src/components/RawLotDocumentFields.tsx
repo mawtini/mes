@@ -114,7 +114,7 @@ function ChooseFilesButton({
         type="button"
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
-        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-teal-800 border border-teal-700/60 rounded hover:bg-teal-50 disabled:opacity-40 disabled:hover:bg-transparent"
+        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-teal-800 border border-teal-700/60 rounded hover:bg-teal-50 disabled:opacity-40 disabled:hover:bg-transparent"
       >
         <Upload className="w-3 h-3" /> Choose files
       </button>
@@ -136,7 +136,7 @@ export function PendingDocumentsPicker({
   return (
     <fieldset className="border border-slate-200 rounded-md p-3">
       <legend className="px-1 text-xs font-semibold text-slate-800">
-        Documents <span className="font-normal text-slate-500">(optional)</span>
+        Documents <span className="font-normal text-slate-600">(optional)</span>
       </legend>
       <div className="space-y-3">
         {RAW_LOT_DOC_TYPES.map(({ type, label }) => {
@@ -166,13 +166,13 @@ export function PendingDocumentsPicker({
                   {files.map((file, i) => (
                     <li
                       key={`${file.name}-${i}`}
-                      className="flex items-center gap-2 text-[11px] text-slate-700 bg-slate-50 rounded px-2 py-1"
+                      className="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 rounded px-2 py-1"
                     >
                       <FileTypeIcon name={file.name} mime={file.type} />
                       <span className="truncate flex-1" title={file.name}>
                         {file.name}
                       </span>
-                      <span className="text-slate-400 tabular-nums">
+                      <span className="text-slate-500 tabular-nums">
                         {formatFileSize(file.size)}
                       </span>
                       <button
@@ -183,7 +183,7 @@ export function PendingDocumentsPicker({
                             [type]: files.filter((_, j) => j !== i),
                           })
                         }
-                        className="p-0.5 text-slate-400 hover:text-red-600"
+                        className="p-0.5 text-slate-500 hover:text-red-600"
                         aria-label={`Remove ${file.name}`}
                       >
                         <X className="w-3 h-3" />
@@ -193,14 +193,14 @@ export function PendingDocumentsPicker({
                 </ul>
               )}
               {(problems[type] ?? []).map((p) => (
-                <div key={p} className="mt-1 text-[11px] text-red-700">
+                <div key={p} className="mt-1 text-xs text-red-700">
                   {p}
                 </div>
               ))}
             </div>
           );
         })}
-        <p className="text-[10px] text-slate-400">
+        <p className="text-xs text-slate-500">
           PDF, PNG or JPEG · up to 10 MB each · up to {RAW_LOT_DOC_MAX_PER_TYPE}{" "}
           files per type
         </p>
@@ -302,7 +302,7 @@ export function RawLotDocumentsManager({
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-xs font-semibold text-slate-800">
                 {label}{" "}
-                <span className="font-normal text-slate-400">
+                <span className="font-normal text-slate-500">
                   ({list.length})
                 </span>
               </span>
@@ -317,16 +317,16 @@ export function RawLotDocumentsManager({
               />
             </div>
             {busyType === type && (
-              <div className="text-[11px] text-slate-500 mb-1">Uploading…</div>
+              <div className="text-xs text-slate-600 mb-1">Uploading…</div>
             )}
             {list.length === 0 ? (
-              <div className="text-[11px] text-slate-400">No file.</div>
+              <div className="text-xs text-slate-500">No file.</div>
             ) : (
               <ul className="space-y-1">
                 {list.map((doc) => (
                   <li
                     key={doc.id}
-                    className="flex items-center gap-2 text-[11px] text-slate-700 bg-slate-50 rounded px-2 py-1"
+                    className="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 rounded px-2 py-1"
                   >
                     <FileTypeIcon name={doc.fileName} mime={doc.mimeType} />
                     <button
@@ -337,18 +337,18 @@ export function RawLotDocumentsManager({
                     >
                       {doc.fileName}
                     </button>
-                    <span className="text-slate-400 tabular-nums">
+                    <span className="text-slate-500 tabular-nums">
                       {formatFileSize(doc.sizeBytes)}
                     </span>
                     {doc.uploadedBy && (
-                      <span className="hidden sm:inline text-slate-400">
+                      <span className="hidden sm:inline text-slate-500">
                         · {doc.uploadedBy}
                       </span>
                     )}
                     <button
                       type="button"
                       onClick={() => void openDocument(doc, onNotify)}
-                      className="p-0.5 text-slate-500 hover:text-teal-800"
+                      className="p-0.5 text-slate-600 hover:text-teal-800"
                       aria-label={`View ${doc.fileName}`}
                     >
                       <Eye className="w-3.5 h-3.5" />
@@ -358,14 +358,14 @@ export function RawLotDocumentsManager({
                         <button
                           type="button"
                           onClick={() => void handleDelete(doc)}
-                          className="px-1.5 py-0.5 text-[10px] font-medium text-white bg-red-600 rounded"
+                          className="px-1.5 py-0.5 text-xs font-medium text-white bg-red-600 rounded"
                         >
                           Delete
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="px-1 text-[10px] text-slate-500"
+                          className="px-1 text-xs text-slate-600"
                         >
                           Keep
                         </button>
@@ -374,7 +374,7 @@ export function RawLotDocumentsManager({
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(doc.id)}
-                        className="p-0.5 text-slate-400 hover:text-red-600"
+                        className="p-0.5 text-slate-500 hover:text-red-600"
                         aria-label={`Delete ${doc.fileName}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -385,14 +385,14 @@ export function RawLotDocumentsManager({
               </ul>
             )}
             {(problems[type] ?? []).map((p) => (
-              <div key={p} className="mt-1 text-[11px] text-red-700">
+              <div key={p} className="mt-1 text-xs text-red-700">
                 {p}
               </div>
             ))}
           </div>
         );
       })}
-      <p className="text-[10px] text-slate-400">
+      <p className="text-xs text-slate-500">
         PDF, PNG or JPEG · up to 10 MB each · up to {RAW_LOT_DOC_MAX_PER_TYPE}{" "}
         files per type
       </p>
@@ -413,10 +413,10 @@ export function LotDocumentsButton({
     <button
       type="button"
       onClick={onOpen}
-      className={`mt-0.5 inline-flex items-center gap-1 text-[11px] ${
+      className={`mt-0.5 inline-flex items-center gap-1 text-xs ${
         count
           ? "text-teal-800 hover:text-teal-900"
-          : "text-slate-400 hover:text-teal-800"
+          : "text-slate-500 hover:text-teal-800"
       }`}
       title="Delivery Order, Invoice, Certificate of Analysis"
     >

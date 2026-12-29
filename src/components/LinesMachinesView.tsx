@@ -766,7 +766,7 @@ export function LinesMachinesView({
       {/* 4-Column High-Density KPI Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">
+          <div className="text-xs font-medium text-slate-600">
             Active Production Lines
           </div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
@@ -780,19 +780,19 @@ export function LinesMachinesView({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">
+          <div className="text-xs font-medium text-slate-600">
             Active Line Throughput
           </div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
               {kpis.activeThroughput.toLocaleString()}
             </span>
-            <span className="text-xs text-slate-500">units / min rated</span>
+            <span className="text-xs text-slate-600">units / min rated</span>
           </div>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">
+          <div className="text-xs font-medium text-slate-600">
             CIP Cleaning / Maintenance
           </div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
@@ -803,7 +803,7 @@ export function LinesMachinesView({
             >
               {kpis.maintenanceOrCip}
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-600">
               {kpis.maintenanceOrCip === 0
                 ? 'No downtime flags'
                 : 'Lines offline / sanitizing'}
@@ -812,7 +812,7 @@ export function LinesMachinesView({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">
+          <div className="text-xs font-medium text-slate-600">
             Configured Thermal Probes
           </div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
@@ -854,7 +854,7 @@ export function LinesMachinesView({
           </div>
 
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
@@ -903,7 +903,7 @@ export function LinesMachinesView({
               <h2 className="text-base font-semibold text-slate-900">
                 Thermal Probes Configuration ({sensors.length})
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Create, edit, or reassign temperature probes and safe HACCP threshold bands
               </p>
             </div>
@@ -922,7 +922,7 @@ export function LinesMachinesView({
                 <button
                   type="button"
                   onClick={() => setShowProbeRegistry(false)}
-                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded"
+                  className="p-1.5 text-slate-500 hover:text-slate-700 rounded"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -947,7 +947,7 @@ export function LinesMachinesView({
                     setShowProbeEditor(false);
                     setEditingProbeId(null);
                   }}
-                  className="p-1 text-slate-400 hover:text-slate-700 rounded"
+                  className="p-1 text-slate-500 hover:text-slate-700 rounded"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -955,7 +955,7 @@ export function LinesMachinesView({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Probe Code *
                   </label>
                   <input
@@ -968,7 +968,7 @@ export function LinesMachinesView({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Probe Name *
                   </label>
                   <input
@@ -981,7 +981,7 @@ export function LinesMachinesView({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Floor Zone
                   </label>
                   <select
@@ -997,7 +997,7 @@ export function LinesMachinesView({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Assigned Production Line
                   </label>
                   <select
@@ -1017,7 +1017,7 @@ export function LinesMachinesView({
 
               <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Probe Type
                   </label>
                   <input
@@ -1028,7 +1028,7 @@ export function LinesMachinesView({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Current (°C)
                   </label>
                   <input
@@ -1040,7 +1040,7 @@ export function LinesMachinesView({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Target (°C)
                   </label>
                   <input
@@ -1052,7 +1052,7 @@ export function LinesMachinesView({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Min Safe (°C)
                   </label>
                   <input
@@ -1064,7 +1064,7 @@ export function LinesMachinesView({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Max Safe (°C)
                   </label>
                   <input
@@ -1076,7 +1076,7 @@ export function LinesMachinesView({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Humidity (%)
                   </label>
                   <input
@@ -1092,7 +1092,7 @@ export function LinesMachinesView({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
                 <div className="md:col-span-2">
-                  <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Calibration / Yield Impact Note
                   </label>
                   <input
@@ -1130,7 +1130,7 @@ export function LinesMachinesView({
             <div className="overflow-x-auto border border-slate-200 rounded">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                  <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                     <th className="py-2 px-3">Probe Code</th>
                     <th className="py-2 px-3">Name &amp; Type</th>
                     <th className="py-2 px-3">Zone / Line</th>
@@ -1149,13 +1149,13 @@ export function LinesMachinesView({
                       </td>
                       <td className="py-2.5 px-3">
                         <div className="font-medium text-slate-900">{sensor.name}</div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs text-slate-600">
                           {sensor.equipmentType}
                         </div>
                       </td>
                       <td className="py-2.5 px-3">
                         <div className="text-slate-800">{sensor.zone}</div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs text-slate-600">
                           {sensor.linkedLine || 'Unlinked'}
                         </div>
                       </td>
@@ -1202,7 +1202,7 @@ export function LinesMachinesView({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteProbeId(null)}
-                                className="text-slate-500"
+                                className="text-slate-600"
                               >
                                 Cancel
                               </button>
@@ -1211,7 +1211,7 @@ export function LinesMachinesView({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteProbeId(sensor.id)}
-                              className="text-slate-400 hover:text-red-700"
+                              className="text-slate-500 hover:text-red-700"
                               title="Delete probe"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1238,7 +1238,7 @@ export function LinesMachinesView({
                   ? 'Edit Production Line & Machine Settings'
                   : 'Configure New Production Line / Machine'}
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Define vessel capacity, operating setpoints, product categories, operational status, and thermal probe link
               </p>
             </div>
@@ -1248,7 +1248,7 @@ export function LinesMachinesView({
                 setShowEditor(false);
                 setEditingId(null);
               }}
-              className="p-1.5 text-slate-400 hover:text-slate-700 rounded"
+              className="p-1.5 text-slate-500 hover:text-slate-700 rounded"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1352,7 +1352,7 @@ export function LinesMachinesView({
                     value={inlineNewStatus}
                     onChange={(e) => setInlineNewStatus(e.target.value)}
                     placeholder="Add custom status..."
-                    className="flex-1 border border-slate-200 rounded px-2 py-1 text-[11px] bg-white"
+                    className="flex-1 border border-slate-200 rounded px-2 py-1 text-xs bg-white"
                   />
                   <button
                     type="button"
@@ -1363,7 +1363,7 @@ export function LinesMachinesView({
                       setStatus(val);
                       setInlineNewStatus('');
                     }}
-                    className="px-2 py-1 text-[11px] font-medium text-slate-700 border border-slate-200 hover:bg-slate-50 rounded whitespace-nowrap"
+                    className="px-2 py-1 text-xs font-medium text-slate-700 border border-slate-200 hover:bg-slate-50 rounded whitespace-nowrap"
                   >
                     + Status
                   </button>
@@ -1403,7 +1403,7 @@ export function LinesMachinesView({
                   <button
                     type="button"
                     onClick={() => openNewProbeEditor(lineName, true)}
-                    className="px-2.5 py-2 text-[11px] font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded whitespace-nowrap"
+                    className="px-2.5 py-2 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded whitespace-nowrap"
                   >
                     + Probe
                   </button>
@@ -1423,7 +1423,7 @@ export function LinesMachinesView({
                     value={inlineNewCategory}
                     onChange={(e) => setInlineNewCategory(e.target.value)}
                     placeholder="Add category (e.g. Beverage)..."
-                    className="border border-slate-200 rounded px-2.5 py-1 text-[11px] bg-white w-48"
+                    className="border border-slate-200 rounded px-2.5 py-1 text-xs bg-white w-48"
                   />
                   <button
                     type="button"
@@ -1436,7 +1436,7 @@ export function LinesMachinesView({
                       );
                       setInlineNewCategory('');
                     }}
-                    className="px-2.5 py-1 text-[11px] font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded whitespace-nowrap"
+                    className="px-2.5 py-1 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded whitespace-nowrap"
                   >
                     + Add Category
                   </button>
@@ -1467,7 +1467,7 @@ export function LinesMachinesView({
             {/* Machine Operating Setpoints */}
             <div className="grid grid-cols-2 md:grid-cols-7 gap-3 bg-[#F7F8FA] border border-slate-200 rounded-md p-4">
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1">
                   Batch Capacity *
                 </label>
                 <input
@@ -1481,7 +1481,7 @@ export function LinesMachinesView({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1">
                   Capacity Unit
                 </label>
                 <input
@@ -1493,7 +1493,7 @@ export function LinesMachinesView({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1">
                   Target Temp (°C)
                 </label>
                 <input
@@ -1506,7 +1506,7 @@ export function LinesMachinesView({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1">
                   Agitator (RPM)
                 </label>
                 <input
@@ -1519,7 +1519,7 @@ export function LinesMachinesView({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1">
                   Pressure (bar)
                 </label>
                 <input
@@ -1532,7 +1532,7 @@ export function LinesMachinesView({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1">
                   Speed (units/min)
                 </label>
                 <input
@@ -1545,7 +1545,7 @@ export function LinesMachinesView({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1">
                   CIP Interval (hrs)
                 </label>
                 <input
@@ -1565,7 +1565,7 @@ export function LinesMachinesView({
                   <div className="text-xs font-semibold text-slate-800">
                     Machine Parameter Settings &amp; Limits
                   </div>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs text-slate-600">
                     Configure PLC setpoints, manifold pressures, vacuum levels, sieve mesh, or torque limits
                   </p>
                 </div>
@@ -1580,7 +1580,7 @@ export function LinesMachinesView({
               </div>
 
               {customSettings.length === 0 ? (
-                <div className="text-xs text-slate-500 py-3 px-4 border border-dashed border-slate-200 rounded">
+                <div className="text-xs text-slate-600 py-3 px-4 border border-dashed border-slate-200 rounded">
                   No custom machine parameters added.
                 </div>
               ) : (
@@ -1666,7 +1666,7 @@ export function LinesMachinesView({
                               prev.filter((_, i) => i !== idx)
                             )
                           }
-                          className="p-1.5 text-slate-400 hover:text-red-700 rounded"
+                          className="p-1.5 text-slate-500 hover:text-red-700 rounded"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1725,7 +1725,7 @@ export function LinesMachinesView({
             <h2 className="text-base font-semibold text-slate-900">
               Plant Lines &amp; Equipment ({filteredLines.length})
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Select a line to edit product categories, operational status, or thermal probe
             </p>
           </div>
@@ -1735,7 +1735,7 @@ export function LinesMachinesView({
               <p className="text-sm font-medium text-slate-800">
                 No production lines match the current filter
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 Clear filters or add a new production line and machine configuration.
               </p>
               <button
@@ -1767,7 +1767,7 @@ export function LinesMachinesView({
                         onClick={() => setSelectedLineId(line.id)}
                         className="text-left min-w-0 flex-1"
                       >
-                        <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <div className="flex items-center gap-2 text-xs text-slate-600">
                           <span className="font-mono font-semibold text-slate-900">
                             {line.lineCode}
                           </span>
@@ -1785,13 +1785,13 @@ export function LinesMachinesView({
 
                       <div className="text-right shrink-0">
                         {renderStatusLabel(line.status)}
-                        <div className="mt-1 font-mono text-[11px] text-slate-500 tabular-nums">
+                        <div className="mt-1 font-mono text-xs text-slate-600 tabular-nums">
                           {line.batchCapacity.toLocaleString()} {line.capacityUnit}
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-2.5 border-t border-slate-100">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-2.5 border-t border-slate-100">
                       <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums">
                         <span>
                           {line.fillerSpeedUnitsPerMin !== null
@@ -1846,7 +1846,7 @@ export function LinesMachinesView({
               <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-100">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <div className="flex items-center gap-2 text-xs text-slate-600">
                       <span className="font-mono font-semibold text-slate-900">
                         {selectedLine.lineCode}
                       </span>
@@ -1864,7 +1864,7 @@ export function LinesMachinesView({
                     <h3 className="text-lg font-semibold text-slate-900 mt-0.5">
                       {selectedLine.lineName} — {selectedLine.machineName}
                     </h3>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">
                       <span>
                         Default Crew:{' '}
                         <strong className="text-slate-800">
@@ -1904,7 +1904,7 @@ export function LinesMachinesView({
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(selectedLine.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-700 border border-slate-200 rounded"
+                        className="p-1.5 text-slate-500 hover:text-red-700 border border-slate-200 rounded"
                         title="Delete line configuration"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1998,7 +1998,7 @@ export function LinesMachinesView({
                                 <button
                                   type="button"
                                   onClick={() => setEditingCategoryIndex(null)}
-                                  className="text-slate-500"
+                                  className="text-slate-600"
                                 >
                                   Cancel
                                 </button>
@@ -2118,7 +2118,7 @@ export function LinesMachinesView({
                                 <button
                                   type="button"
                                   onClick={() => setEditingStatusIndex(null)}
-                                  className="text-slate-500"
+                                  className="text-slate-600"
                                 >
                                   Cancel
                                 </button>
@@ -2215,7 +2215,7 @@ export function LinesMachinesView({
                         >
                           {selectedProbe.currentTempC.toFixed(1)}°C
                         </strong>{' '}
-                        <span className="text-slate-500">
+                        <span className="text-slate-600">
                           (Safe {selectedProbe.minSafeTempC.toFixed(1)}–
                           {selectedProbe.maxSafeTempC.toFixed(1)}°C)
                         </span>
@@ -2236,7 +2236,7 @@ export function LinesMachinesView({
                 {/* Core Machine Telemetry & Capacity Setpoints */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div className="bg-[#F7F8FA] border border-slate-200 rounded p-3">
-                    <div className="text-[11px] font-medium text-slate-500">
+                    <div className="text-xs font-medium text-slate-600">
                       Standard Batch Capacity
                     </div>
                     <div className="mt-1 font-mono text-sm font-semibold text-slate-900 tabular-nums">
@@ -2245,7 +2245,7 @@ export function LinesMachinesView({
                     </div>
                   </div>
                   <div className="bg-[#F7F8FA] border border-slate-200 rounded p-3">
-                    <div className="text-[11px] font-medium text-slate-500">
+                    <div className="text-xs font-medium text-slate-600">
                       Target Operating Temp
                     </div>
                     <div className="mt-1 font-mono text-sm font-semibold text-slate-900 tabular-nums">
@@ -2255,7 +2255,7 @@ export function LinesMachinesView({
                     </div>
                   </div>
                   <div className="bg-[#F7F8FA] border border-slate-200 rounded p-3">
-                    <div className="text-[11px] font-medium text-slate-500">
+                    <div className="text-xs font-medium text-slate-600">
                       Agitator / Mixer Speed
                     </div>
                     <div className="mt-1 font-mono text-sm font-semibold text-slate-900 tabular-nums">
@@ -2265,7 +2265,7 @@ export function LinesMachinesView({
                     </div>
                   </div>
                   <div className="bg-[#F7F8FA] border border-slate-200 rounded p-3">
-                    <div className="text-[11px] font-medium text-slate-500">
+                    <div className="text-xs font-medium text-slate-600">
                       Operating Pressure
                     </div>
                     <div className="mt-1 font-mono text-sm font-semibold text-slate-900 tabular-nums">
@@ -2275,7 +2275,7 @@ export function LinesMachinesView({
                     </div>
                   </div>
                   <div className="bg-[#F7F8FA] border border-slate-200 rounded p-3">
-                    <div className="text-[11px] font-medium text-slate-500">
+                    <div className="text-xs font-medium text-slate-600">
                       Rated Line Speed
                     </div>
                     <div className="mt-1 font-mono text-sm font-semibold text-slate-900 tabular-nums">
@@ -2285,7 +2285,7 @@ export function LinesMachinesView({
                     </div>
                   </div>
                   <div className="bg-[#F7F8FA] border border-slate-200 rounded p-3">
-                    <div className="text-[11px] font-medium text-slate-500">
+                    <div className="text-xs font-medium text-slate-600">
                       CIP / Sanitization Cycle
                     </div>
                     <div className="mt-1 font-mono text-sm font-semibold text-slate-900 tabular-nums">
@@ -2300,14 +2300,14 @@ export function LinesMachinesView({
                     Machine Parameter Settings ({selectedLine.customSettings?.length || 0})
                   </div>
                   {(selectedLine.customSettings || []).length === 0 ? (
-                    <div className="text-xs text-slate-500 border border-dashed border-slate-200 rounded p-4">
+                    <div className="text-xs text-slate-600 border border-dashed border-slate-200 rounded p-4">
                       No custom PLC or mechanical parameters defined. Click &ldquo;Edit All Settings&rdquo; to add parameter tolerances.
                     </div>
                   ) : (
                     <div className="border border-slate-200 rounded overflow-hidden">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                          <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                             <th className="py-2 px-3">Parameter</th>
                             <th className="py-2 px-3 text-right">Setpoint</th>
                             <th className="py-2 px-3 text-right">Safe Band</th>
@@ -2356,21 +2356,21 @@ export function LinesMachinesView({
                     <h3 className="text-sm font-semibold text-slate-900">
                       Batches Assigned to {selectedLine.lineName} ({lineBatches.length})
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-slate-600 mt-0.5">
                       Job orders executed or queued on this production line
                     </p>
                   </div>
                 </div>
 
                 {lineBatches.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-slate-500">
+                  <div className="p-6 text-center text-xs text-slate-600">
                     No production batches currently scheduled on {selectedLine.lineName}.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                        <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                           <th className="py-2.5 px-4">Batch #</th>
                           <th className="py-2.5 px-3">Product</th>
                           <th className="py-2.5 px-3 text-right">Planned</th>
@@ -2418,7 +2418,7 @@ export function LinesMachinesView({
               </div>
             </>
           ) : (
-            <div className="bg-white border border-slate-200 rounded-lg p-8 text-center text-xs text-slate-500">
+            <div className="bg-white border border-slate-200 rounded-lg p-8 text-center text-xs text-slate-600">
               Select a production line on the left or create a new line configuration.
             </div>
           )}

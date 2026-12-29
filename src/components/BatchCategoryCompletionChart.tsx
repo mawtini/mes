@@ -140,8 +140,8 @@ export function BatchCategoryCompletionChart({
     xAxisGroup.select('.domain').attr('stroke', '#CBD5E1');
     xAxisGroup
       .selectAll('text')
-      .attr('fill', '#64748B')
-      .attr('font-size', '11px')
+      .attr('fill', '#475569')
+      .attr('font-size', '13px')
       .attr('font-family', '"IBM Plex Mono", monospace');
 
     // Plant-wide benchmark reference line in Completion mode
@@ -168,7 +168,7 @@ export function BatchCategoryCompletionChart({
               : 'middle'
         )
         .attr('fill', '#0F766E')
-        .attr('font-size', '10px')
+        .attr('font-size', '13px')
         .attr('font-weight', '600')
         .attr('font-family', '"IBM Plex Mono", monospace')
         .text(`Plant Avg ${data.overallCompletionRatePct.toFixed(1)}%`);
@@ -246,7 +246,7 @@ export function BatchCategoryCompletionChart({
       .attr('dy', '0.35em')
       .attr('text-anchor', 'end')
       .attr('fill', '#0F172A')
-      .attr('font-size', '12px')
+      .attr('font-size', '13px')
       .attr('font-weight', '600')
       .text((d) =>
         d.category.length > 11 ? `${d.category.slice(0, 10)}…` : d.category
@@ -259,8 +259,8 @@ export function BatchCategoryCompletionChart({
       .attr('y', barHeight / 2)
       .attr('dy', '0.35em')
       .attr('text-anchor', 'start')
-      .attr('fill', (d) => (d.totalBatches === 0 ? '#94A3B8' : '#0F172A'))
-      .attr('font-size', '11px')
+      .attr('fill', (d) => (d.totalBatches === 0 ? '#475569' : '#0F172A'))
+      .attr('font-size', '13px')
       .attr('font-weight', '600')
       .attr('font-family', '"IBM Plex Mono", monospace')
       .text((d) => {
@@ -315,7 +315,7 @@ export function BatchCategoryCompletionChart({
           <h2 className="text-base font-semibold text-slate-900">
             Batch Completion by Category
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Completion rate and in-flight breakdown across Sauce, Syrup &amp; Powder runs
           </p>
         </div>
@@ -349,16 +349,16 @@ export function BatchCategoryCompletionChart({
       {/* Summary Strip */}
       <div className="grid grid-cols-3 gap-4 py-3.5 border-b border-slate-100 text-xs">
         <div>
-          <div className="text-slate-500">Overall Rate</div>
+          <div className="text-slate-600">Overall Rate</div>
           <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
             {data ? `${data.overallCompletionRatePct.toFixed(1)}%` : '—'}
-            <span className="ml-1.5 text-[11px] font-normal text-slate-500">
+            <span className="ml-1.5 text-xs font-normal text-slate-600">
               {data ? `${data.completedBatches}/${data.totalBatches}` : ''}
             </span>
           </div>
         </div>
         <div>
-          <div className="text-slate-500">Top Category</div>
+          <div className="text-slate-600">Top Category</div>
           <div className="mt-0.5 font-mono text-sm font-semibold text-teal-800 tabular-nums truncate">
             {data?.leadingCategory
               ? `${data.leadingCategory} (${data.leadingCompletionRatePct?.toFixed(0)}%)`
@@ -366,7 +366,7 @@ export function BatchCategoryCompletionChart({
           </div>
         </div>
         <div>
-          <div className="text-slate-500">In-Flight / QC</div>
+          <div className="text-slate-600">In-Flight / QC</div>
           <div className="mt-0.5 font-mono text-sm font-semibold text-amber-700 tabular-nums">
             {data ? `${data.inFlightCount} active` : '—'}
           </div>
@@ -390,7 +390,7 @@ export function BatchCategoryCompletionChart({
         <div className="flex-1 min-h-[256px] mt-4 bg-[#F7F8FA] rounded-md animate-pulse" />
       ) : categories.length === 0 ? (
         <div className="flex-1 py-12 flex flex-col items-center justify-center gap-3 text-center">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-600">
             No product categories or job orders configured yet.
           </p>
           <button
@@ -426,25 +426,25 @@ export function BatchCategoryCompletionChart({
                 <span className="text-xs font-semibold text-slate-900">
                   {hoveredItem.item.category}
                 </span>
-                <span className="font-mono text-[11px] font-semibold text-teal-800 tabular-nums">
+                <span className="font-mono text-xs font-semibold text-teal-800 tabular-nums">
                   {hoveredItem.item.completionRatePct.toFixed(1)}% done
                 </span>
               </div>
-              <div className="mt-2 pt-2 border-t border-slate-100 grid grid-cols-2 gap-y-1 text-[11px] font-mono tabular-nums">
-                <span className="text-slate-500">Completed:</span>
+              <div className="mt-2 pt-2 border-t border-slate-100 grid grid-cols-2 gap-y-1 text-xs font-mono tabular-nums">
+                <span className="text-slate-600">Completed:</span>
                 <span className="text-right text-emerald-700 font-semibold">
                   {hoveredItem.item.completedBatches} / {hoveredItem.item.totalBatches}
                 </span>
-                <span className="text-slate-500">In Progress / QC:</span>
+                <span className="text-slate-600">In Progress / QC:</span>
                 <span className="text-right text-amber-700">
                   {hoveredItem.item.inProgressBatches + hoveredItem.item.qcHoldBatches} (
                   {hoveredItem.item.qcHoldBatches} QC)
                 </span>
-                <span className="text-slate-500">Planned Queue:</span>
+                <span className="text-slate-600">Planned Queue:</span>
                 <span className="text-right text-slate-700">
                   {hoveredItem.item.plannedBatches}
                 </span>
-                <span className="text-slate-500">Output / Yield:</span>
+                <span className="text-slate-600">Output / Yield:</span>
                 <span className="text-right text-slate-900">
                   {hoveredItem.item.volumeCompletionPct.toFixed(0)}% ·{' '}
                   {hoveredItem.item.avgYieldPct > 0
@@ -452,7 +452,7 @@ export function BatchCategoryCompletionChart({
                     : '—'}
                 </span>
               </div>
-              <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-teal-700">
+              <div className="mt-1.5 flex items-center gap-1 text-xs font-medium text-teal-700">
                 <span>
                   {hoveredItem.item.latestBatchNumber
                     ? `Click to inspect ${hoveredItem.item.latestBatchNumber}`
@@ -467,7 +467,7 @@ export function BatchCategoryCompletionChart({
 
       {/* Legend Footer */}
       {categories.length > 0 && (
-        <div className="mt-2 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-500">
+        <div className="mt-2 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
           {mode === 'completion' ? (
             <div className="flex flex-wrap items-center gap-3.5">
               <span className="inline-flex items-center gap-1.5">

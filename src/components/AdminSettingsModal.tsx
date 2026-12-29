@@ -215,7 +215,7 @@ export function AdminSettingsModal({
               <h2 className="text-base font-semibold text-slate-900">
                 Admin Settings — Roles, WMS Hooks &amp; Integration Formats
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 Configure role feature tick permissions, standardized WMS JSON/CSV files (no server needed), and optional REST connector (OFF by default).
               </p>
             </div>
@@ -223,7 +223,7 @@ export function AdminSettingsModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-800 rounded-md"
+            className="p-2 text-slate-500 hover:text-slate-800 rounded-md"
             aria-label="Close Admin Settings"
           >
             <X className="w-5 h-5" />
@@ -313,7 +313,7 @@ export function AdminSettingsModal({
                     <div className="text-sm font-semibold text-slate-900">
                       External WMS REST Connector
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-600">
                       {draft.enabled
                         ? 'ON — Browser client calls your configured WMS REST URL directly.'
                         : 'OFF (Default) — No external WMS calls. Use JSON/CSV export & import anytime.'}
@@ -342,7 +342,7 @@ export function AdminSettingsModal({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
                       WMS Base URL
                     </label>
                     <input
@@ -355,7 +355,7 @@ export function AdminSettingsModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
                       Raw Materials Stock Path (GET)
                     </label>
                     <input
@@ -369,7 +369,7 @@ export function AdminSettingsModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
                       Finished Goods Lots Path (GET / POST)
                     </label>
                     <input
@@ -383,7 +383,7 @@ export function AdminSettingsModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
                       Request Timeout (ms)
                     </label>
                     <input
@@ -477,7 +477,7 @@ export function AdminSettingsModal({
                 )}
 
                 {draft.lastSyncAt && (
-                  <div className="text-[11px] text-slate-500 font-mono">
+                  <div className="text-xs text-slate-600 font-mono">
                     Last WMS REST Sync: {draft.lastSyncAt}
                   </div>
                 )}
@@ -505,11 +505,11 @@ export function AdminSettingsModal({
                     <Database className="w-4 h-4 text-teal-700" />
                     Raw Material Stock ({rawMaterials.length} lots)
                   </div>
-                  <span className="font-mono text-[10px] px-2 py-0.5 bg-slate-100 rounded text-slate-600">
+                  <span className="font-mono text-xs px-2 py-0.5 bg-slate-100 rounded text-slate-600">
                     {WMS_SCHEMA_VERSION}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   Export MES raw stock or import WMS receiving updates directly as JSON or CSV—no WMS server needed.
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -573,11 +573,11 @@ export function AdminSettingsModal({
                     <Database className="w-4 h-4 text-teal-700" />
                     Finished Goods Lots ({finishedGoods.length} lots)
                   </div>
-                  <span className="font-mono text-[10px] px-2 py-0.5 bg-slate-100 rounded text-slate-600">
+                  <span className="font-mono text-xs px-2 py-0.5 bg-slate-100 rounded text-slate-600">
                     {WMS_SCHEMA_VERSION}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   Export released FG lots for WMS putaway/dispatch, or import WMS bin/stock updates back into MES.
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -686,7 +686,7 @@ export function AdminSettingsModal({
                   <div className="font-semibold text-slate-900">
                     Raw Material Stock JSON / CSV Fields
                   </div>
-                  <pre className="bg-slate-900 text-slate-100 p-3 rounded font-mono text-[11px] overflow-x-auto">{`{
+                  <pre className="bg-slate-900 text-slate-100 p-3 rounded font-mono text-xs overflow-x-auto">{`{
   "schemaVersion": "mayralab-wms-v1",
   "recordType": "raw_material_stock",
   "items": [{
@@ -710,7 +710,7 @@ export function AdminSettingsModal({
                   <div className="font-semibold text-slate-900">
                     Finished Goods Lots JSON / CSV Fields
                   </div>
-                  <pre className="bg-slate-900 text-slate-100 p-3 rounded font-mono text-[11px] overflow-x-auto">{`{
+                  <pre className="bg-slate-900 text-slate-100 p-3 rounded font-mono text-xs overflow-x-auto">{`{
   "schemaVersion": "mayralab-wms-v1",
   "recordType": "finished_goods_lots",
   "items": [{
@@ -735,7 +735,7 @@ export function AdminSettingsModal({
                 <div className="font-semibold text-slate-900">
                   Optional WMS REST API Contract (External WMS Server)
                 </div>
-                <ul className="list-disc pl-5 space-y-1 text-slate-700 font-mono text-[11px]">
+                <ul className="list-disc pl-5 space-y-1 text-slate-700 font-mono text-xs">
                   <li>GET {'{baseUrl}'}/raw-materials → returns {'{ schemaVersion, items: RawMaterialStock[] }'} or array</li>
                   <li>GET {'{baseUrl}'}/finished-goods → returns {'{ schemaVersion, items: FinishedGoodsLot[] }'} or array</li>
                   <li>POST {'{baseUrl}'}/finished-goods → receives {'{ schemaVersion, exportedAt, recordType, items }'} JSON</li>

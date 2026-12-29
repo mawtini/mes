@@ -196,7 +196,7 @@ export function BatchReportModal({
               type="button"
               onClick={onClose}
               aria-label="Close report preview"
-              className="p-1.5 text-slate-500 hover:text-slate-900 rounded-md"
+              className="p-1.5 text-slate-600 hover:text-slate-900 rounded-md"
             >
               <X className="w-4 h-4" />
             </button>
@@ -208,7 +208,7 @@ export function BatchReportModal({
           data-print-hide="true"
           className="px-5 py-2.5 border-b border-slate-200 bg-white flex flex-wrap items-center gap-5 text-xs text-slate-700 shrink-0"
         >
-          <span className="font-medium text-slate-500">Included sections:</span>
+          <span className="font-medium text-slate-600">Included sections:</span>
           <label className="inline-flex items-center gap-1.5 cursor-pointer">
             <input
               type="checkbox"
@@ -253,7 +253,7 @@ export function BatchReportModal({
             {/* Document Header */}
             <header className="pb-5 border-b-2 border-slate-900 flex flex-wrap items-start justify-between gap-4">
               <div>
-                <div className="text-xs font-mono text-slate-500">
+                <div className="text-xs font-mono text-slate-600">
                   MANUFACTURING EXECUTION SYSTEM · CONTROLLED BATCH RECORD
                 </div>
                 <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900">
@@ -273,7 +273,7 @@ export function BatchReportModal({
               </div>
 
               <div className="text-right shrink-0">
-                <div className="text-[11px] font-medium text-slate-500">
+                <div className="text-xs font-medium text-slate-600">
                   HACCP Compliance Status
                 </div>
                 <div
@@ -292,7 +292,7 @@ export function BatchReportModal({
                   )}
                   <span>{compliance.verdict}</span>
                 </div>
-                <div className="mt-0.5 text-[11px] font-mono text-slate-500 tabular-nums">
+                <div className="mt-0.5 text-xs font-mono text-slate-600 tabular-nums">
                   {compliance.passedProcessChecks}/{compliance.totalProcessChecks} CCP checks ·{' '}
                   {compliance.excursionSensors} excursions
                 </div>
@@ -316,57 +316,57 @@ export function BatchReportModal({
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 border-y border-slate-200 py-3.5 text-xs">
                 <div>
-                  <div className="text-slate-500">Job Order No.</div>
+                  <div className="text-slate-600">Job Order No.</div>
                   <div className="mt-0.5 font-mono font-semibold text-slate-900">
                     {batch.batchNumber}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Batch Number</div>
+                  <div className="text-slate-600">Batch Number</div>
                   <div className="mt-0.5 font-mono font-semibold text-slate-900">
                     {batch.lotNumber || 'Not entered yet'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Product &amp; SKU</div>
+                  <div className="text-slate-600">Product &amp; SKU</div>
                   <div className="mt-0.5 font-medium text-slate-900">{batch.productName}</div>
-                  <div className="font-mono text-[11px] text-slate-500">
+                  <div className="font-mono text-xs text-slate-600">
                     {batch.sku} · {batch.formulaVersion}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Lifecycle Status</div>
+                  <div className="text-slate-600">Lifecycle Status</div>
                   <div className="mt-0.5 font-semibold text-slate-900">{batch.status}</div>
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-xs text-slate-600">
                     {batch.plannedDate} · {batch.sourceType}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Line / Equipment</div>
+                  <div className="text-slate-600">Line / Equipment</div>
                   <div className="mt-0.5 font-medium text-slate-900">
                     {formatLineAndEquipment(batch.lineName, batch.equipmentName)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Shift &amp; Crew</div>
+                  <div className="text-slate-600">Shift &amp; Crew</div>
                   <div className="mt-0.5 font-medium text-slate-900">
                     {batch.shift || 'Shift A'} · {batch.assignedTeam}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Planned Start → End</div>
-                  <div className="mt-0.5 font-mono text-[11px] text-slate-900">
+                  <div className="text-slate-600">Planned Start → End</div>
+                  <div className="mt-0.5 font-mono text-xs text-slate-900">
                     {batch.plannedStartAt || batch.plannedDate} → {batch.plannedEndAt || '—'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Actual Start → End</div>
-                  <div className="mt-0.5 font-mono text-[11px] text-slate-900">
+                  <div className="text-slate-600">Actual Start → End</div>
+                  <div className="mt-0.5 font-mono text-xs text-slate-900">
                     {batch.actualStartAt || 'Not started'} → {batch.actualEndAt || 'Pending'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Operators</div>
+                  <div className="text-slate-600">Operators</div>
                   <div className="mt-0.5 text-slate-900">
                     {batch.operators && batch.operators.length > 0
                       ? batch.operators.join(', ')
@@ -374,7 +374,7 @@ export function BatchReportModal({
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Pack Size / Shelf Life</div>
+                  <div className="text-slate-600">Pack Size / Shelf Life</div>
                   <div className="mt-0.5 font-mono text-slate-900 tabular-nums">
                     {batch.packSize || formula?.packSize || batch.outputUnit} ·{' '}
                     {formula ? `${formula.shelfLifeDays} days` : '—'}
@@ -390,13 +390,13 @@ export function BatchReportModal({
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-[#F7F8FA] border border-slate-200 rounded p-3.5 text-xs">
                 <div>
-                  <div className="text-slate-500">Planned Qty</div>
+                  <div className="text-slate-600">Planned Qty</div>
                   <div className="mt-0.5 font-mono font-semibold text-slate-900 tabular-nums">
                     {batch.plannedQty.toLocaleString()} {batch.outputUnit}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Good Output &amp; Mass</div>
+                  <div className="text-slate-600">Good Output &amp; Mass</div>
                   <div className="mt-0.5 font-mono font-semibold text-slate-900 tabular-nums">
                     {batch.goodQty > 0
                       ? `${batch.goodQty.toLocaleString()} ${batch.outputUnit}${batch.outputMassQty ? ` (${batch.outputMassQty} ${batch.outputMassUnit || 'kg'})` : ''}`
@@ -404,28 +404,28 @@ export function BatchReportModal({
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Reject / Rework / By-Prod / Waste</div>
+                  <div className="text-slate-600">Reject / Rework / By-Prod / Waste</div>
                   <div className="mt-0.5 font-mono text-slate-900 tabular-nums">
                     {batch.rejectedQty} / {batch.reworkQty} / {batch.byProductQty || 0} /{' '}
                     {batch.wasteKg}kg
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Yield % (Target 96.5%)</div>
+                  <div className="text-slate-600">Yield % (Target 96.5%)</div>
                   <div
                     className={`mt-0.5 font-mono font-semibold tabular-nums ${
                       batch.yieldPct >= 95
                         ? 'text-emerald-700'
                         : batch.yieldPct > 0
                           ? 'text-amber-700'
-                          : 'text-slate-400'
+                          : 'text-slate-500'
                     }`}
                   >
                     {batch.yieldPct > 0 ? `${batch.yieldPct.toFixed(1)}%` : '—'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Variance</div>
+                  <div className="text-slate-600">Variance</div>
                   <div className="mt-0.5 font-mono text-slate-900 tabular-nums">
                     {batch.yieldPct > 0
                       ? `${batch.variancePct >= 0 ? '+' : ''}${batch.variancePct.toFixed(1)}%`
@@ -434,7 +434,7 @@ export function BatchReportModal({
                 </div>
               </div>
               {batch.lossReasonCodes && batch.lossReasonCodes.length > 0 && (
-                <div className="flex flex-wrap gap-2 text-[11px]">
+                <div className="flex flex-wrap gap-2 text-xs">
                   {batch.lossReasonCodes.map((lr, idx) => (
                     <span
                       key={`${lr.lossType}-${idx}`}
@@ -449,31 +449,31 @@ export function BatchReportModal({
               {options.includeCostingLedger && (
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 border border-slate-200 rounded p-3 text-xs">
                   <div>
-                    <div className="text-slate-500">Materials</div>
+                    <div className="text-slate-600">Materials</div>
                     <div className="mt-0.5 font-mono text-slate-900 tabular-nums">
                       {formatCurrency(batch.materialCost)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-500">Direct Labor</div>
+                    <div className="text-slate-600">Direct Labor</div>
                     <div className="mt-0.5 font-mono text-slate-900 tabular-nums">
                       {formatCurrency(batch.laborCost)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-500">Plant Overhead</div>
+                    <div className="text-slate-600">Plant Overhead</div>
                     <div className="mt-0.5 font-mono text-slate-900 tabular-nums">
                       {formatCurrency(batch.overheadCost)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-500">Total Batch Cost</div>
+                    <div className="text-slate-600">Total Batch Cost</div>
                     <div className="mt-0.5 font-mono font-semibold text-slate-900 tabular-nums">
                       {formatCurrency(totalCost)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-500">Cost / Good Unit</div>
+                    <div className="text-slate-600">Cost / Good Unit</div>
                     <div className="mt-0.5 font-mono font-semibold text-teal-800 tabular-nums">
                       {batch.unitCost > 0 ? formatCurrency(batch.unitCost) : '—'}
                     </div>
@@ -488,14 +488,14 @@ export function BatchReportModal({
                 03. Issued Material Lots &amp; Weigh Tolerance Ledger
               </h2>
               {batch.issuedMaterials.length === 0 ? (
-                <p className="text-xs text-slate-500 italic">
+                <p className="text-xs text-slate-600 italic">
                   No raw materials have been issued to this batch yet.
                 </p>
               ) : (
                 <div className="overflow-x-auto border border-slate-200 rounded">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                      <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                         <th className="py-2 px-3">Material</th>
                         <th className="py-2 px-3">Supplier Lot</th>
                         <th className="py-2 px-3 text-right">Required</th>
@@ -521,7 +521,7 @@ export function BatchReportModal({
                                   ? `Confidential Component (${displayCode})`
                                   : m.materialName}
                               </div>
-                              <div className="font-mono text-[11px] text-slate-500">
+                              <div className="font-mono text-xs text-slate-600">
                                 {displayCode}
                               </div>
                             </td>
@@ -547,7 +547,7 @@ export function BatchReportModal({
                             </td>
                             <td className="py-2 px-3 text-slate-600">
                               <div>{m.operator}</div>
-                              <div className="font-mono text-[10px] text-slate-400">
+                              <div className="font-mono text-xs text-slate-500">
                                 {m.issuedAt}
                               </div>
                             </td>
@@ -572,7 +572,7 @@ export function BatchReportModal({
                   null;
                 if (!linkedSpec) return null;
                 return (
-                  <div className="text-[11px] bg-teal-50/40 border border-teal-200 rounded px-3 py-2 text-slate-700 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <div className="text-xs bg-teal-50/40 border border-teal-200 rounded px-3 py-2 text-slate-700 flex flex-wrap items-center gap-x-4 gap-y-1">
                     <span className="font-semibold text-teal-900">
                       Linked Batch Check Spec ({linkedSpec.productCategory}):
                     </span>
@@ -601,14 +601,14 @@ export function BatchReportModal({
                 );
               })()}
               {batch.processChecks.length === 0 ? (
-                <p className="text-xs text-slate-500 italic">
+                <p className="text-xs text-slate-600 italic">
                   No in-process quality or thermal checks recorded yet.
                 </p>
               ) : (
                 <div className="overflow-x-auto border border-slate-200 rounded">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                      <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                         <th className="py-2 px-3">Time Reading</th>
                         <th className="py-2 px-3 text-right">Temp °C</th>
                         <th className="py-2 px-3 text-right">Brix (%) / pH / Aw</th>
@@ -642,16 +642,16 @@ export function BatchReportModal({
                               ? ` / ${chk.recordedAw.toFixed(3)}`
                               : ''}
                           </td>
-                          <td className="py-2 px-3 text-right font-mono tabular-nums text-[11px]">
+                          <td className="py-2 px-3 text-right font-mono tabular-nums text-xs">
                             <div>{weightKg !== null ? `${weightKg}kg` : '—'}</div>
-                            <div className="text-slate-500">
+                            <div className="text-slate-600">
                               {chk.recordedViscosityCp ?? '—'}cP · {chk.recordedSpeedRpm ?? '—'}rpm ·{' '}
                               {chk.recordedPressureBar ?? '—'}bar
                             </div>
                           </td>
-                          <td className="py-2 px-3 font-mono text-slate-700 text-[11px]">
+                          <td className="py-2 px-3 font-mono text-slate-700 text-xs">
                             <div>{chk.source || 'Manual'}</div>
-                            <div className="text-slate-400">{chk.sensorCode}</div>
+                            <div className="text-slate-500">{chk.sensorCode}</div>
                           </td>
                           <td className="py-2 px-3 font-semibold">
                             <span
@@ -663,10 +663,10 @@ export function BatchReportModal({
                           <td className="py-2 px-3 text-slate-600">
                             <div>
                               {chk.operator} ·{' '}
-                              <span className="font-mono text-[11px]">{chk.recordedAt}</span>
+                              <span className="font-mono text-xs">{chk.recordedAt}</span>
                             </div>
                             {chk.batchCheckReadings && chk.batchCheckReadings.length > 0 && (
-                              <div className="font-mono text-[11px] text-slate-700 mt-0.5">
+                              <div className="font-mono text-xs text-slate-700 mt-0.5">
                                 {chk.batchCheckReadings
                                   .map(
                                     (r) =>
@@ -676,11 +676,11 @@ export function BatchReportModal({
                               </div>
                             )}
                             {chk.deviationRecord && (
-                              <div className="text-[11px] font-semibold text-red-700">
+                              <div className="text-xs font-semibold text-red-700">
                                 Deviation: {chk.deviationRecord}
                               </div>
                             )}
-                            <div className="text-[11px] text-slate-500">{chk.notes}</div>
+                            <div className="text-xs text-slate-600">{chk.notes}</div>
                           </td>
                         </tr>
                         );
@@ -699,7 +699,7 @@ export function BatchReportModal({
               <div className="overflow-x-auto border border-slate-200 rounded">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                    <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                       <th className="py-2 px-3">Probe</th>
                       <th className="py-2 px-3">Equipment / Zone</th>
                       <th className="py-2 px-3 text-right">Safe Band</th>
@@ -717,7 +717,7 @@ export function BatchReportModal({
                         </td>
                         <td className="py-2 px-3">
                           <div className="font-medium text-slate-900">{s.name}</div>
-                          <div className="text-[11px] text-slate-500">{s.zone}</div>
+                          <div className="text-xs text-slate-600">{s.zone}</div>
                         </td>
                         <td className="py-2 px-3 text-right font-mono tabular-nums text-slate-600">
                           {s.minSafeTempC}–{s.maxSafeTempC}°C
@@ -741,7 +741,7 @@ export function BatchReportModal({
                             {s.status}
                           </span>
                         </td>
-                        <td className="py-2 px-3 text-[11px] text-slate-600 max-w-[200px]">
+                        <td className="py-2 px-3 text-xs text-slate-600 max-w-[200px]">
                           {s.yieldImpactNote}
                         </td>
                       </tr>
@@ -758,7 +758,7 @@ export function BatchReportModal({
                         Primary Probe Telemetry Trend — {primarySensor.sensorCode} (
                         {primarySensor.name})
                       </span>
-                      <span className="font-mono text-slate-500">
+                      <span className="font-mono text-slate-600">
                         HACCP Limits: {primarySensor.minSafeTempC}°C – {primarySensor.maxSafeTempC}
                         °C
                       </span>
@@ -770,9 +770,9 @@ export function BatchReportModal({
                           margin={{ top: 6, right: 14, left: -12, bottom: 0 }}
                         >
                           <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                          <XAxis dataKey="time" tick={{ fontSize: 10, fill: '#64748B' }} />
+                          <XAxis dataKey="time" tick={{ fontSize: 13, fill: '#475569' }} />
                           <YAxis
-                            tick={{ fontSize: 10, fill: '#64748B' }}
+                            tick={{ fontSize: 13, fill: '#475569' }}
                             domain={[
                               Math.floor(primarySensor.minSafeTempC - 2),
                               Math.ceil(primarySensor.maxSafeTempC + 2),
@@ -806,7 +806,7 @@ export function BatchReportModal({
                   <div className="overflow-x-auto border border-slate-200 rounded">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                        <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                           <th className="py-1.5 px-3">Timestamp</th>
                           {compliance.linkedSensors.slice(0, 4).map((s) => (
                             <th key={s.id} className="py-1.5 px-3 text-right font-mono">
@@ -867,13 +867,13 @@ export function BatchReportModal({
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs bg-[#F7F8FA] border border-slate-200 rounded p-3.5">
                 <div>
-                  <div className="text-slate-500">QC Status &amp; Inspector</div>
+                  <div className="text-slate-600">QC Status &amp; Inspector</div>
                   <div className="mt-0.5 font-semibold text-slate-900">
                     {batch.qcStatus} · {batch.qcInspector || 'Pending Sign-Off'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Finished Goods Posting</div>
+                  <div className="text-slate-600">Finished Goods Posting</div>
                   <div className="mt-0.5 font-mono text-slate-900">
                     {finishedGood
                       ? `${finishedGood.lotNumber} (Exp ${finishedGood.expiryDate})`
@@ -881,7 +881,7 @@ export function BatchReportModal({
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Warehouse &amp; Dispatch</div>
+                  <div className="text-slate-600">Warehouse &amp; Dispatch</div>
                   <div className="mt-0.5 text-slate-900">
                     {finishedGood
                       ? `${finishedGood.warehouseZone} · ${finishedGood.shipments.length} shipment(s)`
@@ -889,26 +889,26 @@ export function BatchReportModal({
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">In-Process QC</div>
+                  <div className="text-slate-600">In-Process QC</div>
                   <div className="mt-0.5 text-slate-900">
                     {batch.qcInProcessSummary || '—'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Final QC Results</div>
+                  <div className="text-slate-600">Final QC Results</div>
                   <div className="mt-0.5 text-slate-900">
                     {batch.qcFinalResults || '—'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Retained Sample</div>
+                  <div className="text-slate-600">Retained Sample</div>
                   <div className="mt-0.5 font-mono text-slate-900">
                     {batch.retainedSampleQty || 0} units · {batch.retainedSampleCode || '—'}
                     {batch.retainedSampleLocation ? ` (${batch.retainedSampleLocation})` : ''}
                   </div>
                 </div>
                 <div className="sm:col-span-3 pt-2 border-t border-slate-200">
-                  <span className="text-slate-500">QC Inspection Remarks: </span>
+                  <span className="text-slate-600">QC Inspection Remarks: </span>
                   <span className="text-slate-900">
                     {batch.qcNotes || 'No inspection remarks logged.'}
                   </span>
@@ -926,9 +926,9 @@ export function BatchReportModal({
                       07. Electronic Audit Trail ({batchAudit.length} events)
                     </h3>
                     <div className="overflow-x-auto border border-slate-200 rounded">
-                      <table className="w-full text-left border-collapse text-[11px]">
+                      <table className="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                          <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                             <th className="py-1.5 px-2.5">When</th>
                             <th className="py-1.5 px-2.5">User (Role)</th>
                             <th className="py-1.5 px-2.5">Action</th>
@@ -947,7 +947,7 @@ export function BatchReportModal({
                             const changes = extractAuditFieldChanges(l.oldValue, l.newValue);
                             return (
                               <tr key={l.id} className="align-top">
-                                <td className="py-1.5 px-2.5 font-mono text-slate-500 whitespace-nowrap">
+                                <td className="py-1.5 px-2.5 font-mono text-slate-600 whitespace-nowrap">
                                   {whenStr}
                                 </td>
                                 <td className="py-1.5 px-2.5 text-slate-900 whitespace-nowrap">
@@ -958,7 +958,7 @@ export function BatchReportModal({
                                 </td>
                                 <td className="py-1.5 px-2.5 text-slate-700">
                                   {changes.length === 0 ? (
-                                    <span className="text-slate-400">—</span>
+                                    <span className="text-slate-500">—</span>
                                   ) : (
                                     <div className="space-y-1">
                                       {changes.map((c) => (
@@ -971,7 +971,7 @@ export function BatchReportModal({
                                               <span className="font-mono text-red-700 bg-red-50 px-1 rounded">
                                                 {formatAuditValue(c.before)}
                                               </span>{' '}
-                                              <span className="text-slate-400">→</span>{' '}
+                                              <span className="text-slate-500">→</span>{' '}
                                             </>
                                           )}
                                           <span className="font-mono text-emerald-800 bg-emerald-50 px-1 rounded">
@@ -995,7 +995,7 @@ export function BatchReportModal({
                 );
               })()}
 
-              <div className="grid grid-cols-3 gap-6 pt-8 text-xs text-slate-500">
+              <div className="grid grid-cols-3 gap-6 pt-8 text-xs text-slate-600">
                 <div>
                   <div className="border-t border-slate-400 pt-1.5 font-medium text-slate-800">
                     Production Supervisor

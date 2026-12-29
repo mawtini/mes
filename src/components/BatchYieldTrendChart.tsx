@@ -162,8 +162,8 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
     yAxisGroup.select('.domain').remove();
     yAxisGroup
       .selectAll('text')
-      .attr('fill', '#64748B')
-      .attr('font-size', '11px')
+      .attr('fill', '#475569')
+      .attr('font-size', '13px')
       .attr('font-family', '"IBM Plex Mono", monospace');
 
     // X-Axis with Date + Batch Number labels
@@ -181,8 +181,8 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
     xAxisGroup.select('.domain').attr('stroke', '#CBD5E1');
     xAxisGroup
       .selectAll('text')
-      .attr('fill', '#64748B')
-      .attr('font-size', '11px')
+      .attr('fill', '#475569')
+      .attr('font-size', '13px')
       .attr('font-family', '"IBM Plex Mono", monospace');
 
     // Benchmark reference line (96.5% plant yield target or 0.0% variance)
@@ -201,7 +201,7 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
       .attr('y', benchmarkY - 6)
       .attr('text-anchor', 'end')
       .attr('fill', metric === 'yieldPct' ? '#0F766E' : '#475569')
-      .attr('font-size', '10px')
+      .attr('font-size', '13px')
       .attr('font-weight', '600')
       .attr('font-family', '"IBM Plex Mono", monospace')
       .text(
@@ -245,7 +245,7 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
       .append('line')
       .attr('y1', 0)
       .attr('y2', innerHeight)
-      .attr('stroke', '#94A3B8')
+      .attr('stroke', '#475569')
       .attr('stroke-width', 1)
       .attr('stroke-dasharray', '3,3')
       .style('opacity', 0);
@@ -287,7 +287,7 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
       .attr('y', -12)
       .attr('text-anchor', 'middle')
       .attr('fill', '#0F172A')
-      .attr('font-size', '11px')
+      .attr('font-size', '13px')
       .attr('font-weight', '600')
       .attr('font-family', '"IBM Plex Mono", monospace')
       .text((d) =>
@@ -329,7 +329,7 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
           <h2 className="text-base font-semibold text-slate-900">
             Historical Batch Yield Trends
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Chronological yield performance across completed runs — hover to inspect lot metrics or
             click a point to open batch record
           </p>
@@ -380,13 +380,13 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
       {/* Summary Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-3.5 border-b border-slate-100 text-xs">
         <div>
-          <div className="text-slate-500">Scored Runs</div>
+          <div className="text-slate-600">Scored Runs</div>
           <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
             {points.length} batch{points.length === 1 ? '' : 'es'}
           </div>
         </div>
         <div>
-          <div className="text-slate-500">Historical Avg Yield</div>
+          <div className="text-slate-600">Historical Avg Yield</div>
           <div
             className={`mt-0.5 font-mono text-sm font-semibold tabular-nums ${
               (trendData?.avgYieldPct ?? 0) >= 96.5
@@ -402,7 +402,7 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
           </div>
         </div>
         <div>
-          <div className="text-slate-500">Top Performing Batch</div>
+          <div className="text-slate-600">Top Performing Batch</div>
           <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums truncate">
             {trendData?.bestBatchNumber
               ? `${trendData.bestBatchNumber} (${trendData.bestYieldPct?.toFixed(1)}%)`
@@ -410,7 +410,7 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
           </div>
         </div>
         <div>
-          <div className="text-slate-500">Cumulative Process Waste</div>
+          <div className="text-slate-600">Cumulative Process Waste</div>
           <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
             {trendData ? `${trendData.totalWasteKg.toFixed(1)} kg` : '—'}
           </div>
@@ -433,7 +433,7 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
       ) : loading ? (
         <div className="h-[276px] mt-4 bg-[#F7F8FA] rounded-md animate-pulse" />
       ) : points.length === 0 ? (
-        <div className="py-12 text-center text-sm text-slate-500">
+        <div className="py-12 text-center text-sm text-slate-600">
           No completed output batches recorded for this line yet. Report batch output in Batch
           Execution to track historical yield trends.
         </div>
@@ -459,18 +459,18 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
                 <span className="font-mono text-xs font-semibold text-slate-900">
                   {hoveredPoint.point.batchNumber}
                 </span>
-                <span className="font-mono text-[11px] text-slate-500">
+                <span className="font-mono text-xs text-slate-600">
                   {hoveredPoint.point.plannedDate}
                 </span>
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-800 truncate">
                 {hoveredPoint.point.productName}
               </div>
-              <div className="text-[11px] text-slate-500 truncate">
+              <div className="text-xs text-slate-600 truncate">
                 {hoveredPoint.point.lineName} · {hoveredPoint.point.sku}
               </div>
-              <div className="mt-2 pt-2 border-t border-slate-100 grid grid-cols-2 gap-y-1 text-[11px] font-mono tabular-nums">
-                <span className="text-slate-500">Yield:</span>
+              <div className="mt-2 pt-2 border-t border-slate-100 grid grid-cols-2 gap-y-1 text-xs font-mono tabular-nums">
+                <span className="text-slate-600">Yield:</span>
                 <span
                   className={`text-right font-semibold ${
                     hoveredPoint.point.yieldPct >= 96.5
@@ -484,17 +484,17 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
                   {hoveredPoint.point.variancePct >= 0 ? '+' : ''}
                   {hoveredPoint.point.variancePct.toFixed(1)}%)
                 </span>
-                <span className="text-slate-500">Good Output:</span>
+                <span className="text-slate-600">Good Output:</span>
                 <span className="text-right text-slate-900">
                   {hoveredPoint.point.goodQty.toLocaleString()}/{hoveredPoint.point.plannedQty.toLocaleString()}{' '}
                   {hoveredPoint.point.outputUnit}
                 </span>
-                <span className="text-slate-500">Waste / Cost:</span>
+                <span className="text-slate-600">Waste / Cost:</span>
                 <span className="text-right text-slate-900">
                   {hoveredPoint.point.wasteKg} kg · {formatCurrency(hoveredPoint.point.unitCost)}/u
                 </span>
               </div>
-              <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-teal-700">
+              <div className="mt-1.5 flex items-center gap-1 text-xs font-medium text-teal-700">
                 <span>Click node to open batch</span>
                 <ArrowUpRight className="w-3 h-3" />
               </div>
@@ -505,7 +505,7 @@ export function BatchYieldTrendChart({ onOpenBatch }: BatchYieldTrendChartProps)
 
       {/* Legend Footer */}
       {points.length > 0 && (
-        <div className="mt-2 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-500">
+        <div className="mt-2 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-700 inline-block" />

@@ -45,7 +45,7 @@ export function PWAInstallButton() {
                 <button
                   type="button"
                   onClick={() => setShowGuide(false)}
-                  className="p-1 text-slate-400 hover:text-slate-700"
+                  className="p-1 text-slate-500 hover:text-slate-700"
                 >
                   <X className="w-4 h-4" />
                 </button>

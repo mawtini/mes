@@ -46,7 +46,7 @@ export function ChangePasswordForm({ user, forced = false, onDone, onCancel }: P
           <button
             type="button"
             onClick={onCancel}
-            className="p-1 text-slate-400 hover:text-slate-800 rounded-md"
+            className="p-1 text-slate-500 hover:text-slate-800 rounded-md"
             aria-label="Close"
           >
             <X className="w-5 h-5" />

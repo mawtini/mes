@@ -113,12 +113,12 @@ export function OverviewView({
       {/* 4-Column High-Density KPI Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">Active Job Orders</div>
+          <div className="text-xs font-medium text-slate-600">Active Job Orders</div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
               {activeBatches.length}
             </span>
-            <span className="text-xs text-slate-500 tabular-nums">
+            <span className="text-xs text-slate-600 tabular-nums">
               {qcHoldCount} in QC Hold
             </span>
           </div>
@@ -135,7 +135,7 @@ export function OverviewView({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">Real-Time Avg Yield</div>
+          <div className="text-xs font-medium text-slate-600">Real-Time Avg Yield</div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
               {avgYield > 0 ? `${avgYield.toFixed(1)}%` : '—'}
@@ -161,7 +161,7 @@ export function OverviewView({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">HACCP Thermal Sensors</div>
+          <div className="text-xs font-medium text-slate-600">HACCP Thermal Sensors</div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
               {sensors.length - excursionSensors.length}/{sensors.length}
@@ -189,7 +189,7 @@ export function OverviewView({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">Inventory &amp; FG Stock</div>
+          <div className="text-xs font-medium text-slate-600">Inventory &amp; FG Stock</div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
               {totalFgUnits.toLocaleString()}
@@ -223,7 +223,7 @@ export function OverviewView({
               <h2 className="text-base font-semibold text-slate-900">
                 Hot-Line Thermal Telemetry (°C)
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Live probe feed for cookers, pasteurizers, and retort vessels
               </p>
             </div>
@@ -262,7 +262,7 @@ export function OverviewView({
 
           <div className="h-64 mt-4 w-full">
             {telemetryHistory.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-md">
+              <div className="h-full flex items-center justify-center text-xs text-slate-600 border border-dashed border-slate-200 rounded-md">
                 No thermal telemetry points recorded in PostgreSQL yet.
               </div>
             ) : (
@@ -274,12 +274,12 @@ export function OverviewView({
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                   <XAxis
                     dataKey="time"
-                    tick={{ fontSize: 11, fill: '#64748B' }}
+                    tick={{ fontSize: 13, fill: '#475569' }}
                     axisLine={{ stroke: '#CBD5E1' }}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: '#64748B' }}
+                    tick={{ fontSize: 13, fill: '#475569' }}
                     axisLine={false}
                     tickLine={false}
                     domain={['auto', 'auto']}
@@ -289,7 +289,7 @@ export function OverviewView({
                       backgroundColor: '#FFFFFF',
                       borderColor: '#CBD5E1',
                       borderRadius: '6px',
-                      fontSize: '12px',
+                      fontSize: '13px',
                     }}
                   />
                   {hotSensors.map((sensor, idx) => (
@@ -319,7 +319,7 @@ export function OverviewView({
               >
                 <div className="min-w-0">
                   <div className="text-xs font-medium text-slate-900 truncate">{s.name}</div>
-                  <div className="text-[11px] font-mono text-slate-500">
+                  <div className="text-xs font-mono text-slate-600">
                     Safe {s.minSafeTempC}–{s.maxSafeTempC}°C
                   </div>
                 </div>
@@ -335,7 +335,7 @@ export function OverviewView({
                   >
                     {s.currentTempC.toFixed(1)}°C
                   </div>
-                  <div className="text-[11px] text-slate-500">{s.status}</div>
+                  <div className="text-xs text-slate-600">{s.status}</div>
                 </div>
               </div>
             ))}
@@ -348,11 +348,11 @@ export function OverviewView({
               <h2 className="text-base font-semibold text-slate-900">
                 Real-Time Yield Optimizer
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Live thermal drift, weigh variance, and reject-loss interventions
               </p>
             </div>
-            <span className="font-mono text-xs text-slate-500 tabular-nums">
+            <span className="font-mono text-xs text-slate-600 tabular-nums">
               {recommendations.length} active
             </span>
           </div>
@@ -364,7 +364,7 @@ export function OverviewView({
                 <p className="mt-2 text-sm font-medium text-slate-900">
                   All lines operating inside optimal yield tolerances
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-600">
                   No thermal excursions, weigh deviations, or low-stock risks detected.
                 </p>
               </div>
@@ -373,7 +373,7 @@ export function OverviewView({
                 <div key={rec.id} className="py-3.5 space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <div className="flex items-center gap-2 text-xs text-slate-600">
                         <span
                           className={`font-semibold ${
                             rec.severity === 'High'
@@ -396,7 +396,7 @@ export function OverviewView({
                       <div className="font-mono text-xs font-semibold text-emerald-700 tabular-nums">
                         +{rec.estimatedYieldGainPct.toFixed(1)}% yield
                       </div>
-                      <div className="font-mono text-[11px] text-slate-500 tabular-nums">
+                      <div className="font-mono text-xs text-slate-600 tabular-nums">
                         {formatCurrency(rec.estimatedSavingsPerBatch)}/batch
                       </div>
                     </div>
@@ -456,7 +456,7 @@ export function OverviewView({
             <h2 className="text-base font-semibold text-slate-900">
               Floor Production Queue
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Select any job order to execute BOM checks, lot issue, thermal logging, or QC release
             </p>
           </div>
@@ -472,7 +472,7 @@ export function OverviewView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-500">
+              <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-600">
                 <th className="py-2.5 px-5">Batch / Lot</th>
                 <th className="py-2.5 px-4">Product &amp; Formula</th>
                 <th className="py-2.5 px-4">Line &amp; Trigger</th>
@@ -489,19 +489,19 @@ export function OverviewView({
                     <div className="font-mono text-xs font-semibold text-slate-900">
                       {batch.batchNumber}
                     </div>
-                    <div className="font-mono text-[11px] text-slate-500">
+                    <div className="font-mono text-xs text-slate-600">
                       {batch.lotNumber || 'Batch no. not entered'}
                     </div>
                   </td>
                   <td className="py-3 px-4">
                     <div className="font-medium text-slate-900">{batch.productName}</div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-600">
                       {batch.sku} · {batch.formulaVersion}
                     </div>
                   </td>
                   <td className="py-3 px-4">
                     <div className="text-slate-800">{batch.lineName}</div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-600">
                       {batch.sourceType}
                       {batch.sourceRef ? ` · ${batch.sourceRef}` : ''}
                     </div>
@@ -521,7 +521,7 @@ export function OverviewView({
                         {batch.yieldPct.toFixed(1)}%
                       </span>
                     ) : (
-                      <span className="text-slate-400">—</span>
+                      <span className="text-slate-500">—</span>
                     )}
                   </td>
                   <td className="py-3 px-4">

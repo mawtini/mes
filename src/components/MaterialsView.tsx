@@ -81,7 +81,7 @@ export function MaterialsView({ materials, rawMaterials, onNotify }: MaterialsVi
             ))}
           </div>
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
@@ -114,7 +114,7 @@ export function MaterialsView({ materials, rawMaterials, onNotify }: MaterialsVi
       <div className="bg-white border border-slate-200 rounded-lg overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-500">
+            <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-600">
               <th className="py-2.5 px-4">Material Code</th>
               <th className="py-2.5 px-4">Name</th>
               <th className="py-2.5 px-4">Category</th>
@@ -129,14 +129,14 @@ export function MaterialsView({ materials, rawMaterials, onNotify }: MaterialsVi
                 <td className="py-2.5 px-4 font-mono text-xs font-semibold text-slate-900">{m.code}</td>
                 <td className="py-2.5 px-4">
                   <div className="text-slate-900">{m.name}</div>
-                  {m.materialType && <div className="text-xs text-slate-500">{m.materialType}</div>}
+                  {m.materialType && <div className="text-xs text-slate-600">{m.materialType}</div>}
                 </td>
                 <td className="py-2.5 px-4 text-xs text-slate-700 whitespace-nowrap">
                   {CATEGORY_LABELS[m.category]} ({baseUnitFor(m.category)})
                 </td>
                 <td className="py-2.5 px-4 text-xs text-slate-700">
                   {m.packSizes.length === 0 ? (
-                    <span className="text-slate-400">Only {baseUnitFor(m.category)}</span>
+                    <span className="text-slate-500">Only {baseUnitFor(m.category)}</span>
                   ) : (
                     m.packSizes.map((p) => (
                       <div key={`${p.unit}-${p.quantity}`} className="whitespace-nowrap">
@@ -174,7 +174,7 @@ export function MaterialsView({ materials, rawMaterials, onNotify }: MaterialsVi
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="py-8 px-4 text-center text-sm text-slate-500">
+                <td colSpan={6} className="py-8 px-4 text-center text-sm text-slate-600">
                   {materials.length === 0
                     ? 'No materials yet. Add one, or import the RAWMATERIAL sheet as CSV.'
                     : 'No materials match.'}
@@ -227,7 +227,7 @@ function ModalFrame({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-700"
+            className="p-1 text-slate-500 hover:text-slate-700"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -338,7 +338,7 @@ function MaterialFormModal({ material, onClose, onNotify }: ModalProps & { mater
         </div>
         <div>
           <label htmlFor="mat-type" className="block text-xs font-medium text-slate-700 mb-1">
-            Type <span className="font-normal text-slate-400">(optional, e.g. Sugar, Bottle)</span>
+            Type <span className="font-normal text-slate-500">(optional, e.g. Sugar, Bottle)</span>
           </label>
           <input
             id="mat-type"
@@ -352,7 +352,7 @@ function MaterialFormModal({ material, onClose, onNotify }: ModalProps & { mater
 
         <div className="space-y-2 pt-3 border-t border-slate-100">
           <div className="text-xs font-semibold text-slate-800">Pack sizes on the DO</div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-slate-600">
             How the supplier delivers it. {base} always works, so it doesn&apos;t need a line. Changing
             a size only affects lots received from now on.
           </p>
@@ -387,7 +387,7 @@ function MaterialFormModal({ material, onClose, onNotify }: ModalProps & { mater
                 type="button"
                 onClick={() => setPacks((prev) => prev.filter((_, i) => i !== idx))}
                 aria-label={`Remove pack ${idx + 1}`}
-                className="p-1 text-slate-400 hover:text-red-600"
+                className="p-1 text-slate-500 hover:text-red-600"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -545,7 +545,7 @@ function ImportMaterialsModal({ materials, onClose, onNotify }: ModalProps & { m
           <Download className="w-3.5 h-3.5" />
           Template
         </button>
-        <span className="text-xs text-slate-500">{fileName}</span>
+        <span className="text-xs text-slate-600">{fileName}</span>
       </div>
       {parsed?.fileError && <div className={errorBox}>{parsed.fileError}</div>}
       {parsed && !parsed.fileError && (

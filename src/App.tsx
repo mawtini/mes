@@ -412,7 +412,7 @@ function MesWorkspace({
                 <ShieldCheck className="w-3.5 h-3.5 text-teal-700" />
                 <span>Active Role View</span>
               </div>
-              <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">
+              <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">
                 {countEnabledFeatures(rolePermissions, userRole)}/
                 {MES_FEATURE_DEFINITIONS.length} ticks
               </span>
@@ -423,12 +423,12 @@ function MesWorkspace({
             >
               {ROLE_LABELS[userRole]}
             </div>
-            <div className="flex flex-wrap gap-1 text-[10px] font-mono">
+            <div className="flex flex-wrap gap-1 text-xs font-mono">
               <span
                 className={`px-1.5 py-0.5 rounded border ${
                   hasFeaturePermission(rolePermissions, userRole, 'viewConfidentialOem')
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    : 'bg-slate-100 border-slate-200 text-slate-500'
+                    : 'bg-slate-100 border-slate-200 text-slate-600'
                 }`}
               >
                 {hasFeaturePermission(rolePermissions, userRole, 'viewConfidentialOem')
@@ -439,7 +439,7 @@ function MesWorkspace({
                 className={`px-1.5 py-0.5 rounded border ${
                   hasFeaturePermission(rolePermissions, userRole, 'manageFormulasBom')
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    : 'bg-slate-100 border-slate-200 text-slate-500'
+                    : 'bg-slate-100 border-slate-200 text-slate-600'
                 }`}
               >
                 BOM
@@ -448,7 +448,7 @@ function MesWorkspace({
                 className={`px-1.5 py-0.5 rounded border ${
                   hasFeaturePermission(rolePermissions, userRole, 'planReleaseJobOrders')
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    : 'bg-slate-100 border-slate-200 text-slate-500'
+                    : 'bg-slate-100 border-slate-200 text-slate-600'
                 }`}
               >
                 Plan
@@ -457,7 +457,7 @@ function MesWorkspace({
                 className={`px-1.5 py-0.5 rounded border ${
                   hasFeaturePermission(rolePermissions, userRole, 'qcSignOff')
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    : 'bg-slate-100 border-slate-200 text-slate-500'
+                    : 'bg-slate-100 border-slate-200 text-slate-600'
                 }`}
               >
                 QC
@@ -466,7 +466,7 @@ function MesWorkspace({
                 className={`px-1.5 py-0.5 rounded border ${
                   hasFeaturePermission(rolePermissions, userRole, 'overrideClosedBatch')
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    : 'bg-slate-100 border-slate-200 text-slate-500'
+                    : 'bg-slate-100 border-slate-200 text-slate-600'
                 }`}
               >
                 Override
@@ -478,7 +478,7 @@ function MesWorkspace({
                 setAdminInitialTab('roles');
                 setShowAdminSettings(true);
               }}
-              className="w-full text-left px-2.5 py-1.5 text-[11px] font-medium text-teal-800 bg-white border border-teal-200 hover:bg-teal-50 rounded transition-colors"
+              className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-teal-800 bg-white border border-teal-200 hover:bg-teal-50 rounded transition-colors"
             >
               Role Permissions (Tick Control) →
             </button>
@@ -489,7 +489,7 @@ function MesWorkspace({
                   setAdminInitialTab('users');
                   setShowAdminSettings(true);
                 }}
-                className="w-full flex items-center gap-1.5 text-left px-2.5 py-1.5 text-[11px] font-medium text-teal-800 bg-white border border-teal-200 hover:bg-teal-50 rounded transition-colors"
+                className="w-full flex items-center gap-1.5 text-left px-2.5 py-1.5 text-xs font-medium text-teal-800 bg-white border border-teal-200 hover:bg-teal-50 rounded transition-colors"
               >
                 <Users className="w-3.5 h-3.5" /> User Accounts →
               </button>
@@ -507,7 +507,7 @@ function MesWorkspace({
                 <span>Sensor Adapter</span>
               </span>
               <span
-                className={`font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                className={`font-mono text-xs font-semibold px-1.5 py-0.5 rounded ${
                   sensorConfig.masterEnabled
                     ? 'bg-emerald-100 text-emerald-800'
                     : 'bg-slate-200 text-slate-600'
@@ -529,7 +529,7 @@ function MesWorkspace({
                 <span>Admin &amp; WMS</span>
               </span>
               <span
-                className={`font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                className={`font-mono text-xs font-semibold px-1.5 py-0.5 rounded ${
                   wmsConfig.enabled
                     ? 'bg-emerald-100 text-emerald-800'
                     : 'bg-slate-200 text-slate-600'
@@ -551,7 +551,7 @@ function MesWorkspace({
             <div className="text-xs font-semibold text-slate-900 truncate">
               {user.name || 'Plant Operator'}
             </div>
-            <div className="text-[11px] text-slate-500 truncate">
+            <div className="text-xs text-slate-600 truncate">
               {user.username} · {ROLE_LABELS[user.role]}
             </div>
           </div>
@@ -561,7 +561,7 @@ function MesWorkspace({
               onClick={() => setShowChangePassword(true)}
               title="Change password"
               aria-label="Change password"
-              className="p-2 text-slate-400 hover:text-slate-800 rounded-md transition-colors"
+              className="p-2 text-slate-500 hover:text-slate-800 rounded-md transition-colors"
             >
               <KeyRound className="w-4 h-4" />
             </button>
@@ -570,7 +570,7 @@ function MesWorkspace({
               onClick={() => void signOut()}
               title="Sign out"
               aria-label="Sign out"
-              className="p-2 text-slate-400 hover:text-slate-800 rounded-md transition-colors"
+              className="p-2 text-slate-500 hover:text-slate-800 rounded-md transition-colors"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -586,16 +586,16 @@ function MesWorkspace({
         {/* Top Bar Contract: Breadcrumb on Left, Last Saved Indicator on Right */}
         <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between gap-8 sticky top-0 z-30">
           <div className="flex items-center gap-2 text-sm min-w-0">
-            <span className="text-slate-400 hidden sm:inline whitespace-nowrap">
+            <span className="text-slate-500 hidden sm:inline whitespace-nowrap">
               Plant 01
             </span>
-            <span className="text-slate-300 hidden sm:inline">/</span>
+            <span className="text-slate-500 hidden sm:inline">/</span>
             <h1 className="font-display text-base font-semibold text-slate-900 truncate">
               {TAB_TITLES[activeTab]}
             </h1>
           </div>
           {lastSavedAt && (
-            <div className="text-xs font-mono text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
+            <div className="text-xs font-mono text-slate-600 whitespace-nowrap shrink-0 tabular-nums">
               Last saved: {lastSavedAt}
             </div>
           )}
@@ -914,7 +914,7 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center text-sm text-slate-500">
+      <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center text-sm text-slate-600">
         Connecting to Manufacturing Execution System...
       </div>
     );
@@ -945,7 +945,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => void signOut()}
-            className="text-xs text-slate-500 hover:text-slate-800 underline"
+            className="text-xs text-slate-600 hover:text-slate-800 underline"
           >
             Sign out
           </button>

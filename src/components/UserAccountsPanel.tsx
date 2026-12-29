@@ -177,14 +177,14 @@ export function UserAccountsPanel({
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-800"
+            className="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-800"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
         </div>
         {error && <div className="p-4 text-red-700">{error}</div>}
         <table className="w-full text-left">
-          <thead className="bg-[#F7F8FA] text-slate-500">
+          <thead className="bg-[#F7F8FA] text-slate-600">
             <tr>
               <th className="px-4 py-2 font-medium">User</th>
               <th className="px-4 py-2 font-medium">Role</th>
@@ -203,7 +203,7 @@ export function UserAccountsPanel({
                     <div className="font-semibold text-slate-900">
                       {a.displayName} {isMe && <span className="text-teal-700 font-normal">(you)</span>}
                     </div>
-                    <div className="font-mono text-slate-500">{a.username}</div>
+                    <div className="font-mono text-slate-600">{a.username}</div>
                   </td>
                   <td className="px-4 py-2.5">
                     <select

@@ -39,7 +39,7 @@ export function AuthGate({ onSignedIn }: { onSignedIn: (user: SessionUser) => vo
         <span className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
           Manufacturing Execution System
         </span>
-        <div className="hidden md:flex items-center gap-6 text-sm text-slate-500">
+        <div className="hidden md:flex items-center gap-6 text-sm text-slate-600">
           <span>Batch Execution</span>
           <span aria-hidden="true">·</span>
           <span>Lot Inventory</span>
@@ -163,7 +163,7 @@ export function AuthGate({ onSignedIn }: { onSignedIn: (user: SessionUser) => vo
               </button>
             </form>
 
-            <p className="mt-5 text-xs text-slate-500 leading-relaxed">
+            <p className="mt-5 text-xs text-slate-600 leading-relaxed">
               Forgot your password? Ask an MES Admin to reset it.
             </p>
           </div>

@@ -632,7 +632,7 @@ export function FormulasView({
       <div className={`overflow-x-auto border ${borderTone} rounded-md bg-white`}>
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+            <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
               <th className="py-2 px-2.5 min-w-[140px]">Parameter Name</th>
               <th className="py-2 px-2 min-w-[110px]">Key</th>
               <th className="py-2 px-2 w-20">Unit</th>
@@ -753,7 +753,7 @@ export function FormulasView({
                     onClick={() =>
                       setParamsList(paramsList.filter((_, i) => i !== idx))
                     }
-                    className="p-1 text-slate-400 hover:text-red-600 disabled:opacity-30"
+                    className="p-1 text-slate-500 hover:text-red-600 disabled:opacity-30"
                     title="Remove parameter"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -764,7 +764,7 @@ export function FormulasView({
           </tbody>
         </table>
         <div className="p-2 bg-[#F7F8FA] border-t border-slate-200 flex justify-between items-center">
-          <span className="text-[11px] text-slate-500">
+          <span className="text-xs text-slate-600">
             All parameter fields (Name, Key, Unit, Min, Target, Max) are editable.
           </span>
           <button
@@ -826,7 +826,7 @@ export function FormulasView({
                 <Layers className="w-4 h-4 text-teal-700" />
                 BOM Preset Categories &amp; Editable Parameter Templates
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Choose a preset category below to edit every parameter (Name, Key, Unit, Min, Target, Max) applied when BOM formulas select that category.
               </p>
             </div>
@@ -853,7 +853,7 @@ export function FormulasView({
               <button
                 type="button"
                 onClick={() => setShowCategoryTemplateEditor(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-700"
+                className="p-1.5 text-slate-500 hover:text-slate-700"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -894,7 +894,7 @@ export function FormulasView({
             )}
           </div>
           {userRole === 'admin' && formulasUsingTemplateCategory.length > 0 && (
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-600">
               &ldquo;{templateCategory}&rdquo; is used by {formulasUsingTemplateCategory.length}{' '}
               formula version(s), so it can&apos;t be deleted.
             </p>
@@ -962,7 +962,7 @@ export function FormulasView({
         {/* Left List of Formula Versions with Preset Category filter */}
         <div className="xl:col-span-4 bg-white border border-slate-200 rounded-lg overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-200 space-y-2">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <div className="flex items-center justify-between text-xs font-medium text-slate-600">
               <span>Product Master &amp; Versions</span>
               <span>Status</span>
             </div>
@@ -972,7 +972,7 @@ export function FormulasView({
                   key={cat}
                   type="button"
                   onClick={() => setCategoryFilter(cat)}
-                  className={`px-2 py-0.5 text-[11px] font-medium rounded border ${
+                  className={`px-2 py-0.5 text-xs font-medium rounded border ${
                     categoryFilter === cat
                       ? 'bg-teal-700 text-white border-teal-700'
                       : 'bg-[#F7F8FA] text-slate-600 border-slate-200 hover:border-teal-500'
@@ -998,8 +998,8 @@ export function FormulasView({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-xs">
                       <span className="font-mono font-semibold text-slate-900">{f.sku}</span>
-                      <span className="font-mono text-slate-500">{f.version}</span>
-                      <span className="px-1.5 py-0.2 bg-slate-100 text-slate-700 rounded text-[10px] font-semibold">
+                      <span className="font-mono text-slate-600">{f.version}</span>
+                      <span className="px-1.5 py-0.2 bg-slate-100 text-slate-700 rounded text-xs font-semibold">
                         {f.category || 'Sauce'}
                       </span>
                       {f.isConfidentialOem && <Lock className="w-3 h-3 text-amber-700" />}
@@ -1007,7 +1007,7 @@ export function FormulasView({
                     <div className="mt-0.5 text-sm font-medium text-slate-900 truncate">
                       {f.productName}
                     </div>
-                    <div className="mt-0.5 text-xs text-slate-500">
+                    <div className="mt-0.5 text-xs text-slate-600">
                       {f.packSize} · Batch {f.standardBatchSize} {f.outputUnit}
                     </div>
                   </div>
@@ -1017,7 +1017,7 @@ export function FormulasView({
                         ? 'text-emerald-700'
                         : f.approvalStatus === 'Draft'
                           ? 'text-amber-700'
-                          : 'text-slate-400'
+                          : 'text-slate-500'
                     }`}
                   >
                     {f.approvalStatus}
@@ -1031,14 +1031,14 @@ export function FormulasView({
         {/* Right Detail Panel */}
         <div className="xl:col-span-8 bg-white border border-slate-200 rounded-lg overflow-hidden">
           {!selectedFormula ? (
-            <div className="p-10 text-center text-sm text-slate-500">
+            <div className="p-10 text-center text-sm text-slate-600">
               Select a formula version to inspect its BOM, preset category, and parameters.
             </div>
           ) : (
             <div className="divide-y divide-slate-200">
               <div className="p-5 flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <div className="flex items-center gap-2 text-xs text-slate-600">
                     <span className="font-mono font-semibold text-slate-900">
                       {selectedFormula.sku}
                     </span>
@@ -1153,7 +1153,7 @@ export function FormulasView({
                     Bill of Materials (Per {selectedFormula.standardBatchSize}{' '}
                     {selectedFormula.outputUnit})
                   </h3>
-                  <span className="font-mono text-xs text-slate-500">
+                  <span className="font-mono text-xs text-slate-600">
                     Labor {formatCurrency(selectedFormula.laborCostPerBatch)} · Overhead{' '}
                     {formatCurrency(selectedFormula.overheadCostPerBatch)}
                   </span>
@@ -1162,7 +1162,7 @@ export function FormulasView({
                 <div className="overflow-x-auto border border-slate-200 rounded-md">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                      <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                         <th className="py-2 px-3">Code</th>
                         <th className="py-2 px-3">Ingredient / Packaging</th>
                         <th className="py-2 px-3">Category</th>
@@ -1181,7 +1181,7 @@ export function FormulasView({
                               ? `Confidential Weigh Component (${ing.anonymizedCode})`
                               : ing.materialName}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-500">{ing.category}</td>
+                          <td className="py-2.5 px-3 text-slate-600">{ing.category}</td>
                           <td className="py-2.5 px-3 text-right font-mono tabular-nums font-medium text-slate-900">
                             {ing.quantityPerBatch} {ing.unit}
                           </td>
@@ -1208,7 +1208,7 @@ export function FormulasView({
                       </span>
                       )
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-slate-600 mt-0.5">
                       Choose a preset category or customize every parameter (Name, Key, Unit, Min, Target, Max) enforced during Step 5 execution.
                     </p>
                   </div>
@@ -1291,7 +1291,7 @@ export function FormulasView({
                   <div className="overflow-x-auto border border-slate-200 rounded-md">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                        <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                           <th className="py-2 px-3">Parameter</th>
                           <th className="py-2 px-3">Key</th>
                           <th className="py-2 px-3 text-right">Min</th>
@@ -1304,7 +1304,7 @@ export function FormulasView({
                         {selectedProcessParams.map((param) => (
                           <tr key={param.id}>
                             <td className="py-2 px-3 font-medium text-slate-900">{param.name}</td>
-                            <td className="py-2 px-3 font-mono text-slate-500">{param.key}</td>
+                            <td className="py-2 px-3 font-mono text-slate-600">{param.key}</td>
                             <td className="py-2 px-3 text-right font-mono tabular-nums text-slate-700">
                               {param.min !== null ? param.min : '—'}
                             </td>
@@ -1331,7 +1331,7 @@ export function FormulasView({
                 <div className="overflow-x-auto border border-slate-200 rounded-md">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                      <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                         <th className="py-2 px-3">Step</th>
                         <th className="py-2 px-3">Equipment</th>
                         <th className="py-2 px-3 text-right">Duration</th>
@@ -1386,7 +1386,7 @@ export function FormulasView({
               <button
                 type="button"
                 onClick={() => setShowVersionModal(false)}
-                className="p-1 text-slate-400 hover:text-slate-700"
+                className="p-1 text-slate-500 hover:text-slate-700"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1687,7 +1687,7 @@ export function FormulasView({
                     onClick={() =>
                       setIngredients((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="col-span-1 text-xs text-slate-400 hover:text-red-600 text-center"
+                    className="col-span-1 text-xs text-slate-500 hover:text-red-600 text-center"
                   >
                     <X className="w-3.5 h-3.5 mx-auto" />
                   </button>
@@ -1699,7 +1699,7 @@ export function FormulasView({
                 ))}
               </datalist>
               {materialOptions.length === 0 && (
-                <p className="text-[11px] text-amber-700">
+                <p className="text-xs text-amber-700">
                   No materials yet. An Admin adds them in Raw Materials &amp; Packaging.
                 </p>
               )}

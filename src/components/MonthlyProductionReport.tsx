@@ -69,7 +69,7 @@ function renderSignedDeltaText(
   invertGoodDirection: boolean = false
 ) {
   if (value === null || !Number.isFinite(value)) {
-    return <span className="text-slate-400">—</span>;
+    return <span className="text-slate-500">—</span>;
   }
   const isZero = Math.abs(value) < 0.05;
   const isPositiveImprovement = invertGoodDirection ? value < 0 : value > 0;
@@ -277,7 +277,7 @@ export function MonthlyProductionReport({
                 <h2 className="text-sm font-semibold text-slate-900">
                   Report Filters &amp; Scope
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   {activeFilterSummary} · {report.summary.totalBatches} matching job order
                   {report.summary.totalBatches === 1 ? '' : 's'}
                 </p>
@@ -369,7 +369,7 @@ export function MonthlyProductionReport({
           <div data-print-hide="true" className="mt-3 pt-3 border-b border-slate-100 pb-3">
             <label
               htmlFor="monthly-management-review-note"
-              className="block text-[11px] font-medium text-slate-600 mb-1"
+              className="block text-xs font-medium text-slate-600 mb-1"
             >
               Management Review Commentary (stamped onto the exported PDF sign-off section)
             </label>
@@ -379,7 +379,7 @@ export function MonthlyProductionReport({
               value={managementNotes}
               onChange={(e) => setManagementNotes(e.target.value)}
               placeholder="e.g., Production Line 2 filler calibration scheduled before December peak run..."
-              className="w-full min-h-[40px] px-3 text-xs bg-white border border-slate-200 rounded-md text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600"
+              className="w-full min-h-[40px] px-3 text-xs bg-white border border-slate-200 rounded-md text-slate-800 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600"
             />
           </div>
         )}
@@ -391,7 +391,7 @@ export function MonthlyProductionReport({
           <div>
             <label
               htmlFor="report-filter-year"
-              className="block text-[11px] font-medium text-slate-500 mb-1"
+              className="block text-xs font-medium text-slate-600 mb-1"
             >
               Year
             </label>
@@ -413,7 +413,7 @@ export function MonthlyProductionReport({
           <div>
             <label
               htmlFor="report-filter-month"
-              className="block text-[11px] font-medium text-slate-500 mb-1"
+              className="block text-xs font-medium text-slate-600 mb-1"
             >
               Month
             </label>
@@ -437,7 +437,7 @@ export function MonthlyProductionReport({
           <div>
             <label
               htmlFor="report-filter-line"
-              className="block text-[11px] font-medium text-slate-500 mb-1"
+              className="block text-xs font-medium text-slate-600 mb-1"
             >
               Production Line
             </label>
@@ -461,7 +461,7 @@ export function MonthlyProductionReport({
           <div>
             <label
               htmlFor="report-filter-category"
-              className="block text-[11px] font-medium text-slate-500 mb-1"
+              className="block text-xs font-medium text-slate-600 mb-1"
             >
               Category
             </label>
@@ -485,7 +485,7 @@ export function MonthlyProductionReport({
           <div>
             <label
               htmlFor="report-filter-sku"
-              className="block text-[11px] font-medium text-slate-500 mb-1"
+              className="block text-xs font-medium text-slate-600 mb-1"
             >
               Product / SKU
             </label>
@@ -509,7 +509,7 @@ export function MonthlyProductionReport({
           <div>
             <label
               htmlFor="report-filter-status"
-              className="block text-[11px] font-medium text-slate-500 mb-1"
+              className="block text-xs font-medium text-slate-600 mb-1"
             >
               Batch Status
             </label>
@@ -535,12 +535,12 @@ export function MonthlyProductionReport({
           <div>
             <label
               htmlFor="report-filter-search"
-              className="block text-[11px] font-medium text-slate-500 mb-1"
+              className="block text-xs font-medium text-slate-600 mb-1"
             >
               Search Batch / Lot
             </label>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="report-filter-search"
                 type="text"
@@ -549,7 +549,7 @@ export function MonthlyProductionReport({
                   setFilters((prev) => ({ ...prev, search: e.target.value }))
                 }
                 placeholder="Batch, lot, SKU..."
-                className="w-full min-h-[40px] pl-8 pr-2.5 text-xs bg-white border border-slate-200 rounded-md text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600"
+                className="w-full min-h-[40px] pl-8 pr-2.5 text-xs bg-white border border-slate-200 rounded-md text-slate-800 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600"
               />
             </div>
           </div>
@@ -559,7 +559,7 @@ export function MonthlyProductionReport({
       {/* 4-Card KPI Summary Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">Avg Monthly KPI Yield</div>
+          <div className="text-xs font-medium text-slate-600">Avg Monthly KPI Yield</div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
               {report.summary.avgYieldPct > 0 ? `${report.summary.avgYieldPct.toFixed(1)}%` : '—'}
@@ -567,7 +567,7 @@ export function MonthlyProductionReport({
             <span
               className={`font-mono text-xs font-medium tabular-nums ${
                 report.summary.avgYieldPct === 0
-                  ? 'text-slate-500'
+                  ? 'text-slate-600'
                   : report.summary.yieldGapToTargetPct >= 0
                     ? 'text-emerald-700'
                     : 'text-amber-700'
@@ -590,7 +590,7 @@ export function MonthlyProductionReport({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">Total Production Output</div>
+          <div className="text-xs font-medium text-slate-600">Total Production Output</div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
               {report.summary.totalGoodQty.toLocaleString()}
@@ -620,7 +620,7 @@ export function MonthlyProductionReport({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">QC Release Pass Rate</div>
+          <div className="text-xs font-medium text-slate-600">QC Release Pass Rate</div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
               {report.summary.qcDecidedCount > 0
@@ -646,7 +646,7 @@ export function MonthlyProductionReport({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-lg p-5">
-          <div className="text-xs font-medium text-slate-500">Rejects, Waste &amp; Cost</div>
+          <div className="text-xs font-medium text-slate-600">Rejects, Waste &amp; Cost</div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
               {(report.summary.totalRejectedQty + report.summary.totalReworkQty).toLocaleString()}
@@ -672,7 +672,7 @@ export function MonthlyProductionReport({
           <p className="text-sm font-semibold text-slate-900">
             No job orders match the active report filters
           </p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-600 mt-1">
             Try clearing the month, line, category, or search filter to inspect all plant production months.
           </p>
           {hasActiveFilters && (
@@ -695,7 +695,7 @@ export function MonthlyProductionReport({
                 <h2 className="text-base font-semibold text-slate-900">
                   Month-over-Month Yield &amp; Output Comparative Analysis
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   {momData.focusMonth && momData.baselineMonth ? (
                     momData.baselineBucket ? (
                       <>
@@ -731,7 +731,7 @@ export function MonthlyProductionReport({
                 <div>
                   <label
                     htmlFor="mom-focus-month"
-                    className="block text-[11px] font-medium text-slate-500 mb-1"
+                    className="block text-xs font-medium text-slate-600 mb-1"
                   >
                     Focus Month
                   </label>
@@ -755,7 +755,7 @@ export function MonthlyProductionReport({
                 <div>
                   <label
                     htmlFor="mom-baseline-month"
-                    className="block text-[11px] font-medium text-slate-500 mb-1"
+                    className="block text-xs font-medium text-slate-600 mb-1"
                   >
                     Overlay Baseline Month
                   </label>
@@ -788,7 +788,7 @@ export function MonthlyProductionReport({
             {momData.focusComparison && (
               <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="border border-slate-200 rounded-md p-3.5 bg-[#F7F8FA]">
-                  <div className="text-[11px] font-medium text-slate-500">
+                  <div className="text-xs font-medium text-slate-600">
                     Avg KPI Yield (MoM)
                   </div>
                   <div className="mt-1.5 flex items-baseline justify-between gap-2">
@@ -801,7 +801,7 @@ export function MonthlyProductionReport({
                       {renderSignedDeltaText(momData.focusComparison.yieldDeltaPts, ' pts')}
                     </span>
                   </div>
-                  <div className="mt-1.5 text-[11px] text-slate-600 font-mono tabular-nums">
+                  <div className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums">
                     Prev ({momData.focusComparison.prevLabel || '—'}):{' '}
                     {momData.focusComparison.prevAvgYieldPct !== null
                       ? `${momData.focusComparison.prevAvgYieldPct.toFixed(1)}%`
@@ -810,7 +810,7 @@ export function MonthlyProductionReport({
                 </div>
 
                 <div className="border border-slate-200 rounded-md p-3.5 bg-[#F7F8FA]">
-                  <div className="text-[11px] font-medium text-slate-500">
+                  <div className="text-xs font-medium text-slate-600">
                     Weighted Yield (MoM)
                   </div>
                   <div className="mt-1.5 flex items-baseline justify-between gap-2">
@@ -823,7 +823,7 @@ export function MonthlyProductionReport({
                       {renderSignedDeltaText(momData.focusComparison.weightedYieldDeltaPts, ' pts')}
                     </span>
                   </div>
-                  <div className="mt-1.5 text-[11px] text-slate-600 font-mono tabular-nums">
+                  <div className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums">
                     Prev ({momData.focusComparison.prevLabel || '—'}):{' '}
                     {momData.focusComparison.prevWeightedYieldPct !== null
                       ? `${momData.focusComparison.prevWeightedYieldPct.toFixed(1)}%`
@@ -832,7 +832,7 @@ export function MonthlyProductionReport({
                 </div>
 
                 <div className="border border-slate-200 rounded-md p-3.5 bg-[#F7F8FA]">
-                  <div className="text-[11px] font-medium text-slate-500">
+                  <div className="text-xs font-medium text-slate-600">
                     Good Output Volume (MoM)
                   </div>
                   <div className="mt-1.5 flex items-baseline justify-between gap-2">
@@ -845,7 +845,7 @@ export function MonthlyProductionReport({
                         : renderSignedDeltaText(momData.focusComparison.goodQtyDelta, ' units')}
                     </span>
                   </div>
-                  <div className="mt-1.5 text-[11px] text-slate-600 font-mono tabular-nums">
+                  <div className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums">
                     Prev ({momData.focusComparison.prevLabel || '—'}):{' '}
                     {momData.focusComparison.prevGoodQty !== null
                       ? `${momData.focusComparison.prevGoodQty.toLocaleString()} units`
@@ -854,7 +854,7 @@ export function MonthlyProductionReport({
                 </div>
 
                 <div className="border border-slate-200 rounded-md p-3.5 bg-[#F7F8FA]">
-                  <div className="text-[11px] font-medium text-slate-500">
+                  <div className="text-xs font-medium text-slate-600">
                     QC Pass &amp; Waste (MoM)
                   </div>
                   <div className="mt-1.5 flex items-baseline justify-between gap-2">
@@ -867,7 +867,7 @@ export function MonthlyProductionReport({
                       {renderSignedDeltaText(momData.focusComparison.qcPassDeltaPts, ' pts')}
                     </span>
                   </div>
-                  <div className="mt-1.5 text-[11px] text-slate-600 font-mono tabular-nums">
+                  <div className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums">
                     Waste {momData.focusComparison.wasteKg.toFixed(1)} kg ·{' '}
                     {momData.focusComparison.wasteDeltaKg !== null
                       ? `${momData.focusComparison.wasteDeltaKg > 0 ? '+' : ''}${momData.focusComparison.wasteDeltaKg.toFixed(1)} kg vs prev`
@@ -886,7 +886,7 @@ export function MonthlyProductionReport({
                   <h2 className="text-base font-semibold text-slate-900">
                     Month-over-Month Yield &amp; Output Overlay
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5">
                     Overlays each month against its previous calendar month · Target KPI {DEFAULT_KPI_YIELD_TARGET_PCT}%
                   </p>
                 </div>
@@ -930,12 +930,12 @@ export function MonthlyProductionReport({
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                       <XAxis
                         dataKey="label"
-                        tick={{ fontSize: 11, fill: '#64748B' }}
+                        tick={{ fontSize: 13, fill: '#475569' }}
                         stroke="#CBD5E1"
                       />
                       <YAxis
                         yAxisId="left"
-                        tick={{ fontSize: 11, fill: '#64748B' }}
+                        tick={{ fontSize: 13, fill: '#475569' }}
                         stroke="#CBD5E1"
                         tickFormatter={(v) => Number(v).toLocaleString()}
                       />
@@ -943,7 +943,7 @@ export function MonthlyProductionReport({
                         yAxisId="right"
                         orientation="right"
                         domain={[75, 102]}
-                        tick={{ fontSize: 11, fill: '#059669' }}
+                        tick={{ fontSize: 13, fill: '#059669' }}
                         stroke="#CBD5E1"
                         unit="%"
                       />
@@ -952,10 +952,10 @@ export function MonthlyProductionReport({
                           backgroundColor: '#FFFFFF',
                           border: '1px solid #E2E8F0',
                           borderRadius: '6px',
-                          fontSize: '12px',
+                          fontSize: '13px',
                         }}
                       />
-                      <Legend wrapperStyle={{ fontSize: '11px' }} />
+                      <Legend wrapperStyle={{ fontSize: '13px' }} />
                       <ReferenceLine
                         yAxisId="right"
                         y={DEFAULT_KPI_YIELD_TARGET_PCT}
@@ -965,7 +965,7 @@ export function MonthlyProductionReport({
                           value: `KPI ${DEFAULT_KPI_YIELD_TARGET_PCT}%`,
                           position: 'insideTopRight',
                           fill: '#047857',
-                          fontSize: 10,
+                          fontSize: 12,
                         }}
                       />
                       <Bar
@@ -1013,12 +1013,12 @@ export function MonthlyProductionReport({
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                       <XAxis
                         dataKey="label"
-                        tick={{ fontSize: 11, fill: '#64748B' }}
+                        tick={{ fontSize: 13, fill: '#475569' }}
                         stroke="#CBD5E1"
                       />
                       <YAxis
                         yAxisId="left"
-                        tick={{ fontSize: 11, fill: '#4F46E5' }}
+                        tick={{ fontSize: 13, fill: '#4F46E5' }}
                         stroke="#CBD5E1"
                         unit=" pts"
                       />
@@ -1026,7 +1026,7 @@ export function MonthlyProductionReport({
                         yAxisId="right"
                         orientation="right"
                         domain={[75, 102]}
-                        tick={{ fontSize: 11, fill: '#059669' }}
+                        tick={{ fontSize: 13, fill: '#059669' }}
                         stroke="#CBD5E1"
                         unit="%"
                       />
@@ -1035,11 +1035,11 @@ export function MonthlyProductionReport({
                           backgroundColor: '#FFFFFF',
                           border: '1px solid #E2E8F0',
                           borderRadius: '6px',
-                          fontSize: '12px',
+                          fontSize: '13px',
                         }}
                       />
-                      <Legend wrapperStyle={{ fontSize: '11px' }} />
-                      <ReferenceLine yAxisId="left" y={0} stroke="#94A3B8" />
+                      <Legend wrapperStyle={{ fontSize: '13px' }} />
+                      <ReferenceLine yAxisId="left" y={0} stroke="#475569" />
                       <ReferenceLine
                         yAxisId="right"
                         y={DEFAULT_KPI_YIELD_TARGET_PCT}
@@ -1089,7 +1089,7 @@ export function MonthlyProductionReport({
                       ? 'Line Yield Overlay (Focus vs. Prev)'
                       : 'SKU Yield Overlay (Focus vs. Prev)'}
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5">
                     {momData.focusMonth ? formatYearMonthLabel(momData.focusMonth) : 'Current'} vs.{' '}
                     {momData.baselineMonth ? formatYearMonthLabel(momData.baselineMonth) : 'Prev Month'}
                   </p>
@@ -1136,7 +1136,7 @@ export function MonthlyProductionReport({
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 10, fill: '#64748B' }}
+                      tick={{ fontSize: 13, fill: '#475569' }}
                       stroke="#CBD5E1"
                       interval={0}
                       angle={
@@ -1158,7 +1158,7 @@ export function MonthlyProductionReport({
                     />
                     <YAxis
                       domain={[75, 102]}
-                      tick={{ fontSize: 11, fill: '#64748B' }}
+                      tick={{ fontSize: 13, fill: '#475569' }}
                       stroke="#CBD5E1"
                       unit="%"
                     />
@@ -1167,10 +1167,10 @@ export function MonthlyProductionReport({
                         backgroundColor: '#FFFFFF',
                         border: '1px solid #E2E8F0',
                         borderRadius: '6px',
-                        fontSize: '12px',
+                        fontSize: '13px',
                       }}
                     />
-                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                    <Legend wrapperStyle={{ fontSize: '13px' }} />
                     <ReferenceLine
                       y={DEFAULT_KPI_YIELD_TARGET_PCT}
                       stroke="#059669"
@@ -1186,7 +1186,7 @@ export function MonthlyProductionReport({
                     <Bar
                       dataKey="prevYieldPct"
                       name={`${momData.baselineMonth ? formatYearMonthLabel(momData.baselineMonth) : 'Prev Month'} Yield (%)`}
-                      fill="#94A3B8"
+                      fill="#475569"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={28}
                     />
@@ -1203,7 +1203,7 @@ export function MonthlyProductionReport({
                 <h2 className="text-base font-semibold text-slate-900">
                   Month-over-Month Yield &amp; Output Variance Table
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   Click any month row to set it as the focus month · Each row compares against its immediate calendar previous month
                 </p>
               </div>
@@ -1212,7 +1212,7 @@ export function MonthlyProductionReport({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-500">
+                  <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-600">
                     <th className="py-2.5 px-5">Current Month</th>
                     <th className="py-2.5 px-4">Prev Month</th>
                     <th className="py-2.5 px-4 text-right">Curr Yield %</th>
@@ -1240,7 +1240,7 @@ export function MonthlyProductionReport({
                       >
                         <td className="py-3 px-5">
                           <div className="font-semibold text-slate-900">{pt.label}</div>
-                          <div className="font-mono text-[11px] text-slate-500">
+                          <div className="font-mono text-xs text-slate-600">
                             {pt.yearMonth} · {pt.totalBatches} job{pt.totalBatches === 1 ? '' : 's'}
                           </div>
                         </td>
@@ -1248,7 +1248,7 @@ export function MonthlyProductionReport({
                           <div className="text-xs font-medium text-slate-700">
                             {pt.prevLabel || '—'}
                           </div>
-                          <div className="font-mono text-[11px] text-slate-500">
+                          <div className="font-mono text-xs text-slate-600">
                             {pt.hasPrevData
                               ? `${pt.prevTotalBatches} job${pt.prevTotalBatches === 1 ? '' : 's'}`
                               : 'No data'}
@@ -1266,7 +1266,7 @@ export function MonthlyProductionReport({
                               {pt.avgYieldPct.toFixed(1)}%
                             </span>
                           ) : (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-slate-500">—</span>
                           )}
                         </td>
                         <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-600">
@@ -1298,7 +1298,7 @@ export function MonthlyProductionReport({
                                 : ''}
                             </span>
                           ) : (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-slate-500">—</span>
                           )}
                         </td>
                         <td className="py-3 px-5 text-right text-xs">
@@ -1321,7 +1321,7 @@ export function MonthlyProductionReport({
                     ? 'Production Line Month-over-Month Yield Comparison'
                     : 'Product / SKU Month-over-Month Yield Comparison'}
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   {momData.focusMonth ? formatYearMonthLabel(momData.focusMonth) : 'Current'} vs.{' '}
                   {momData.baselineMonth ? formatYearMonthLabel(momData.baselineMonth) : 'Previous Month'}
                 </p>
@@ -1331,7 +1331,7 @@ export function MonthlyProductionReport({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-500">
+                  <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-600">
                     <th className="py-2.5 px-5">
                       {dimensionView === 'line' ? 'Production Line' : 'SKU / Product'}
                     </th>
@@ -1351,7 +1351,7 @@ export function MonthlyProductionReport({
                         <td className="py-3 px-5">
                           <div className="font-semibold text-slate-900">{row.label}</div>
                           {row.sublabel && (
-                            <div className="text-xs text-slate-500">{row.sublabel}</div>
+                            <div className="text-xs text-slate-600">{row.sublabel}</div>
                           )}
                         </td>
                         <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700">
@@ -1369,7 +1369,7 @@ export function MonthlyProductionReport({
                               {row.currentYieldPct.toFixed(1)}%
                             </span>
                           ) : (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-slate-500">—</span>
                           )}
                         </td>
                         <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-600">
@@ -1416,7 +1416,7 @@ export function MonthlyProductionReport({
                   <h2 className="text-base font-semibold text-slate-900">
                     Monthly KPI Yield &amp; Production Output
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5">
                     Month-by-month output &amp; average production velocity ({report.summary.avgVelocityUnitsPerHr > 0 ? `${report.summary.avgVelocityUnitsPerHr.toLocaleString()} u/hr avg` : 'no runtime logged'}) vs. {DEFAULT_KPI_YIELD_TARGET_PCT}% KPI yield target
                     {overlayPrevMonth ? ' · Previous month overlay active' : ''}
                   </p>
@@ -1495,12 +1495,12 @@ export function MonthlyProductionReport({
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                       <XAxis
                         dataKey="label"
-                        tick={{ fontSize: 11, fill: '#64748B' }}
+                        tick={{ fontSize: 13, fill: '#475569' }}
                         stroke="#CBD5E1"
                       />
                       <YAxis
                         yAxisId="left"
-                        tick={{ fontSize: 11, fill: '#64748B' }}
+                        tick={{ fontSize: 13, fill: '#475569' }}
                         stroke="#CBD5E1"
                         tickFormatter={(v) => Number(v).toLocaleString()}
                       />
@@ -1508,7 +1508,7 @@ export function MonthlyProductionReport({
                         yAxisId="right"
                         orientation="right"
                         domain={[75, 102]}
-                        tick={{ fontSize: 11, fill: '#059669' }}
+                        tick={{ fontSize: 13, fill: '#059669' }}
                         stroke="#CBD5E1"
                         unit="%"
                       />
@@ -1517,7 +1517,7 @@ export function MonthlyProductionReport({
                         orientation="right"
                         width={54}
                         domain={[0, 'auto']}
-                        tick={{ fontSize: 10, fill: '#0284C7' }}
+                        tick={{ fontSize: 13, fill: '#0284C7' }}
                         stroke="#CBD5E1"
                         tickFormatter={(v) => `${Math.round(Number(v))}`}
                         unit=" u/h"
@@ -1527,10 +1527,10 @@ export function MonthlyProductionReport({
                           backgroundColor: '#FFFFFF',
                           border: '1px solid #E2E8F0',
                           borderRadius: '6px',
-                          fontSize: '12px',
+                          fontSize: '13px',
                         }}
                       />
-                      <Legend wrapperStyle={{ fontSize: '11px' }} />
+                      <Legend wrapperStyle={{ fontSize: '13px' }} />
                       <ReferenceLine
                         yAxisId="right"
                         y={DEFAULT_KPI_YIELD_TARGET_PCT}
@@ -1540,7 +1540,7 @@ export function MonthlyProductionReport({
                           value: `KPI ${DEFAULT_KPI_YIELD_TARGET_PCT}%`,
                           position: 'insideTopRight',
                           fill: '#047857',
-                          fontSize: 10,
+                          fontSize: 12,
                         }}
                       />
                       {report.summary.avgVelocityUnitsPerHr > 0 && (
@@ -1553,7 +1553,7 @@ export function MonthlyProductionReport({
                             value: `Avg ${report.summary.avgVelocityUnitsPerHr} u/h`,
                             position: 'insideBottomLeft',
                             fill: '#0369A1',
-                            fontSize: 10,
+                            fontSize: 12,
                           }}
                         />
                       )}
@@ -1634,19 +1634,19 @@ export function MonthlyProductionReport({
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                       <XAxis
                         dataKey="label"
-                        tick={{ fontSize: 11, fill: '#64748B' }}
+                        tick={{ fontSize: 13, fill: '#475569' }}
                         stroke="#CBD5E1"
                       />
                       <YAxis
                         yAxisId="left"
-                        tick={{ fontSize: 11, fill: '#0284C7' }}
+                        tick={{ fontSize: 13, fill: '#0284C7' }}
                         stroke="#CBD5E1"
                         unit=" u/h"
                       />
                       <YAxis
                         yAxisId="right"
                         orientation="right"
-                        tick={{ fontSize: 11, fill: '#D97706' }}
+                        tick={{ fontSize: 13, fill: '#D97706' }}
                         stroke="#CBD5E1"
                         unit=" h"
                       />
@@ -1655,10 +1655,10 @@ export function MonthlyProductionReport({
                           backgroundColor: '#FFFFFF',
                           border: '1px solid #E2E8F0',
                           borderRadius: '6px',
-                          fontSize: '12px',
+                          fontSize: '13px',
                         }}
                       />
-                      <Legend wrapperStyle={{ fontSize: '11px' }} />
+                      <Legend wrapperStyle={{ fontSize: '13px' }} />
                       {report.summary.avgVelocityUnitsPerHr > 0 && (
                         <ReferenceLine
                           yAxisId="left"
@@ -1669,7 +1669,7 @@ export function MonthlyProductionReport({
                             value: `Plant Avg ${report.summary.avgVelocityUnitsPerHr} u/h`,
                             position: 'insideTopRight',
                             fill: '#0369A1',
-                            fontSize: 10,
+                            fontSize: 12,
                           }}
                         />
                       )}
@@ -1729,12 +1729,12 @@ export function MonthlyProductionReport({
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                       <XAxis
                         dataKey="label"
-                        tick={{ fontSize: 11, fill: '#64748B' }}
+                        tick={{ fontSize: 13, fill: '#475569' }}
                         stroke="#CBD5E1"
                       />
                       <YAxis
                         yAxisId="left"
-                        tick={{ fontSize: 11, fill: '#64748B' }}
+                        tick={{ fontSize: 13, fill: '#475569' }}
                         stroke="#CBD5E1"
                         unit=" kg"
                       />
@@ -1742,7 +1742,7 @@ export function MonthlyProductionReport({
                         yAxisId="right"
                         orientation="right"
                         domain={[75, 102]}
-                        tick={{ fontSize: 11, fill: '#059669' }}
+                        tick={{ fontSize: 13, fill: '#059669' }}
                         stroke="#CBD5E1"
                         unit="%"
                       />
@@ -1752,10 +1752,10 @@ export function MonthlyProductionReport({
                           backgroundColor: '#FFFFFF',
                           border: '1px solid #E2E8F0',
                           borderRadius: '6px',
-                          fontSize: '12px',
+                          fontSize: '13px',
                         }}
                       />
-                      <Legend wrapperStyle={{ fontSize: '11px' }} />
+                      <Legend wrapperStyle={{ fontSize: '13px' }} />
                       <ReferenceLine
                         yAxisId="right"
                         y={DEFAULT_KPI_YIELD_TARGET_PCT}
@@ -1829,12 +1829,12 @@ export function MonthlyProductionReport({
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                       <XAxis
                         dataKey="label"
-                        tick={{ fontSize: 11, fill: '#64748B' }}
+                        tick={{ fontSize: 13, fill: '#475569' }}
                         stroke="#CBD5E1"
                       />
                       <YAxis
                         domain={[0, 105]}
-                        tick={{ fontSize: 11, fill: '#64748B' }}
+                        tick={{ fontSize: 13, fill: '#475569' }}
                         stroke="#CBD5E1"
                         unit="%"
                       />
@@ -1844,10 +1844,10 @@ export function MonthlyProductionReport({
                           backgroundColor: '#FFFFFF',
                           border: '1px solid #E2E8F0',
                           borderRadius: '6px',
-                          fontSize: '12px',
+                          fontSize: '13px',
                         }}
                       />
-                      <Legend wrapperStyle={{ fontSize: '11px' }} />
+                      <Legend wrapperStyle={{ fontSize: '13px' }} />
                       <ReferenceLine
                         y={DEFAULT_KPI_YIELD_TARGET_PCT}
                         stroke="#059669"
@@ -1912,7 +1912,7 @@ export function MonthlyProductionReport({
                       ? 'Output & Yield by Line'
                       : 'Output & Yield by SKU'}
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5">
                     Filtered period breakdown across top{' '}
                     {dimensionView === 'line' ? 'production lines' : 'SKUs'}
                   </p>
@@ -1956,7 +1956,7 @@ export function MonthlyProductionReport({
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 10, fill: '#64748B' }}
+                      tick={{ fontSize: 13, fill: '#475569' }}
                       stroke="#CBD5E1"
                       interval={0}
                       angle={dimensionData.length > 4 ? -15 : 0}
@@ -1964,7 +1964,7 @@ export function MonthlyProductionReport({
                     />
                     <YAxis
                       yAxisId="left"
-                      tick={{ fontSize: 11, fill: '#64748B' }}
+                      tick={{ fontSize: 13, fill: '#475569' }}
                       stroke="#CBD5E1"
                       tickFormatter={(v) => Number(v).toLocaleString()}
                     />
@@ -1972,7 +1972,7 @@ export function MonthlyProductionReport({
                       yAxisId="right"
                       orientation="right"
                       domain={[75, 102]}
-                      tick={{ fontSize: 11, fill: '#059669' }}
+                      tick={{ fontSize: 13, fill: '#059669' }}
                       stroke="#CBD5E1"
                       unit="%"
                     />
@@ -1982,10 +1982,10 @@ export function MonthlyProductionReport({
                         backgroundColor: '#FFFFFF',
                         border: '1px solid #E2E8F0',
                         borderRadius: '6px',
-                        fontSize: '12px',
+                        fontSize: '13px',
                       }}
                     />
-                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                    <Legend wrapperStyle={{ fontSize: '13px' }} />
                     <ReferenceLine
                       yAxisId="right"
                       y={DEFAULT_KPI_YIELD_TARGET_PCT}
@@ -2031,7 +2031,7 @@ export function MonthlyProductionReport({
                 <h2 className="text-base font-semibold text-slate-900">
                   Monthly KPI Yield &amp; Production Output Report
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   Click any month row to drill into its job orders · Target KPI yield benchmark {DEFAULT_KPI_YIELD_TARGET_PCT}%
                 </p>
               </div>
@@ -2049,7 +2049,7 @@ export function MonthlyProductionReport({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-500">
+                  <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-600">
                     <th className="py-2.5 px-5">Month</th>
                     <th className="py-2.5 px-4 text-right">Jobs (Comp/Cls)</th>
                     <th className="py-2.5 px-4 text-right">Planned Qty</th>
@@ -2079,14 +2079,14 @@ export function MonthlyProductionReport({
                       >
                         <td className="py-3 px-5">
                           <div className="font-semibold text-slate-900">{m.label}</div>
-                          <div className="font-mono text-[11px] text-slate-500">
+                          <div className="font-mono text-xs text-slate-600">
                             {m.yearMonth}
                             {m.qcHoldBatches > 0 ? ` · ${m.qcHoldBatches} QC Hold` : ''}
                           </div>
                         </td>
                         <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-800">
                           {m.totalBatches}{' '}
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-slate-600">
                             ({m.completedBatches + m.closedBatches})
                           </span>
                         </td>
@@ -2120,7 +2120,7 @@ export function MonthlyProductionReport({
                               {m.avgYieldPct.toFixed(1)}%
                             </span>
                           ) : (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-slate-500">—</span>
                           )}
                         </td>
                         <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700">
@@ -2139,7 +2139,7 @@ export function MonthlyProductionReport({
                               {m.isBottleneck ? ' · Slow' : ''}
                             </div>
                           ) : (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-slate-500">—</span>
                           )}
                         </td>
                         <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-800">
@@ -2214,7 +2214,7 @@ export function MonthlyProductionReport({
                 <h2 className="text-base font-semibold text-slate-900">
                   Filtered Job Order Production Detail
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   {report.rows.length} job order{report.rows.length === 1 ? '' : 's'} contributing to monthly KPI yield &amp; output totals
                 </p>
               </div>
@@ -2223,7 +2223,7 @@ export function MonthlyProductionReport({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-500">
+                  <tr className="bg-[#F7F8FA] border-b border-slate-200 text-xs font-medium text-slate-600">
                     <th className="py-2.5 px-5">Month</th>
                     <th className="py-2.5 px-4">Batch / Lot</th>
                     <th className="py-2.5 px-4">Product &amp; Category</th>
@@ -2243,7 +2243,7 @@ export function MonthlyProductionReport({
                     <tr key={batch.id} className="hover:bg-slate-50 transition-colors">
                       <td className="py-3 px-5">
                         <div className="text-xs font-medium text-slate-900">{monthLabel}</div>
-                        <div className="font-mono text-[11px] text-slate-500">
+                        <div className="font-mono text-xs text-slate-600">
                           {batch.plannedDate || yearMonth}
                         </div>
                       </td>
@@ -2251,13 +2251,13 @@ export function MonthlyProductionReport({
                         <div className="font-mono text-xs font-semibold text-slate-900">
                           {batch.batchNumber}
                         </div>
-                        <div className="font-mono text-[11px] text-slate-500">
+                        <div className="font-mono text-xs text-slate-600">
                           {batch.lotNumber || 'Batch no. not entered'}
                         </div>
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-medium text-slate-900">{batch.productName}</div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-slate-600">
                           {batch.sku} · {category}
                         </div>
                       </td>
@@ -2283,7 +2283,7 @@ export function MonthlyProductionReport({
                             {batch.yieldPct.toFixed(1)}%
                           </span>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-slate-500">—</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-xs">

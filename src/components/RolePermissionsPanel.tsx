@@ -115,7 +115,7 @@ export function RolePermissionsPanel({
                   {ROLE_LABELS[r]}
                 </span>
                 {isCurrent && (
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-700 text-white">
+                  <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-teal-700 text-white">
                     ACTIVE
                   </span>
                 )}
@@ -151,7 +151,7 @@ export function RolePermissionsPanel({
               <tr key={feat.key} className="hover:bg-slate-50/70">
                 <td className="py-3 px-4">
                   <div className="font-medium text-slate-900">{feat.label}</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">
+                  <div className="text-xs text-slate-600 mt-0.5">
                     {feat.description}
                   </div>
                 </td>
@@ -176,7 +176,7 @@ export function RolePermissionsPanel({
                         className={`w-9 h-9 mx-auto rounded-md border flex items-center justify-center transition-colors ${
                           checked
                             ? 'bg-teal-700 border-teal-700 text-white'
-                            : 'bg-white border-slate-300 text-slate-300 hover:border-teal-500'
+                            : 'bg-white border-slate-300 text-slate-500 hover:border-teal-500'
                         } ${
                           !canManageMatrix || lockedAdminSelf
                             ? 'opacity-65 cursor-not-allowed'

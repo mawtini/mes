@@ -89,7 +89,7 @@ export function TickToggle({
           aria-pressed={value}
           onClick={() => onChange(true)}
           className={`px-3 py-1 text-sm font-semibold ${
-            value ? 'bg-emerald-600 text-white' : 'bg-white text-slate-400 hover:bg-slate-50'
+            value ? 'bg-emerald-600 text-white' : 'bg-white text-slate-500 hover:bg-slate-50'
           }`}
           title="√ (OK)"
         >
@@ -100,7 +100,7 @@ export function TickToggle({
           aria-pressed={!value}
           onClick={() => onChange(false)}
           className={`px-3 py-1 text-sm font-semibold border-l border-slate-200 ${
-            !value ? 'bg-red-600 text-white' : 'bg-white text-slate-400 hover:bg-slate-50'
+            !value ? 'bg-red-600 text-white' : 'bg-white text-slate-500 hover:bg-slate-50'
           }`}
           title="X (Not OK)"
         >
@@ -130,7 +130,7 @@ export function HalalFields({ value, onChange }: { value: ReceivingInspectionInp
           value={value.halalCert ? value.halalCertBody : ''}
           onChange={(e) => onChange({ halalCertBody: e.target.value })}
           placeholder={value.halalCert ? 'e.g. JAKIM' : 'Only when Halal Cert. is √'}
-          className={`${inputCls} disabled:bg-slate-50 disabled:text-slate-400`}
+          className={`${inputCls} disabled:bg-slate-50 disabled:text-slate-500`}
         />
       </div>
     </div>
@@ -179,7 +179,7 @@ export function InspectionChecklistFields({
           </select>
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-slate-500">
+      <p className="mt-2 text-xs text-slate-600">
         Truck cleanliness: √ clean, no odour · X dirty, off odour. Exterior packaging: √ good,
         not broken or dented · X bad. Physical appearance: √ good, powdered, not hardened · X
         bad, hardened.

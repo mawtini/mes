@@ -27,14 +27,14 @@ function ModalFrame({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               {lot.materialName} · DO {lot.lotNumber}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-700"
+            className="p-1 text-slate-500 hover:text-slate-700"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -160,7 +160,7 @@ export function LotPriceModal({ lot, onClose, onNotify }: LotModalProps) {
             · whole lot {formatCurrency((value / divisor) * lot.quantityInitial)}
           </div>
         )}
-        <p className="text-[11px] text-slate-500">
+        <p className="text-xs text-slate-600">
           Batches that already used this lot are recalculated with this price.
         </p>
         {error && <div className={errorBox}>{error}</div>}
@@ -246,7 +246,7 @@ export function ConvertLotModal({
           {factor > 0 && (
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-left text-slate-500 border-b border-slate-200">
+                <tr className="text-left text-slate-600 border-b border-slate-200">
                   <th className="py-1.5 font-medium"> </th>
                   <th className="py-1.5 font-medium text-right">Now</th>
                   <th className="py-1.5 font-medium text-right">After</th>
@@ -290,7 +290,7 @@ export function ConvertLotModal({
               </tbody>
             </table>
           )}
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-slate-600">
             Check the numbers against the DO: this can&apos;t be undone with a button.
           </p>
         </>

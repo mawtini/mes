@@ -181,7 +181,7 @@ export function TraceabilityView({
             <h2 className="text-base font-semibold text-slate-900">
               Forward &amp; Backward Lot Genealogy Search
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Enter any raw material lot, production batch, finished lot, supplier, or customer
               shipment to trace full recall scope
             </p>
@@ -198,7 +198,7 @@ export function TraceabilityView({
         </div>
 
         <div className="relative max-w-2xl">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={query}
@@ -211,7 +211,7 @@ export function TraceabilityView({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
           <span>Quick lookup:</span>
           {quickExamples.map((ex) => (
             <button
@@ -237,13 +237,13 @@ export function TraceabilityView({
             <h3 className="text-xs font-semibold text-slate-800">
               1. Upstream Raw Material Lots
             </h3>
-            <span className="font-mono text-xs text-slate-500 tabular-nums">
+            <span className="font-mono text-xs text-slate-600 tabular-nums">
               {traceResult.matchedRawLots.length}
             </span>
           </div>
           <div className="divide-y divide-slate-100">
             {traceResult.matchedRawLots.length === 0 ? (
-              <div className="p-6 text-xs text-slate-500">No linked raw material lots found.</div>
+              <div className="p-6 text-xs text-slate-600">No linked raw material lots found.</div>
             ) : (
               traceResult.matchedRawLots.map((rm) => (
                 <div key={rm.id} className="p-4 space-y-1">
@@ -252,7 +252,7 @@ export function TraceabilityView({
                   </div>
                   <div className="text-sm font-medium text-slate-900">{rm.materialName}</div>
                   <div className="text-xs text-slate-600">Supplier: {rm.supplier}</div>
-                  <div className="text-xs font-mono text-slate-500 tabular-nums">
+                  <div className="text-xs font-mono text-slate-600 tabular-nums">
                     Remaining: {rm.quantityAvailable} {rm.unit} · Exp {rm.expiryDate}
                   </div>
                 </div>
@@ -267,13 +267,13 @@ export function TraceabilityView({
             <h3 className="text-xs font-semibold text-slate-800">
               2. Production Batch Records
             </h3>
-            <span className="font-mono text-xs text-slate-500 tabular-nums">
+            <span className="font-mono text-xs text-slate-600 tabular-nums">
               {traceResult.matchedBatches.length}
             </span>
           </div>
           <div className="divide-y divide-slate-100">
             {traceResult.matchedBatches.length === 0 ? (
-              <div className="p-6 text-xs text-slate-500">No linked production batches found.</div>
+              <div className="p-6 text-xs text-slate-600">No linked production batches found.</div>
             ) : (
               traceResult.matchedBatches.map((b) => (
                 <div key={b.id} className="p-4 space-y-1.5">
@@ -289,7 +289,7 @@ export function TraceabilityView({
                   <div className="text-xs text-slate-600">
                     {b.lineName} · {b.plannedDate} · Formula {b.formulaVersion}
                   </div>
-                  <div className="text-xs font-mono text-slate-500 tabular-nums">
+                  <div className="text-xs font-mono text-slate-600 tabular-nums">
                     Issued {b.issuedMaterials.length} lots · {b.processChecks.length} readings
                     {b.yieldPct > 0 ? ` · ${b.yieldPct}% yield` : ''}
                   </div>
@@ -323,13 +323,13 @@ export function TraceabilityView({
             <h3 className="text-xs font-semibold text-slate-800">
               3. Finished Lots &amp; Customer Shipments
             </h3>
-            <span className="font-mono text-xs text-slate-500 tabular-nums">
+            <span className="font-mono text-xs text-slate-600 tabular-nums">
               {traceResult.matchedFgLots.length} lots · {impactedShipments.length} ships
             </span>
           </div>
           <div className="divide-y divide-slate-100">
             {traceResult.matchedFgLots.length === 0 ? (
-              <div className="p-6 text-xs text-slate-500">
+              <div className="p-6 text-xs text-slate-600">
                 No released finished goods lots linked yet.
               </div>
             ) : (
@@ -341,7 +341,7 @@ export function TraceabilityView({
                         {fg.lotNumber}
                       </div>
                       <div className="text-sm font-medium text-slate-900">{fg.productName}</div>
-                      <div className="text-xs font-mono text-slate-500 tabular-nums">
+                      <div className="text-xs font-mono text-slate-600 tabular-nums">
                         On hand: {fg.quantityAvailable}/{fg.quantityProduced} {fg.unit} · Exp{' '}
                         {fg.expiryDate}
                       </div>
@@ -350,7 +350,7 @@ export function TraceabilityView({
                       type="button"
                       disabled={traceLoading}
                       onClick={() => void handleRunBackwardTrace(fg.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded whitespace-nowrap shrink-0"
                     >
                       <GitBranch className="w-3 h-3" />
                       Backward Trace
@@ -358,7 +358,7 @@ export function TraceabilityView({
                   </div>
                   {fg.shipments.length > 0 && (
                     <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                      <div className="text-[11px] font-semibold text-slate-500">
+                      <div className="text-xs font-semibold text-slate-600">
                         Downstream Customer Shipments
                       </div>
                       {fg.shipments.map((s, idx) => (
@@ -372,7 +372,7 @@ export function TraceabilityView({
                               {s.quantityShipped} {fg.unit}
                             </span>
                           </div>
-                          <div className="font-mono text-[11px] text-slate-500">
+                          <div className="font-mono text-xs text-slate-600">
                             {s.shipmentRef} · {s.destination} · {s.shippedDate}
                           </div>
                         </div>
@@ -399,7 +399,7 @@ export function TraceabilityView({
               </h3>
             </div>
             {serverTrace && (
-              <span className="font-mono text-xs text-slate-500">
+              <span className="font-mono text-xs text-slate-600">
                 Job order {serverTrace.batch.batchNumber} · {serverTrace.batch.sku} (
                 {serverTrace.batch.formulaVersion})
               </span>
@@ -424,7 +424,7 @@ export function TraceabilityView({
               <div className="overflow-x-auto border border-slate-200 rounded-md">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-500 font-medium">
+                    <tr className="bg-[#F7F8FA] border-b border-slate-200 text-slate-600 font-medium">
                       <th className="py-2 px-3">Raw Lot #</th>
                       <th className="py-2 px-3">Material</th>
                       <th className="py-2 px-3">Supplier</th>
@@ -441,7 +441,7 @@ export function TraceabilityView({
                         </td>
                         <td className="py-2 px-3">
                           <div className="font-medium text-slate-900">{rm.materialName}</div>
-                          <div className="font-mono text-[11px] text-slate-500">
+                          <div className="font-mono text-xs text-slate-600">
                             {rm.materialCode}
                           </div>
                         </td>
@@ -456,7 +456,7 @@ export function TraceabilityView({
                         </td>
                         <td className="py-2 px-3 text-slate-600">
                           {rm.addedBy} ·{' '}
-                          <span className="font-mono text-[11px]">{rm.addedAt}</span>
+                          <span className="font-mono text-xs">{rm.addedAt}</span>
                         </td>
                       </tr>
                     ))}
@@ -475,7 +475,7 @@ export function TraceabilityView({
                         <span className="font-mono font-semibold text-slate-900">
                           {fg.lotNumber}
                         </span>{' '}
-                        <span className="text-slate-500">
+                        <span className="text-slate-600">
                           → Job order {fg.batchNumber} ({fg.productName})
                         </span>
                       </div>
@@ -493,14 +493,14 @@ export function TraceabilityView({
                         {linkedBatch.issuedMaterials.map((m, idx) => (
                           <span
                             key={`${m.lotNumber}-${idx}`}
-                            className="px-2.5 py-1 rounded bg-[#F7F8FA] border border-slate-200 font-mono text-[11px] text-slate-800"
+                            className="px-2.5 py-1 rounded bg-[#F7F8FA] border border-slate-200 font-mono text-xs text-slate-800"
                           >
                             {m.lotNumber} ({m.materialCode}: {m.actualQty} {m.unit} · {m.operator})
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <div className="text-slate-500 italic">No issued raw lots recorded on batch.</div>
+                      <div className="text-slate-600 italic">No issued raw lots recorded on batch.</div>
                     )}
                   </div>
                 );

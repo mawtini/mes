@@ -77,7 +77,7 @@ export function MaterialPicker({ materials, value, onChange }: MaterialPickerPro
         }}
         className="w-full border border-slate-200 rounded pl-2.5 pr-8 py-1.5 text-sm"
       />
-      <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+      <ChevronDown className="w-4 h-4 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
       {open && (
         <ul
           id="material-picker-list"
@@ -97,14 +97,14 @@ export function MaterialPicker({ materials, value, onChange }: MaterialPickerPro
               className={`px-2.5 py-1.5 text-sm cursor-pointer ${i === active ? 'bg-teal-50' : ''}`}
             >
               <div className="text-slate-900">{m.name}</div>
-              <div className="text-[11px] text-slate-500">
+              <div className="text-xs text-slate-600">
                 <span className="font-mono">{m.code}</span> ·{' '}
                 {m.category === 'Packaging' ? 'Packaging' : 'Raw material'}
               </div>
             </li>
           ))}
           {matches.length === 0 && (
-            <li className="px-2.5 py-2 text-xs text-slate-500">
+            <li className="px-2.5 py-2 text-xs text-slate-600">
               {materials.length === 0
                 ? 'The list is empty. An Admin adds items in Raw Materials & Packaging.'
                 : 'Not in the list. Ask an Admin to add it in Raw Materials & Packaging.'}
