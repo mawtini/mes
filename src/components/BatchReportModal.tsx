@@ -34,8 +34,10 @@ import type {
 import { formatLineAndEquipment, formatCurrency } from '../utils/units';
 import { hasFeaturePermission } from '../services/permissions';
 import {
+  checkTelemetryInterval,
   evaluateBatchHaccpCompliance,
   generateBatchCompliancePdf,
+  telemetryReading,
   type BatchReportOptions,
 } from '../utils/batchReportPdf';
 import { extractAuditFieldChanges, formatAuditValue } from '../utils/auditDiff';
@@ -817,20 +819,14 @@ export function BatchReportModal({
                       <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
                         {telemetryHistory.slice(-8).map((pt, idx) => {
                           const subset = compliance.linkedSensors.slice(0, 4);
-                          const allSafe = subset.every((s) => {
-                            const val = Number(pt[s.sensorCode]);
-                            return (
-                              !Number.isFinite(val) ||
-                              (val >= s.minSafeTempC && val <= s.maxSafeTempC)
-                            );
-                          });
+                          const check = checkTelemetryInterval(pt, subset);
                           return (
                             <tr key={`${pt.time}-${idx}`}>
                               <td className="py-1.5 px-3 text-slate-600">{pt.time}</td>
                               {subset.map((s) => {
-                                const val = Number(pt[s.sensorCode]);
+                                const val = telemetryReading(pt, s.sensorCode);
                                 const out =
-                                  Number.isFinite(val) &&
+                                  val !== null &&
                                   (val < s.minSafeTempC || val > s.maxSafeTempC);
                                 return (
                                   <td
@@ -839,16 +835,20 @@ export function BatchReportModal({
                                       out ? 'text-red-700 font-semibold' : 'text-slate-800'
                                     }`}
                                   >
-                                    {Number.isFinite(val) ? `${val.toFixed(1)}°C` : '—'}
+                                    {val === null ? '—' : `${val.toFixed(1)}°C`}
                                   </td>
                                 );
                               })}
                               <td
                                 className={`py-1.5 px-3 text-right font-sans font-semibold ${
-                                  allSafe ? 'text-emerald-700' : 'text-red-700'
+                                  check === 'PASS'
+                                    ? 'text-emerald-700'
+                                    : check === 'EXCURSION'
+                                      ? 'text-red-700'
+                                      : 'text-amber-700'
                                 }`}
                               >
-                                {allSafe ? 'PASS' : 'EXCURSION'}
+                                {check}
                               </td>
                             </tr>
                           );

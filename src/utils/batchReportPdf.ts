@@ -94,6 +94,32 @@ export function evaluateBatchHaccpCompliance(
   };
 }
 
+export type IntervalCheck = 'PASS' | 'EXCURSION' | 'PARTIAL DATA' | 'NO DATA';
+
+/** The probe's temperature at this time, or null when there is no reading. */
+export function telemetryReading(pt: TelemetryHistoryPoint, sensorCode: string): number | null {
+  const raw: unknown = pt[sensorCode];
+  if (raw === null || raw === undefined || raw === '') return null;
+  const val = Number(raw);
+  return Number.isFinite(val) ? val : null;
+}
+
+/** PASS only when every probe has a reading and all are in the safe band. */
+export function checkTelemetryInterval(
+  pt: TelemetryHistoryPoint,
+  probes: ThermalSensor[]
+): IntervalCheck {
+  let withReading = 0;
+  for (const s of probes) {
+    const val = telemetryReading(pt, s.sensorCode);
+    if (val === null) continue;
+    if (val < s.minSafeTempC || val > s.maxSafeTempC) return 'EXCURSION';
+    withReading++;
+  }
+  if (withReading === 0) return 'NO DATA';
+  return withReading < probes.length ? 'PARTIAL DATA' : 'PASS';
+}
+
 function getLastTableY(doc: jsPDF, fallbackY: number): number {
   const typed = doc as jsPDF & { lastAutoTable?: { finalY?: number } };
   return typed.lastAutoTable?.finalY ?? fallbackY;
@@ -616,16 +642,11 @@ export function generateBatchCompliancePdf(payload: BatchReportPayload): string 
       'Interval HACCP Check',
     ];
     const logBody = telemetryHistory.slice(-8).map((pt) => {
-      let intervalOk = true;
       const readings = logSensors.map((s) => {
-        const val = Number(pt[s.sensorCode]);
-        if (Number.isFinite(val)) {
-          if (val < s.minSafeTempC || val > s.maxSafeTempC) intervalOk = false;
-          return `${val.toFixed(1)}°C`;
-        }
-        return '—';
+        const val = telemetryReading(pt, s.sensorCode);
+        return val === null ? '—' : `${val.toFixed(1)}°C`;
       });
-      return [pt.time, ...readings, intervalOk ? 'PASS' : 'EXCURSION'];
+      return [pt.time, ...readings, checkTelemetryInterval(pt, logSensors)];
     });
 
     autoTable(doc, {
@@ -646,7 +667,8 @@ export function generateBatchCompliancePdf(payload: BatchReportPayload): string 
         if (hookData.section === 'body' && hookData.column.index === logSensors.length + 1) {
           const val = String(hookData.cell.raw || '');
           hookData.cell.styles.fontStyle = 'bold';
-          hookData.cell.styles.textColor = val === 'PASS' ? [21, 128, 61] : [185, 28, 28];
+          hookData.cell.styles.textColor =
+            val === 'PASS' ? [21, 128, 61] : val === 'EXCURSION' ? [185, 28, 28] : [180, 83, 9];
         }
       },
       head: [logHead],
