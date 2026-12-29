@@ -1101,7 +1101,7 @@ export function buildMonthlyPdfDocument(payload: MonthlyManagementPdfPayload): {
 
   const dateStamp = new Date().toISOString().slice(0, 10);
   const safeScope = scopeSlug.replace(/[^a-zA-Z0-9_-]/g, '_');
-  const filename = `Kettler_Monthly_Management_Report_${safeScope}_${dateStamp}.pdf`;
+  const filename = `MES_Monthly_Management_Report_${safeScope}_${dateStamp}.pdf`;
 
   return { doc, filename };
 }

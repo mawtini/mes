@@ -11,7 +11,7 @@ import type {
   ThermalSensor,
   UserRole,
 } from '../types';
-import { formatCurrency } from './units';
+import { formatLineAndEquipment, formatCurrency } from './units';
 import { hasFeaturePermission } from '../services/permissions';
 import { extractAuditFieldChanges, formatAuditValue } from './auditDiff';
 
@@ -147,13 +147,13 @@ export function generateBatchCompliancePdf(payload: BatchReportPayload): string 
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11.5);
-  doc.text('MANUFACTURING EXECUTION SYSTEM — BATCH MANUFACTURING & HACCP REPORT', marginX, 12);
+  doc.text('MES — BATCH MANUFACTURING & HACCP REPORT', marginX, 12);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(203, 213, 225);
   doc.text(
-    `Facility: Kettler Processing Plant 01   |   Document ID: ${reportDocId}   |   Generated: ${generatedIso}`,
+    `Manufacturing Execution System   |   Document ID: ${reportDocId}   |   Generated: ${generatedIso}`,
     marginX,
     18.5
   );
@@ -212,7 +212,7 @@ export function generateBatchCompliancePdf(payload: BatchReportPayload): string 
       ['Product Name', batch.productName, 'SKU / Version', `${batch.sku} (${batch.formulaVersion})`],
       [
         'Line / Equipment',
-        batch.equipmentName || batch.lineName,
+        formatLineAndEquipment(batch.lineName, batch.equipmentName),
         'Shift & Team',
         `${batch.shift || 'Shift A'} · ${batch.assignedTeam}`,
       ],
@@ -801,7 +801,7 @@ export function generateBatchCompliancePdf(payload: BatchReportPayload): string 
   }
 
   const safeBatch = batch.batchNumber.replace(/[^a-zA-Z0-9_-]/g, '_');
-  const filename = `Kettler_HACCP_Batch_Report_${safeBatch}.pdf`;
+  const filename = `MES_HACCP_Batch_Report_${safeBatch}.pdf`;
   doc.save(filename);
   return filename;
 }

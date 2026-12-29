@@ -650,7 +650,7 @@ export function AdminSettingsModal({
                     onClick={() => {
                       triggerBrowserDownload(
                         JSON.stringify(workspaceBackup, null, 2),
-                        `kettler-mes-backup-${stamp}.json`,
+                        `mes-backup-${stamp}.json`,
                         'application/json'
                       );
                       onNotify('Downloaded full MES workspace JSON backup.');

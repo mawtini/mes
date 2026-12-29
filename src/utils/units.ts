@@ -151,6 +151,15 @@ export function generateJobOrderNumber(existingCount: number): string {
   return `B-${yy}${mm}${dd}-${seq}`;
 }
 
+/** "Line · Equipment" for reports, without repeating a line name already in the equipment. */
+export function formatLineAndEquipment(lineName: string, equipmentName?: string): string {
+  const equipment = (equipmentName || '').trim();
+  if (!equipment) return lineName;
+  return equipment.toLowerCase().includes(lineName.toLowerCase())
+    ? equipment
+    : `${lineName} · ${equipment}`;
+}
+
 /** Today in local time as YYYY-MM-DD (toISOString() would give the UTC date). */
 export function localTodayIso(): string {
   const now = new Date();

@@ -31,7 +31,7 @@ import type {
   ThermalSensor,
   UserRole,
 } from '../types';
-import { formatCurrency } from '../utils/units';
+import { formatLineAndEquipment, formatCurrency } from '../utils/units';
 import { hasFeaturePermission } from '../services/permissions';
 import {
   evaluateBatchHaccpCompliance,
@@ -252,7 +252,7 @@ export function BatchReportModal({
             <header className="pb-5 border-b-2 border-slate-900 flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="text-xs font-mono text-slate-500">
-                  KETTLER PROCESSING FACILITY · PLANT 01 · CONTROLLED BATCH RECORD
+                  MANUFACTURING EXECUTION SYSTEM · CONTROLLED BATCH RECORD
                 </div>
                 <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900">
                   Batch Manufacturing, Telemetry &amp; HACCP Compliance Report
@@ -342,7 +342,7 @@ export function BatchReportModal({
                 <div>
                   <div className="text-slate-500">Line / Equipment</div>
                   <div className="mt-0.5 font-medium text-slate-900">
-                    {batch.equipmentName || batch.lineName}
+                    {formatLineAndEquipment(batch.lineName, batch.equipmentName)}
                   </div>
                 </div>
                 <div>

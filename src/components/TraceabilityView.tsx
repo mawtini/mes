@@ -167,7 +167,7 @@ export function TraceabilityView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kettler-traceability-${query.replace(/[^a-zA-Z0-9_-]/g, '_') || 'report'}.csv`;
+    a.download = `mes-traceability-${query.replace(/[^a-zA-Z0-9_-]/g, '_') || 'report'}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
