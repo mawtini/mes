@@ -76,8 +76,8 @@ change → test at localhost:3100 (and a QC Pass reaching the dev ApexWMS if the
 3. `git pull`, `npm ci`, `npm run build` (+ `npm run db:push` if tables changed);
    If ApexWMS changes too, deploy ApexWMS first;
 4. `Start-ScheduledTask "Kettler MES Service"`, then check http://192.168.0.46:3100 from another PC;
-5. tag the version (`mes-v10`, ...), pushing the tag from the laptop. Current deployed version: tag `mes-v10` (commit `b9d71ed`,
-   24 Dec 2026). The version before it is kept on the server in `C:\MES-v9`.
+5. tag the version (`mes-v10`, ...), pushing the tag from the laptop. Current deployed version: tag `mes-v11` (commit `3d1eb5f`,
+   29 Dec 2026). The version before it is kept on the server in `C:\MES-v10`.
 
 ## History and decisions
 See the claude.ai Project "Warehouse Management System", doc `claude/MES-ApexWMS-integration.md`.
