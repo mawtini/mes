@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
+  Search,
   CopyPlus,
   Edit3,
   Layers,
@@ -48,6 +50,7 @@ import {
   type ParsedFormulaCsv,
 } from '../utils/formulaCsv';
 import { triggerBrowserDownload } from '../services/wmsConnector';
+import { Pager, usePaged } from './Pager';
 import { FormulaCsvImportModal, isValidShelfLife } from './FormulaCsvImportModal';
 
 interface FormulasViewProps {
@@ -200,8 +203,10 @@ export function FormulasView({
     return found.map((p) => ({ ...p }));
   }
 
-  const [selectedId, setSelectedId] = useState<string>(formulas[0]?.id || '');
+  const [selectedId, setSelectedId] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
+  const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [searchQuery, setSearchQuery] = useState('');
   const [showVersionModal, setShowVersionModal] = useState(false);
   const [supersedingId, setSupersedingId] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -278,20 +283,23 @@ export function FormulasView({
   );
 
   const visibleFormulas = useMemo(() => {
-    if (categoryFilter === 'All') return formulas;
-    return formulas.filter(
-      (f) => (f.category || 'Sauce').toLowerCase() === categoryFilter.toLowerCase()
-    );
-  }, [formulas, categoryFilter]);
+    const words = searchQuery.toLowerCase().split(/\s+/).filter(Boolean);
+    return formulas.filter((f) => {
+      const category = f.category || 'Sauce';
+      if (categoryFilter !== 'All' && category.toLowerCase() !== categoryFilter.toLowerCase()) {
+        return false;
+      }
+      if (statusFilter !== 'All' && f.approvalStatus !== statusFilter) return false;
+      const text = `${f.sku} ${f.productName} ${f.version} ${f.oemCustomer || ''}`.toLowerCase();
+      return words.every((word) => text.includes(word));
+    });
+  }, [formulas, categoryFilter, statusFilter, searchQuery]);
+  const paged = usePaged(visibleFormulas, `${categoryFilter}|${statusFilter}|${searchQuery}`);
 
+  // Nothing opened = the list of formulas.
   const selectedFormula = useMemo(
-    () =>
-      visibleFormulas.find((f) => f.id === selectedId) ||
-      visibleFormulas[0] ||
-      formulas.find((f) => f.id === selectedId) ||
-      formulas[0] ||
-      null,
-    [visibleFormulas, formulas, selectedId]
+    () => formulas.find((f) => f.id === selectedId) || null,
+    [formulas, selectedId]
   );
 
   const selectedProcessParams = useMemo(() => {
@@ -782,6 +790,9 @@ export function FormulasView({
     );
   }
 
+  const filterClass =
+    'px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600';
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -958,83 +969,136 @@ export function FormulasView({
         </div>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left List of Formula Versions with Preset Category filter */}
-        <div className="xl:col-span-4 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-200 space-y-2">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-600">
-              <span>Product Master &amp; Versions</span>
-              <span>Status</span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {['All', ...availableCategories].map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  className={`px-2 py-0.5 text-xs font-medium rounded border ${
-                    categoryFilter === cat
-                      ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-[#F7F8FA] text-slate-600 border-slate-200 hover:border-teal-500'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+      {!selectedFormula ? (
+        <>
+          <div className="flex flex-wrap items-end gap-3 text-sm text-slate-700">
+            <label className="block">
+              <span className="block mb-1 font-medium">Search</span>
+              <span className="relative block">
+                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="SKU or product name"
+                  className={`${filterClass} pl-9 w-96 max-w-full`}
+                />
+              </span>
+            </label>
+            <label className="block">
+              <span className="block mb-1 font-medium">Category</span>
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className={filterClass}
+              >
+                {['All', ...availableCategories].map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat === 'All' ? 'All categories' : cat}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="block mb-1 font-medium">Status</span>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className={filterClass}
+              >
+                {['All', ...new Set(formulas.map((f) => f.approvalStatus))].map((st) => (
+                  <option key={st} value={st}>
+                    {st === 'All' ? 'All statuses' : st}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-          <div className="divide-y divide-slate-100">
-            {visibleFormulas.map((f) => {
-              const active = selectedFormula?.id === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setSelectedId(f.id)}
-                  className={`w-full text-left px-4 py-3.5 transition-colors flex items-start justify-between gap-3 ${
-                    active ? 'bg-teal-50/70' : 'hover:bg-slate-50'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="font-mono font-semibold text-slate-900">{f.sku}</span>
-                      <span className="font-mono text-slate-600">{f.version}</span>
-                      <span className="px-1.5 py-0.2 bg-slate-100 text-slate-700 rounded text-xs font-semibold">
-                        {f.category || 'Sauce'}
-                      </span>
-                      {f.isConfidentialOem && <Lock className="w-3 h-3 text-amber-700" />}
-                    </div>
-                    <div className="mt-0.5 text-sm font-medium text-slate-900 truncate">
-                      {f.productName}
-                    </div>
-                    <div className="mt-0.5 text-xs text-slate-600">
-                      {f.packSize} · Batch {f.standardBatchSize} {f.outputUnit}
-                    </div>
-                  </div>
-                  <span
-                    className={`text-xs font-medium shrink-0 ${
-                      f.approvalStatus === 'Approved'
-                        ? 'text-emerald-700'
-                        : f.approvalStatus === 'Draft'
-                          ? 'text-amber-700'
-                          : 'text-slate-500'
-                    }`}
-                  >
-                    {f.approvalStatus}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right Detail Panel */}
-        <div className="xl:col-span-8 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          {!selectedFormula ? (
-            <div className="p-10 text-center text-sm text-slate-600">
-              Select a formula version to inspect its BOM, preset category, and parameters.
+          <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-[#F7F8FA] border-b border-slate-200 text-sm font-semibold text-slate-700 whitespace-nowrap">
+                    <th className="py-3 px-4">SKU</th>
+                    <th className="py-3 px-4">Product</th>
+                    <th className="py-3 px-4">Version</th>
+                    <th className="py-3 px-4">Category</th>
+                    <th className="py-3 px-4">Pack size</th>
+                    <th className="py-3 px-4 text-right">Standard batch</th>
+                    <th className="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm text-slate-900">
+                  {paged.total === 0 && (
+                    <tr>
+                      <td colSpan={7} className="py-10 text-center text-slate-600">
+                        No formulas found. Change the search, category or status.
+                      </td>
+                    </tr>
+                  )}
+                  {paged.pageRows.map((f) => (
+                    <tr
+                      key={f.id}
+                      onClick={() => setSelectedId(f.id)}
+                      className="hover:bg-teal-50/60 cursor-pointer"
+                    >
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedId(f.id);
+                          }}
+                          className="font-mono font-semibold text-teal-800 hover:underline"
+                        >
+                          {f.sku}
+                        </button>
+                      </td>
+                      <td className="py-3 px-4 font-medium">
+                        {f.productName}
+                        {f.isConfidentialOem && (
+                          <Lock
+                            className="inline ml-2 w-3.5 h-3.5 text-amber-700"
+                            aria-label="Confidential OEM"
+                          />
+                        )}
+                      </td>
+                      <td className="py-3 px-4 font-mono">{f.version}</td>
+                      <td className="py-3 px-4">{f.category || 'Sauce'}</td>
+                      <td className="py-3 px-4">{f.packSize}</td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap tabular-nums">
+                        {f.standardBatchSize.toLocaleString()} {f.outputUnit}
+                      </td>
+                      <td
+                        className={`py-3 px-4 font-semibold whitespace-nowrap ${
+                          f.approvalStatus === 'Approved'
+                            ? 'text-emerald-700'
+                            : f.approvalStatus === 'Draft'
+                              ? 'text-amber-700'
+                              : 'text-slate-600'
+                        }`}
+                      >
+                        {f.approvalStatus}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ) : (
+            <Pager page={paged.page} total={paged.total} onPage={paged.setPage} />
+          </div>
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={() => setSelectedId('')}
+            className="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-800 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to all formulas
+          </button>
+        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
             <div className="divide-y divide-slate-200">
               <div className="p-5 flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -1369,9 +1433,9 @@ export function FormulasView({
                 </div>
               </div>
             </div>
-          )}
         </div>
-      </div>
+        </>
+      )}
 
       {/* Create New Formula / Version Modal (with Preset Category & Full Parameter Editor) */}
       {showVersionModal && (

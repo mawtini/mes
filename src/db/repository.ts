@@ -1,3 +1,4 @@
+import { loadRecentBatches } from './batchList.ts';
 import { and, asc, desc, eq, gt, ne, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
@@ -750,8 +751,7 @@ export async function getWorkspaceSnapshot(
 
     const [
       rawRows,
-      batchRows,
-      fgRows,
+      recent,
       sensorRows,
       initialMaintenanceRows,
       initialSpecRows,
@@ -765,16 +765,7 @@ export async function getWorkspaceSnapshot(
         .from(rawMaterials)
         .where(eq(rawMaterials.ownerId, uid))
         .orderBy(asc(rawMaterials.materialCode)),
-      db
-        .select()
-        .from(batches)
-        .where(eq(batches.ownerId, uid))
-        .orderBy(desc(batches.batchNumber)),
-      db
-        .select()
-        .from(finishedGoods)
-        .where(eq(finishedGoods.ownerId, uid))
-        .orderBy(desc(finishedGoods.productionDate)),
+      loadRecentBatches(uid),
       db
         .select()
         .from(sensors)
@@ -847,7 +838,7 @@ export async function getWorkspaceSnapshot(
     if (specRows.length === 0 && SAMPLE_DATA_ENABLED()) {
       const seedChecks = buildSeedBatchChecks(
         uid,
-        batchRows as unknown as ProductionBatch[]
+        recent.rows as unknown as ProductionBatch[]
       );
       await db.transaction(async (tx) => {
         for (const spec of seedChecks.specs) {
@@ -917,14 +908,15 @@ export async function getWorkspaceSnapshot(
         await listRawLotDocumentsDb(uid)
       ),
       materials: materialRows as unknown as Material[],
-      batches: batchRows as unknown as ProductionBatch[],
-      finishedGoods: fgRows as unknown as FinishedGoodLot[],
+      batches: recent.rows as unknown as ProductionBatch[],
+      finishedGoods: recent.lots as unknown as FinishedGoodLot[],
       sensors: sensorRows as unknown as ThermalSensor[],
       maintenanceLogs: maintenanceRows as unknown as SensorMaintenanceLog[],
       batchCheckSpecs: specRows as unknown as BatchCheckSpec[],
       batchCheckRecords: checkRows as unknown as BatchCheckRecord[],
       productionLines: lineRows as unknown as ProductionLineMachine[],
       auditLogs: auditRows as unknown as AuditLogEntry[],
+      batchTotals: recent.totals,
     };
   } catch (error) {
     console.error('Failed to load workspace snapshot:', error);

@@ -18,8 +18,8 @@ import {
   Sliders,
 } from 'lucide-react';
 import type {
+  BatchTotals,
   ActiveTab,
-  FinishedGoodLot,
   ProductionBatch,
   RawMaterialLot,
   TelemetryHistoryPoint,
@@ -32,8 +32,8 @@ import { BatchCategoryCompletionChart } from './BatchCategoryCompletionChart';
 
 interface OverviewViewProps {
   batches: ProductionBatch[];
+  totals: BatchTotals;
   rawMaterials: RawMaterialLot[];
-  finishedGoods: FinishedGoodLot[];
   sensors: ThermalSensor[];
   telemetryHistory: TelemetryHistoryPoint[];
   isStreaming: boolean;
@@ -51,8 +51,8 @@ const LINE_COLORS = ['#0F766E', '#2563EB', '#D97706', '#DC2626'];
 
 export function OverviewView({
   batches,
+  totals,
   rawMaterials,
-  finishedGoods,
   sensors,
   telemetryHistory,
   isStreaming,
@@ -75,13 +75,7 @@ export function OverviewView({
     [batches]
   );
 
-  const avgYield = useMemo(() => {
-    const scored = batches.filter((b) => b.yieldPct > 0);
-    if (scored.length === 0) return 0;
-    return Number(
-      (scored.reduce((acc, b) => acc + b.yieldPct, 0) / scored.length).toFixed(1)
-    );
-  }, [batches]);
+  const avgYield = totals.avgYieldPct;
 
   const excursionSensors = useMemo(
     () => sensors.filter((s) => s.status !== 'Nominal'),
@@ -91,11 +85,6 @@ export function OverviewView({
   const lowStockLots = useMemo(
     () => rawMaterials.filter((m) => m.status === 'Low' || m.status === 'Depleted'),
     [rawMaterials]
-  );
-
-  const totalFgUnits = useMemo(
-    () => finishedGoods.reduce((acc, fg) => acc + fg.quantityAvailable, 0),
-    [finishedGoods]
   );
 
   const hotSensors = useMemo(
@@ -123,7 +112,7 @@ export function OverviewView({
             </span>
           </div>
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-            <span>{batches.length} total plant batches</span>
+            <span>{totals.total.toLocaleString()} total plant batches</span>
             <button
               type="button"
               onClick={() => onNavigate('batches')}
@@ -192,7 +181,7 @@ export function OverviewView({
           <div className="text-xs font-medium text-slate-600">Inventory &amp; FG Stock</div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-              {totalFgUnits.toLocaleString()}
+              {totals.fgUnits.toLocaleString()}
             </span>
             <span
               className={`text-xs font-medium ${
@@ -203,7 +192,7 @@ export function OverviewView({
             </span>
           </div>
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-            <span>{rawMaterials.length} raw lots · {finishedGoods.length} FG lots</span>
+            <span>{rawMaterials.length} raw lots · {totals.fgLots.toLocaleString()} FG lots</span>
             <button
               type="button"
               onClick={() => onNavigate('inventory')}

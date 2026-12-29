@@ -56,7 +56,9 @@ interface AdminSettingsModalProps {
   currentAccountId?: string;
   wmsConfig?: WmsConnectorConfig;
   rawMaterials: RawMaterialLot[];
-  finishedGoods: FinishedGoodLot[];
+  /** Undefined while the full list is still loading. */
+  finishedGoods?: FinishedGoodLot[];
+  historyError?: string;
   workspaceBackup?: Record<string, unknown>;
   onOpenSensorSettings: () => void;
   onClose: () => void;
@@ -70,7 +72,8 @@ export function AdminSettingsModal({
   currentAccountId = '',
   wmsConfig,
   rawMaterials,
-  finishedGoods,
+  finishedGoods: loadedFinishedGoods,
+  historyError,
   workspaceBackup,
   onOpenSensorSettings,
   onClose,
@@ -142,6 +145,8 @@ export function AdminSettingsModal({
       setSyncBusy(false);
     }
   }
+
+  const finishedGoods = loadedFinishedGoods ?? [];
 
   async function handlePushFinishedGoodsRest() {
     setSyncBusy(true);
@@ -440,7 +445,7 @@ export function AdminSettingsModal({
                       </button>
                       <button
                         type="button"
-                        disabled={syncBusy}
+                        disabled={syncBusy || !loadedFinishedGoods}
                         onClick={() => void handlePushFinishedGoodsRest()}
                         className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-md"
                       >
@@ -571,7 +576,7 @@ export function AdminSettingsModal({
                 <div className="flex items-center justify-between">
                   <div className="font-semibold text-sm text-slate-900 flex items-center gap-2">
                     <Database className="w-4 h-4 text-teal-700" />
-                    Finished Goods Lots ({finishedGoods.length} lots)
+                    Finished Goods Lots ({loadedFinishedGoods ? `${finishedGoods.length} lots` : 'loading...'})
                   </div>
                   <span className="font-mono text-xs px-2 py-0.5 bg-slate-100 rounded text-slate-600">
                     {WMS_SCHEMA_VERSION}
@@ -583,6 +588,7 @@ export function AdminSettingsModal({
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
+                    disabled={!loadedFinishedGoods}
                     onClick={() => {
                       const json = buildWmsFinishedGoodsJson(finishedGoods);
                       triggerBrowserDownload(
@@ -599,6 +605,7 @@ export function AdminSettingsModal({
                   </button>
                   <button
                     type="button"
+                    disabled={!loadedFinishedGoods}
                     onClick={() => {
                       const csv = buildWmsFinishedGoodsCsv(finishedGoods);
                       triggerBrowserDownload(
@@ -634,7 +641,7 @@ export function AdminSettingsModal({
                 </div>
               </div>
 
-              {workspaceBackup && (
+              {workspaceBackup ? (
                 <div className="md:col-span-2 border border-slate-200 bg-[#F7F8FA] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="font-semibold text-sm text-slate-900 flex items-center gap-2">
@@ -661,6 +668,10 @@ export function AdminSettingsModal({
                     Download Workspace Backup (JSON)
                   </button>
                 </div>
+              ) : (
+                <p className="md:col-span-2 text-sm text-slate-700" role="status">
+                  {historyError || 'Loading all records for the backup...'}
+                </p>
               )}
             </div>
           )}

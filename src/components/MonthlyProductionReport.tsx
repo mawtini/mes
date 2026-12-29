@@ -43,6 +43,7 @@ import {
   type MonthlyReportFilters,
   type MonthlyStatusScope,
 } from '../utils/monthlyAnalytics';
+import { Pager, usePaged } from './Pager';
 import { generateMonthlyManagementPdf } from '../utils/monthlyReportPdf';
 import { formatCurrency } from '../utils/units';
 
@@ -145,6 +146,8 @@ export function MonthlyProductionReport({
       ),
     [batches, formulas, filters, batchCheckSpecs]
   );
+
+  const pagedRows = usePaged(report.rows, JSON.stringify(filters));
 
   const momData = useMemo(
     () =>
@@ -2239,7 +2242,7 @@ export function MonthlyProductionReport({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
-                  {report.rows.map(({ batch, monthLabel, yearMonth, category, outputMassKg }) => (
+                  {pagedRows.pageRows.map(({ batch, monthLabel, yearMonth, category, outputMassKg }) => (
                     <tr key={batch.id} className="hover:bg-slate-50 transition-colors">
                       <td className="py-3 px-5">
                         <div className="text-xs font-medium text-slate-900">{monthLabel}</div>
@@ -2322,6 +2325,7 @@ export function MonthlyProductionReport({
                 </tbody>
               </table>
             </div>
+            <Pager page={pagedRows.page} total={pagedRows.total} onPage={pagedRows.setPage} />
           </section>
         </>
       )}

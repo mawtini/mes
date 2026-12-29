@@ -734,6 +734,13 @@ export interface BackwardGenealogyResponse {
   shipments: FinishedGoodShipment[];
 }
 
+export interface BatchTotals {
+  total: number;
+  avgYieldPct: number;
+  fgLots: number;
+  fgUnits: number;
+}
+
 export interface WorkspaceSnapshot {
   profile: UserProfile;
   formulas: FormulaBOM[];
@@ -747,6 +754,46 @@ export interface WorkspaceSnapshot {
   batchCheckRecords: BatchCheckRecord[];
   productionLines: ProductionLineMachine[];
   auditLogs?: AuditLogEntry[];
+  /** `batches` only holds open and recent job orders; these numbers cover all of them. */
+  batchTotals: BatchTotals;
+}
+
+/** Search box, status, dates and page of the job order list. */
+export interface BatchListFilters {
+  search: string;
+  /** Empty = every status. */
+  status: string;
+  from: string;
+  to: string;
+  page: number;
+}
+
+export interface BatchListRow {
+  id: string;
+  batchNumber: string;
+  lotNumber: string;
+  sku: string;
+  productName: string;
+  lineName: string;
+  /** Production date, or the planned date while that is not known. */
+  date: string;
+  plannedQty: number;
+  goodQty: number;
+  outputUnit: string;
+  status: string;
+}
+
+export interface BatchListPage {
+  rows: BatchListRow[];
+  total: number;
+  page: number;
+}
+
+/** One job order with its finished goods and complete audit trail. */
+export interface BatchDetail {
+  batch: ProductionBatch;
+  finishedGoods: FinishedGoodLot[];
+  auditLogs: AuditLogEntry[];
 }
 
 export interface BatchYieldTrendPoint {

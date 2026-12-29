@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   AlertTriangle,
   CheckCircle2,
   Clock,
@@ -16,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import type {
+  BatchListFilters,
   ActiveTab,
   AuditLogEntry,
   BatchCheckAdditionalReading,
@@ -45,6 +47,7 @@ import {
   formatCurrency,
   localTodayIso,
 } from '../utils/units';
+import { BatchListTable } from './BatchListTable';
 import { useSensorAdapter } from '../hooks/useSensorAdapter';
 import { SensorAdapterBanner } from './SensorAdapterBanner';
 import { extractAuditFieldChanges, formatAuditValue } from '../utils/auditDiff';
@@ -73,7 +76,12 @@ interface BatchesViewProps {
   operatorName: string;
   userRole: UserRole;
   rolePermissions?: RolePermissionMatrix;
+  /** Open and recent job orders, plus the opened one. */
   batches: ProductionBatch[];
+  openError?: string;
+  refreshKey: unknown;
+  listFilters: BatchListFilters;
+  onListFiltersChange: (filters: BatchListFilters) => void;
   formulas: FormulaBOM[];
   rawMaterials: RawMaterialLot[];
   finishedGoods?: FinishedGoodLot[];
@@ -240,12 +248,24 @@ function makeNextTimeDraft(slotNumber: number): TimeReadingDraft {
   };
 }
 
+export const EMPTY_BATCH_FILTERS: BatchListFilters = {
+  search: '',
+  status: '',
+  from: '',
+  to: '',
+  page: 1,
+};
+
 export function BatchesView({
   ownerId,
   operatorName,
   userRole,
   rolePermissions,
   batches,
+  openError,
+  refreshKey,
+  listFilters,
+  onListFiltersChange,
   formulas,
   rawMaterials,
   finishedGoods = [],
@@ -263,8 +283,6 @@ export function BatchesView({
   openCreateSignal,
   onNotify,
 }: BatchesViewProps) {
-  const [statusFilter, setStatusFilter] = useState<'All' | BatchStatus>('All');
-  const [searchQuery, setSearchQuery] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [lastSignal, setLastSignal] = useState(openCreateSignal);
   const [busy, setBusy] = useState(false);
@@ -376,24 +394,10 @@ export function BatchesView({
   const [auditFilterMode, setAuditFilterMode] = useState<'all' | 'edits' | 'overrides'>('all');
   const [auditSearchQuery, setAuditSearchQuery] = useState('');
 
-  const filteredBatches = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return batches.filter((b) => {
-      if (statusFilter !== 'All' && b.status !== statusFilter) return false;
-      if (!q) return true;
-      return (
-        b.batchNumber.toLowerCase().includes(q) ||
-        b.lotNumber.toLowerCase().includes(q) ||
-        b.productName.toLowerCase().includes(q) ||
-        b.sku.toLowerCase().includes(q) ||
-        b.lineName.toLowerCase().includes(q)
-      );
-    });
-  }, [batches, statusFilter, searchQuery]);
-
+  // Nothing opened = the list of job orders.
   const selectedBatch = useMemo(
-    () => batches.find((b) => b.id === selectedBatchId) || filteredBatches[0] || null,
-    [batches, selectedBatchId, filteredBatches]
+    () => (selectedBatchId ? batches.find((b) => b.id === selectedBatchId) || null : null),
+    [batches, selectedBatchId]
   );
 
   const selectedFormula = useMemo(
@@ -605,6 +609,7 @@ export function BatchesView({
     try {
       await deleteJobOrder(selectedBatch.id);
       setConfirmDeleteJobOrderId(null);
+      onSelectBatch(null);
       onNotify(`Deleted Job Order ${number}.`);
     } catch (error) {
       onNotify(error instanceof Error ? error.message : 'Unable to delete the Job Order.');
@@ -1506,6 +1511,11 @@ export function BatchesView({
     }
   }
 
+  const setFilters = (patch: Partial<BatchListFilters>) =>
+    onListFiltersChange({ ...listFilters, ...patch, page: 1 });
+  const filterClass =
+    'px-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600';
+
   const activeStep = selectedBatch ? getLifecycleStepNumber(selectedBatch) : 1;
   const canExecuteQc = hasFeaturePermission(rolePermissions, userRole, 'qcSignOff');
 
@@ -1518,36 +1528,66 @@ export function BatchesView({
         ))}
       </datalist>
 
-      {/* Toolbar: Segmented Filter + Search + Plan Button */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto max-w-full">
-          {STATUS_FILTERS.map((st) => (
-            <button
-              key={st}
-              type="button"
-              onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                statusFilter === st
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+      {!selectedBatchId ? (
+        <>
+      {/* Search, filters and the Plan button */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end gap-3 text-sm text-slate-700">
+          <label className="block">
+            <span className="block mb-1 font-medium">Search</span>
+            <span className="relative block">
+              <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={listFilters.search}
+                onChange={(e) => setFilters({ search: e.target.value })}
+                placeholder="Job order, batch number, product, SKU, line"
+                className={`${filterClass} pl-9 w-96 max-w-full`}
+              />
+            </span>
+          </label>
+          <label className="block">
+            <span className="block mb-1 font-medium">Status</span>
+            <select
+              value={listFilters.status}
+              onChange={(e) => setFilters({ status: e.target.value })}
+              className={filterClass}
             >
-              {st}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              {STATUS_FILTERS.map((st) => (
+                <option key={st} value={st === 'All' ? '' : st}>
+                  {st === 'All' ? 'All statuses' : st}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="block mb-1 font-medium">From</span>
             <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter batch, lot, SKU..."
-              className="pl-9 pr-3 py-1.5 text-sm bg-white border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 w-56"
+              type="date"
+              value={listFilters.from}
+              onChange={(e) => setFilters({ from: e.target.value })}
+              className={filterClass}
             />
-          </div>
+          </label>
+          <label className="block">
+            <span className="block mb-1 font-medium">To</span>
+            <input
+              type="date"
+              value={listFilters.to}
+              onChange={(e) => setFilters({ to: e.target.value })}
+              className={filterClass}
+            />
+          </label>
+          {(listFilters.search || listFilters.status || listFilters.from || listFilters.to) && (
+            <button
+              type="button"
+              onClick={() => onListFiltersChange(EMPTY_BATCH_FILTERS)}
+              className="px-2 py-2 font-medium text-teal-800 hover:underline"
+            >
+              Clear
+            </button>
+          )}
+        </div>
           <button
             type="button"
             disabled={!canPlanRelease}
@@ -1581,83 +1621,28 @@ export function BatchesView({
             <Plus className="w-4 h-4" />
             Plan Job Order
           </button>
-        </div>
       </div>
-
-      {/* Main Split: Batch List (Left) + 9-Step Execution Workbench (Right) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-4 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between text-xs font-medium text-slate-600">
-            <span>Job Orders ({filteredBatches.length})</span>
-            <span>Status</span>
-          </div>
-          <div className="divide-y divide-slate-100 max-h-[760px] overflow-y-auto">
-            {filteredBatches.length === 0 ? (
-              <div className="p-8 text-center">
-                <p className="text-sm font-medium text-slate-900">No matching batches</p>
-                <p className="mt-1 text-xs text-slate-600">
-                  Adjust filters or create a new job order.
-                </p>
-              </div>
-            ) : (
-              filteredBatches.map((batch) => {
-                const isSelected = selectedBatch?.id === batch.id;
-                return (
-                  <button
-                    key={batch.id}
-                    type="button"
-                    onClick={() => onSelectBatch(batch.id)}
-                    className={`w-full text-left px-4 py-3.5 transition-colors flex items-start justify-between gap-3 ${
-                      isSelected ? 'bg-teal-50/70' : 'hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-slate-900">
-                          {batch.batchNumber}
-                        </span>
-                        <span className="text-xs text-slate-500">·</span>
-                        <span className="text-xs text-slate-600">{batch.plannedDate}</span>
-                      </div>
-                      <div className="mt-0.5 text-sm font-medium text-slate-900 truncate">
-                        {batch.productName}
-                      </div>
-                      <div className="mt-0.5 text-xs text-slate-600 truncate">
-                        {batch.lineName} · {batch.plannedQty.toLocaleString()} {batch.outputUnit}
-                      </div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <div
-                        className={`text-xs font-medium ${
-                          batch.status === 'Closed' || batch.status === 'Completed'
-                            ? 'text-emerald-700'
-                            : batch.status === 'QC Review' || batch.status === 'QC Hold'
-                              ? 'text-amber-700'
-                              : batch.status === 'In Progress'
-                                ? 'text-teal-700'
-                                : 'text-slate-600'
-                        }`}
-                      >
-                        {batch.status}
-                      </div>
-                      {batch.yieldPct > 0 && (
-                        <div className="font-mono text-xs text-slate-600 tabular-nums mt-0.5">
-                          {batch.yieldPct.toFixed(1)}% yield
-                        </div>
-                      )}
-                    </div>
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </div>
-
-        {/* Right: 9-Step EBR Batch Execution Workbench */}
-        <div className="xl:col-span-8 bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <BatchListTable
+        filters={listFilters}
+        onPage={(page) => onListFiltersChange({ ...listFilters, page })}
+        refreshKey={refreshKey}
+        onOpen={onSelectBatch}
+      />
+        </>
+      ) : (
+        <>
+        <button
+          type="button"
+          onClick={() => onSelectBatch(null)}
+          className="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-800 bg-white border border-slate-300 rounded-md hover:bg-slate-50"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to all job orders
+        </button>
+        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
           {!selectedBatch ? (
-            <div className="p-12 text-center text-sm text-slate-600">
-              Select a job order to manage its electronic batch production record.
+            <div className="p-12 text-center text-sm text-slate-700" role="status">
+              {openError || 'Loading the job order...'}
             </div>
           ) : (
             <div className="divide-y divide-slate-200">
@@ -4891,7 +4876,8 @@ export function BatchesView({
             </div>
           )}
         </div>
-      </div>
+        </>
+      )}
 
       {/* Create Job Order Modal */}
       {showCreateModal && (

@@ -2354,10 +2354,10 @@ export function LinesMachinesView({
                 <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
                   <div>
                     <h3 className="text-sm font-semibold text-slate-900">
-                      Batches Assigned to {selectedLine.lineName} ({lineBatches.length})
+                      Recent Batches on {selectedLine.lineName}
                     </h3>
                     <p className="text-xs text-slate-600 mt-0.5">
-                      Job orders executed or queued on this production line
+                      Open and latest job orders on this line. Search the line name in Batch Execution for older ones.
                     </p>
                   </div>
                 </div>
@@ -2380,7 +2380,7 @@ export function LinesMachinesView({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        {lineBatches.map((batch) => (
+                        {lineBatches.slice(0, 50).map((batch) => (
                           <tr key={batch.id} className="hover:bg-slate-50">
                             <td className="py-2.5 px-4 font-mono font-semibold text-slate-900">
                               {batch.batchNumber}

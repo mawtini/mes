@@ -8,6 +8,9 @@ import type {
   BatchCheckProductCategory,
   BatchCheckRecord,
   BatchCheckSpec,
+  BatchDetail,
+  BatchListFilters,
+  BatchListPage,
   BatchCategoryCompletionResponse,
   BatchLossRecord,
   BatchSourceType,
@@ -96,6 +99,30 @@ async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export async function fetchWorkspaceSnapshot(): Promise<WorkspaceSnapshot> {
   return apiRequest<WorkspaceSnapshot>('/api/workspace', { method: 'GET' });
+}
+
+export async function fetchBatchList(filters: BatchListFilters): Promise<BatchListPage> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) if (value) params.set(key, String(value));
+  return apiRequest<BatchListPage>(`/api/batches?${params}`);
+}
+
+/** One job order with its complete audit trail, however old it is. */
+export async function fetchBatchDetail(batchId: string): Promise<BatchDetail> {
+  return apiRequest<BatchDetail>(`/api/batches/${encodeURIComponent(batchId)}`);
+}
+
+/** Every job order and finished-goods lot. Large: only for reports, traceability and backup. */
+export async function fetchFullHistory(): Promise<{
+  batches: ProductionBatch[];
+  finishedGoods: FinishedGoodLot[];
+}> {
+  return apiRequest('/api/history');
+}
+
+export async function fetchAllFinishedGoods(): Promise<FinishedGoodLot[]> {
+  return (await apiRequest<{ finishedGoods: FinishedGoodLot[] }>('/api/history/finished-goods'))
+    .finishedGoods;
 }
 
 export async function fetchBatchYieldTrends(

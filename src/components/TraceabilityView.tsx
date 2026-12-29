@@ -8,6 +8,9 @@ import type {
 } from '../types';
 import { fetchFinishedGoodGenealogy } from '../services/mesService';
 
+/** Records shown per column; the CSV has all of them. */
+const SHOWN = 100;
+
 interface TraceabilityViewProps {
   batches: ProductionBatch[];
   rawMaterials: RawMaterialLot[];
@@ -245,7 +248,7 @@ export function TraceabilityView({
             {traceResult.matchedRawLots.length === 0 ? (
               <div className="p-6 text-xs text-slate-600">No linked raw material lots found.</div>
             ) : (
-              traceResult.matchedRawLots.map((rm) => (
+              traceResult.matchedRawLots.slice(0, SHOWN).map((rm) => (
                 <div key={rm.id} className="p-4 space-y-1">
                   <div className="font-mono text-xs font-semibold text-slate-900">
                     {rm.lotNumber}
@@ -275,7 +278,7 @@ export function TraceabilityView({
             {traceResult.matchedBatches.length === 0 ? (
               <div className="p-6 text-xs text-slate-600">No linked production batches found.</div>
             ) : (
-              traceResult.matchedBatches.map((b) => (
+              traceResult.matchedBatches.slice(0, SHOWN).map((b) => (
                 <div key={b.id} className="p-4 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-slate-900">
@@ -333,7 +336,7 @@ export function TraceabilityView({
                 No released finished goods lots linked yet.
               </div>
             ) : (
-              traceResult.matchedFgLots.map((fg) => (
+              traceResult.matchedFgLots.slice(0, SHOWN).map((fg) => (
                 <div key={fg.id} className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -466,7 +469,7 @@ export function TraceabilityView({
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
-              {traceResult.matchedFgLots.map((fg) => {
+              {traceResult.matchedFgLots.slice(0, SHOWN).map((fg) => {
                 const linkedBatch = batches.find((b) => b.id === fg.batchId);
                 return (
                   <div key={fg.id} className="p-4 space-y-2 text-xs">

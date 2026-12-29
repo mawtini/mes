@@ -29,6 +29,8 @@ import { ChangePasswordForm } from './components/ChangePasswordForm';
 import type {
   ActiveTab,
   AuditLogEntry,
+  BatchDetail,
+  BatchTotals,
   BatchCheckRecord,
   BatchCheckSpec,
   CategoryParameterPresetMap,
@@ -60,12 +62,13 @@ import {
   updateThermalSensor,
   WORKSPACE_SYNC_EVENT,
 } from './services/mesService';
+import { useBatchDetail, useFullHistory } from './hooks/useBatchHistory';
 import { SensorSettingsModal } from './components/SensorSettingsModal';
 import { AdminSettingsModal, type AdminTab } from './components/AdminSettingsModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthGate } from './components/AuthGate';
 import { OverviewView } from './components/OverviewView';
-import { BatchesView } from './components/BatchesView';
+import { BatchesView, EMPTY_BATCH_FILTERS } from './components/BatchesView';
 import { InventoryView } from './components/InventoryView';
 import { FormulasView } from './components/FormulasView';
 import { BatchCheckView } from './components/BatchCheckView';
@@ -148,6 +151,48 @@ function buildRealTelemetryHistory(
   return Array.from(bucketMap.values()).slice(-16);
 }
 
+/** Adds a job order loaded on its own to the lists the screens already use. */
+function withDetail(
+  batches: ProductionBatch[],
+  finishedGoods: FinishedGoodLot[],
+  auditLogs: AuditLogEntry[],
+  detail: BatchDetail | undefined
+) {
+  if (!detail) return { batches, finishedGoods, auditLogs };
+  const { batch } = detail;
+  return {
+    batches: batches.some((b) => b.id === batch.id) ? batches : [batch, ...batches],
+    finishedGoods: [
+      ...detail.finishedGoods,
+      ...finishedGoods.filter((lot) => lot.batchId !== batch.id),
+    ],
+    auditLogs: [...detail.auditLogs, ...auditLogs.filter((log) => log.batchId !== batch.id)],
+  };
+}
+
+function LoadingHistory({ error, onRetry }: { error: string; onRetry: () => void }) {
+  return (
+    <div className="bg-white border border-slate-200 rounded-lg p-10 text-center text-sm text-slate-700">
+      {error ? (
+        <>
+          <p role="alert" className="text-red-700">
+            {error}
+          </p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-3 px-3 py-2 font-medium border border-slate-300 rounded-md hover:bg-slate-50"
+          >
+            Try again
+          </button>
+        </>
+      ) : (
+        <p role="status">Loading all records...</p>
+      )}
+    </div>
+  );
+}
+
 function MesWorkspace({
   user,
   onUserChange,
@@ -163,6 +208,12 @@ function MesWorkspace({
   const [materials, setMaterials] = useState<Material[]>([]);
   const [batches, setBatches] = useState<ProductionBatch[]>([]);
   const [finishedGoods, setFinishedGoods] = useState<FinishedGoodLot[]>([]);
+  const [batchTotals, setBatchTotals] = useState<BatchTotals>({
+    total: 0,
+    avgYieldPct: 0,
+    fgLots: 0,
+    fgUnits: 0,
+  });
   const [sensors, setSensors] = useState<ThermalSensor[]>([]);
   const [liveSensors, setLiveSensors] = useState<ThermalSensor[]>([]);
   const [batchCheckSpecs, setBatchCheckSpecs] = useState<BatchCheckSpec[]>([]);
@@ -199,6 +250,7 @@ function MesWorkspace({
   const [loadingWorkspace, setLoadingWorkspace] = useState(true);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [workspaceError, setWorkspaceError] = useState<string | null>(null);
+  const [batchFilters, setBatchFilters] = useState(EMPTY_BATCH_FILTERS);
   const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
   const [reportBatchId, setReportBatchId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -223,6 +275,7 @@ function MesWorkspace({
       setMaterials(snapshot.materials);
       setBatches(snapshot.batches);
       setFinishedGoods(snapshot.finishedGoods);
+      setBatchTotals(snapshot.batchTotals);
       setSensors(snapshot.sensors);
       setLiveSensors(snapshot.sensors);
       setBatchCheckSpecs(snapshot.batchCheckSpecs || []);
@@ -347,10 +400,34 @@ function MesWorkspace({
   const qcPendingCount = batches.filter(
     (b) => b.status === 'QC Hold' || b.status === 'QC Review'
   ).length;
-  const reportBatch = useMemo(
-    () => (reportBatchId ? batches.find((b) => b.id === reportBatchId) || null : null),
-    [batches, reportBatchId]
+  // `batches` holds the open and recent job orders. The opened one is loaded with its complete
+  // audit trail, however old it is; reports and traceability load everything while they are open.
+  const openedDetail = useBatchDetail(activeTab === 'batches' ? selectedBatchId : null, batches);
+  const reportDetail = useBatchDetail(reportBatchId, batches);
+  const opened = useMemo(
+    () => withDetail(batches, finishedGoods, auditLogs, openedDetail?.detail),
+    [batches, finishedGoods, auditLogs, openedDetail]
   );
+  const reported = useMemo(
+    () => withDetail(batches, finishedGoods, auditLogs, reportDetail?.detail),
+    [batches, finishedGoods, auditLogs, reportDetail]
+  );
+  const reportBatch = reportBatchId
+    ? reported.batches.find((b) => b.id === reportBatchId) || null
+    : null;
+  const {
+    history,
+    error: historyError,
+    retry: retryHistory,
+  } = useFullHistory(
+    showAdminSettings || activeTab === 'traceability' || activeTab === 'reports'
+      ? 'all'
+      : activeTab === 'inventory'
+        ? 'finishedGoods'
+        : null,
+    batches
+  );
+  const loadingHistory = <LoadingHistory error={historyError} onRetry={retryHistory} />;
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-slate-900 flex">
@@ -654,8 +731,8 @@ function MesWorkspace({
               {activeTab === 'overview' && (
                 <OverviewView
                   batches={batches}
+                  totals={batchTotals}
                   rawMaterials={rawMaterials}
-                  finishedGoods={finishedGoods}
                   sensors={liveSensors}
                   telemetryHistory={telemetryHistory}
                   isStreaming={isStreaming}
@@ -676,15 +753,19 @@ function MesWorkspace({
                   operatorName={user.name || user.email || 'Operator'}
                   userRole={userRole}
                   rolePermissions={rolePermissions}
-                  batches={batches}
+                  batches={opened.batches}
+                  openError={openedDetail?.error}
+                  refreshKey={batches}
+                  listFilters={batchFilters}
+                  onListFiltersChange={setBatchFilters}
                   formulas={formulas}
                   rawMaterials={rawMaterials}
-                  finishedGoods={finishedGoods}
+                  finishedGoods={opened.finishedGoods}
                   sensors={liveSensors}
                   productionLines={productionLines}
                   batchCheckSpecs={batchCheckSpecs}
                   categoryParameterPresets={categoryParameterPresets}
-                  auditLogs={auditLogs}
+                  auditLogs={opened.auditLogs}
                   sensorConfig={sensorConfig}
                   onOpenSensorSettings={() => setShowSensorSettings(true)}
                   selectedBatchId={selectedBatchId}
@@ -696,13 +777,13 @@ function MesWorkspace({
                 />
               )}
 
-              {activeTab === 'inventory' && (
+              {activeTab === 'inventory' && (history ? (
                 <InventoryView
                   ownerId={user.uid}
                   userRole={userRole}
                   materials={materials}
                   rawMaterials={rawMaterials}
-                  finishedGoods={finishedGoods}
+                  finishedGoods={history.finishedGoods}
                   wmsConfig={wmsConfig}
                   onOpenAdminSettings={() => {
                     setAdminInitialTab('rest');
@@ -710,7 +791,9 @@ function MesWorkspace({
                   }}
                   onNotify={showToast}
                 />
-              )}
+              ) : (
+                loadingHistory
+              ))}
 
               {activeTab === 'materials' && userRole === 'admin' && (
                 <MaterialsView
@@ -760,19 +843,21 @@ function MesWorkspace({
                 />
               )}
 
-              {activeTab === 'traceability' && (
+              {activeTab === 'traceability' && (history ? (
                 <TraceabilityView
-                  batches={batches}
+                  batches={history.batches}
                   rawMaterials={rawMaterials}
-                  finishedGoods={finishedGoods}
+                  finishedGoods={history.finishedGoods}
                   onOpenBatch={handleOpenBatch}
                   onOpenBatchReport={setReportBatchId}
                 />
-              )}
+              ) : (
+                loadingHistory
+              ))}
 
-              {activeTab === 'reports' && (
+              {activeTab === 'reports' && (history ? (
                 <MonthlyProductionReport
-                  batches={batches}
+                  batches={history.batches}
                   formulas={formulas}
                   productCategories={productCategories}
                   productionLines={productionLines}
@@ -783,7 +868,9 @@ function MesWorkspace({
                   onOpenBatchReport={setReportBatchId}
                   onNotify={showToast}
                 />
-              )}
+              ) : (
+                loadingHistory
+              ))}
             </>
           )}
         </main>
@@ -793,14 +880,14 @@ function MesWorkspace({
       {reportBatch && (
         <BatchReportModal
           batch={reportBatch}
-          allBatches={batches}
+          allBatches={reported.batches}
           onSwitchBatch={setReportBatchId}
           formulas={formulas}
           rawMaterials={rawMaterials}
-          finishedGoods={finishedGoods}
+          finishedGoods={reported.finishedGoods}
           sensors={liveSensors}
           batchCheckSpecs={batchCheckSpecs}
-          auditLogs={auditLogs}
+          auditLogs={reported.auditLogs}
           telemetryHistory={telemetryHistory}
           preparedBy={user.name || user.email || 'Plant Operator'}
           userRole={userRole}
@@ -829,8 +916,10 @@ function MesWorkspace({
           currentAccountId={user.accountId}
           wmsConfig={wmsConfig}
           rawMaterials={rawMaterials}
-          finishedGoods={finishedGoods}
-          workspaceBackup={{
+          historyError={historyError}
+          finishedGoods={history?.finishedGoods}
+          workspaceBackup={
+            history && {
             schemaVersion: 'mayralab-mes-backup-v1',
             exportedAt: new Date().toISOString(),
             plantOwnerUid: user.uid,
@@ -844,14 +933,15 @@ function MesWorkspace({
             formulas,
             materials,
             rawMaterials,
-            batches,
-            finishedGoods,
+            batches: history.batches,
+            finishedGoods: history.finishedGoods,
             batchCheckSpecs,
             batchCheckRecords,
             productionLines,
             sensors,
             auditLogs,
-          }}
+          }
+          }
           onOpenSensorSettings={() => setShowSensorSettings(true)}
           onClose={() => setShowAdminSettings(false)}
           onNotify={showToast}

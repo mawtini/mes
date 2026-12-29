@@ -86,6 +86,12 @@ import {
   setLotPriceDb,
   updateMaterialDb,
 } from './src/db/materials.ts';
+import {
+  getAllFinishedGoodsDb,
+  getBatchDetailDb,
+  getFullHistoryDb,
+  listBatchesDb,
+} from './src/db/batchList.ts';
 import { getApexWmsSyncStatus, kickApexWmsSync, startApexWmsSync } from './src/services/apexWmsSync.ts';
 
 // The person doing the action: their own account and role, with the plant's
@@ -872,6 +878,38 @@ async function startServer() {
       res.json({ ok: true });
     } catch (error: unknown) {
       handleRouteError(res, error, 'Failed to close batch');
+    }
+  });
+
+  app.get('/api/batches', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      res.json(await listBatchesDb(req.user!.uid, req.query));
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to load job orders');
+    }
+  });
+
+  app.get('/api/batches/:id', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      res.json(await getBatchDetailDb(req.user!.uid, String(req.params.id)));
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to load the job order');
+    }
+  });
+
+  app.get('/api/history', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      res.json(await getFullHistoryDb(req.user!.uid));
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to load all job orders');
+    }
+  });
+
+  app.get('/api/history/finished-goods', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      res.json({ finishedGoods: await getAllFinishedGoodsDb(req.user!.uid) });
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to load all finished goods');
     }
   });
 

@@ -24,6 +24,7 @@ import {
   type WmsConnectorConfig,
 } from '../types';
 import { ConvertLotModal, LotPriceModal } from './LotAdminModals';
+import { Pager, usePaged } from './Pager';
 import { MaterialPicker } from './MaterialPicker';
 import {
   emptyReceivingInspection,
@@ -230,6 +231,8 @@ export function InventoryView({
       );
     });
   }, [finishedGoods, search]);
+  const pagedRaw = usePaged(filteredRaw, `${search}|${categoryFilter}|${pendingOnly}`);
+  const pagedFg = usePaged(filteredFg, search);
 
   const pendingCount = rawMaterials.filter((l) => l.pricePending).length;
 
@@ -763,7 +766,7 @@ export function InventoryView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
-                {filteredRaw.map((lot) => {
+                {pagedRaw.pageRows.map((lot) => {
                   const expDays = lot.expiryDate ? daysUntil(lot.expiryDate) : null;
                   const failedItems = failedInspectionItems(lot);
                   return (
@@ -892,6 +895,7 @@ export function InventoryView({
               </tbody>
             </table>
           </div>
+          <Pager page={pagedRaw.page} total={pagedRaw.total} onPage={pagedRaw.setPage} />
         </div>
       ) : (
         <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
@@ -917,7 +921,7 @@ export function InventoryView({
                     </td>
                   </tr>
                 ) : (
-                  filteredFg.map((fg) => (
+                  pagedFg.pageRows.map((fg) => (
                     <tr key={fg.id} className="hover:bg-slate-50 transition-colors">
                       <td className="py-3 px-4">
                         <div className="font-mono text-xs font-semibold text-slate-900">
@@ -985,6 +989,7 @@ export function InventoryView({
               </tbody>
             </table>
           </div>
+          <Pager page={pagedFg.page} total={pagedFg.total} onPage={pagedFg.setPage} />
         </div>
       )}
 
