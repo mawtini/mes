@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BarChart3,
   Boxes,
+  CircleDollarSign,
   ClipboardCheck,
   ClipboardList,
   Cpu,
@@ -74,6 +75,7 @@ import { FormulasView } from './components/FormulasView';
 import { BatchCheckView } from './components/BatchCheckView';
 import { LinesMachinesView } from './components/LinesMachinesView';
 import { TraceabilityView } from './components/TraceabilityView';
+import { MaterialPricesView } from './components/MaterialPricesView';
 import { MaterialsView } from './components/MaterialsView';
 import { MonthlyProductionReport } from './components/MonthlyProductionReport';
 import { BatchReportModal } from './components/BatchReportModal';
@@ -84,6 +86,7 @@ const NAV_ITEMS: { id: ActiveTab; label: string; icon: typeof LayoutDashboard }[
   { id: 'batches', label: 'Batch Execution', icon: ClipboardList },
   { id: 'inventory', label: 'Lot Inventory', icon: Boxes },
   { id: 'materials', label: 'Raw Materials & Packaging', icon: Package },
+  { id: 'prices', label: 'Material Prices', icon: CircleDollarSign },
   { id: 'batch-check', label: 'Batch Check', icon: ClipboardCheck },
   { id: 'lines-machines', label: 'Line & Machine', icon: Settings2 },
   { id: 'formulas', label: 'Formulas & BOM', icon: FileSpreadsheet },
@@ -96,6 +99,7 @@ const TAB_TITLES: Record<ActiveTab, string> = {
   batches: 'Batch Manufacturing & 9-Step Execution',
   inventory: 'Raw Materials & Finished Goods Inventory',
   materials: 'Raw Materials & Packaging List',
+  prices: 'Material Prices per Month',
   'batch-check': 'Batch Check — Sauce, Syrup & Powder Condition Records',
   'lines-machines': 'Production Line & Machine Settings',
   formulas: 'Product Master & Versioned Formulas',
@@ -386,8 +390,8 @@ function MesWorkspace({
     }
   }
 
-  // Only Admin manages the materials list (also checked on the server).
-  const navItems = NAV_ITEMS.filter((item) => item.id !== 'materials' || userRole === 'admin');
+  // Only Admin manages the materials list and the prices (also checked on the server).
+  const navItems = NAV_ITEMS.filter((item) => !['materials', 'prices'].includes(item.id) || userRole === 'admin');
 
   function handleOpenBatch(batchId: string) {
     setSelectedBatchId(batchId);
@@ -801,6 +805,10 @@ function MesWorkspace({
                   rawMaterials={rawMaterials}
                   onNotify={showToast}
                 />
+              )}
+
+              {activeTab === 'prices' && userRole === 'admin' && (
+                <MaterialPricesView refreshKey={batches} onNotify={showToast} />
               )}
 
               {activeTab === 'batch-check' && (

@@ -21,6 +21,11 @@ import type {
   FinishedGoodLot,
   FinishedGoodShipment,
   FormulaBOM,
+  FormulaMonthCost,
+  MaterialPriceRow,
+  PriceImportResult,
+  PriceImportRow,
+  RecostResult,
   LineOperationalStatus,
   MachineParameterSetting,
   MaintenanceType,
@@ -57,7 +62,7 @@ export interface ClosedBatchOverrideInput {
 
 export const WORKSPACE_SYNC_EVENT = 'kettler:workspace-sync';
 
-function notifyWorkspaceChanged() {
+export function notifyWorkspaceChanged() {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(WORKSPACE_SYNC_EVENT));
   }
@@ -413,6 +418,40 @@ export async function saveMaterial(input: MaterialInput, materialId?: string): P
 export async function deleteMaterial(materialId: string): Promise<void> {
   await apiRequest(`/api/materials/${encodeURIComponent(materialId)}`, { method: 'DELETE' });
   notifyWorkspaceChanged();
+}
+
+export async function fetchMaterialPrices(
+  year: number
+): Promise<{ year: number; firstYear: number; rows: MaterialPriceRow[] }> {
+  return apiRequest(`/api/material-prices?year=${year}`);
+}
+
+/** Without `confirmed` nothing is saved: the answer says which batches would change. */
+export async function setMonthPrice(input: {
+  code: string;
+  month: string;
+  /** Empty = remove the correction. */
+  price: string;
+  confirmed: boolean;
+}): Promise<RecostResult> {
+  return apiRequest('/api/material-prices', { method: 'PUT', body: JSON.stringify(input) });
+}
+
+export async function importMonthPrices(input: {
+  rows: PriceImportRow[];
+  confirmed: boolean;
+}): Promise<PriceImportResult> {
+  return apiRequest('/api/material-prices/import', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchFormulaMonthCost(
+  formulaId: string,
+  month: string
+): Promise<FormulaMonthCost> {
+  return apiRequest(`/api/formulas/${encodeURIComponent(formulaId)}/cost?month=${month}`);
 }
 
 export async function importMaterials(

@@ -1,4 +1,11 @@
 import { loadRecentBatches } from './batchList.ts';
+import {
+  issuedMaterialCost,
+  lotPriceMonth,
+  recostBatch,
+  recostForLot,
+  recostForMaterials,
+} from './materialPrices.ts';
 import { and, asc, desc, eq, gt, ne, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
@@ -174,35 +181,41 @@ export async function writeAuditLogDb(entry: Parameters<typeof writeAuditLog>[1]
   await writeAuditLog(db, entry);
 }
 
-export async function writeAuditLog(
-  executor: DbOrTx,
-  entry: {
-    ownerId: string;
-    actor: ActorContext;
-    action: string;
-    entityType: string;
-    entityId: string;
-    batchId?: string;
-    oldValue?: unknown;
-    newValue?: unknown;
-    reason?: string;
-  }
-): Promise<void> {
-  await executor.insert(auditLogs).values({
-    id: makeSafeId('aud'),
-    ownerId: entry.ownerId,
-    actorUid: entry.actor.uid,
-    actorEmail: (entry.actor.email || 'operator@kettler.local').slice(0, 120),
-    actorName: (entry.actor.name || 'Plant User').slice(0, 100),
-    actorRole: entry.actor.role,
-    action: entry.action.slice(0, 80),
-    entityType: entry.entityType.slice(0, 40),
-    entityId: entry.entityId.slice(0, 120),
-    batchId: (entry.batchId || '').slice(0, 120),
-    oldValue: entry.oldValue ?? null,
-    newValue: entry.newValue ?? null,
-    reason: (entry.reason || '').trim().slice(0, 500),
-  });
+export interface AuditEntry {
+  ownerId: string;
+  actor: ActorContext;
+  action: string;
+  entityType: string;
+  entityId: string;
+  batchId?: string;
+  oldValue?: unknown;
+  newValue?: unknown;
+  reason?: string;
+}
+
+export async function writeAuditLog(executor: DbOrTx, entry: AuditEntry): Promise<void> {
+  await writeAuditLogs(executor, [entry]);
+}
+
+export async function writeAuditLogs(executor: DbOrTx, entries: AuditEntry[]): Promise<void> {
+  if (entries.length === 0) return;
+  await executor.insert(auditLogs).values(
+    entries.map((entry) => ({
+      id: makeSafeId('aud'),
+      ownerId: entry.ownerId,
+      actorUid: entry.actor.uid,
+      actorEmail: (entry.actor.email || 'operator@kettler.local').slice(0, 120),
+      actorName: (entry.actor.name || 'Plant User').slice(0, 100),
+      actorRole: entry.actor.role,
+      action: entry.action.slice(0, 80),
+      entityType: entry.entityType.slice(0, 40),
+      entityId: entry.entityId.slice(0, 120),
+      batchId: (entry.batchId || '').slice(0, 120),
+      oldValue: entry.oldValue ?? null,
+      newValue: entry.newValue ?? null,
+      reason: (entry.reason || '').trim().slice(0, 500),
+    }))
+  );
 }
 
 function assertClosedBatchEditable(
@@ -228,7 +241,7 @@ function assertClosedBatchEditable(
 }
 
 export function makeSafeId(prefix: string): string {
-  const rand = Math.random().toString(36).slice(2, 8);
+  const rand = Math.random().toString(36).slice(2, 12);
   return `${prefix}-${Date.now().toString(36)}-${rand}`.replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
@@ -1339,8 +1352,9 @@ export function recordQtyInLotUnit(
 }
 
 /**
- * Sets a lot's price and recalculates every batch that used the lot, including the cost
- * of its finished goods. Returns how many batches changed.
+ * Sets a lot's price. It becomes a price of the month the lot was received in, so every batch
+ * of that month on that used the material is recalculated (see materialPrices.ts), including
+ * the cost of its finished goods. Returns how many batches changed.
  */
 export async function applyLotUnitCost(
   tx: DbOrTx,
@@ -1354,59 +1368,8 @@ export async function applyLotUnitCost(
     .set({ unitCost, pricePending: false, updatedAt: new Date() })
     .where(and(eq(rawMaterials.id, lot.id), eq(rawMaterials.ownerId, ownerId)));
 
-  const usedBy = await tx
-    .select()
-    .from(batches)
-    .where(
-      and(
-        eq(batches.ownerId, ownerId),
-        sql`${batches.issuedMaterials} @> ${JSON.stringify([{ lotId: lot.id }])}::jsonb`
-      )
-    )
-    .for('update');
-
-  let changed = 0;
-  for (const batch of usedBy) {
-    const issuedMaterials = batch.issuedMaterials.map((m) =>
-      m.lotId === lot.id
-        ? { ...m, cost: Number((recordQtyInLotUnit(m.actualQty, m.unit, lot) * unitCost).toFixed(2)) }
-        : m
-    );
-    const materialCost = Number(issuedMaterials.reduce((sum, m) => sum + m.cost, 0).toFixed(2));
-    if (materialCost === batch.materialCost) continue;
-    const totalCost = materialCost + batch.laborCost + batch.overheadCost;
-    const denominator = batch.goodQty > 0 ? batch.goodQty : batch.plannedQty;
-    const batchUnitCost = denominator > 0 ? Number((totalCost / denominator).toFixed(2)) : 0;
-
-    await tx
-      .update(batches)
-      .set({ issuedMaterials, materialCost, unitCost: batchUnitCost, updatedAt: new Date() })
-      .where(eq(batches.id, batch.id));
-    await tx
-      .update(finishedGoods)
-      // Clearing the hash makes the ApexWMS sync send the lot again with its new cost.
-      .set({ unitCost: batchUnitCost, wmsSyncedHash: null, updatedAt: new Date() })
-      .where(
-        and(
-          eq(finishedGoods.batchId, batch.id),
-          eq(finishedGoods.ownerId, ownerId),
-          ne(finishedGoods.unitCost, batchUnitCost)
-        )
-      );
-    await writeAuditLog(tx, {
-      ownerId,
-      actor,
-      action: 'UPDATE_MATERIAL_PRICE',
-      entityType: 'batch',
-      entityId: batch.id,
-      batchId: batch.id,
-      oldValue: { materialCost: batch.materialCost, unitCost: batch.unitCost },
-      newValue: { materialCost, unitCost: batchUnitCost },
-      reason: `Price of ${lot.materialCode} (DO ${lot.lotNumber}) set to ${unitCost} per ${lot.unit}`,
-    });
-    changed++;
-  }
-  return changed;
+  const { updatedBatches } = await recostForLot(tx, ownerId, lot, lotPriceMonth(lot), actor);
+  return updatedBatches;
 }
 
 export async function replenishRawMaterialLotDb(
@@ -1445,7 +1408,8 @@ export async function adjustRawMaterialLotDb(
     supplier?: string;
     expiryDate?: string;
     storageZone?: string;
-  } & Partial<ReceivingInspectionInput>
+  } & Partial<ReceivingInspectionInput>,
+  actor: ActorContext = defaultActor(ownerId)
 ): Promise<RawMaterialLot> {
   try {
     const [existing] = await db
@@ -1522,7 +1486,8 @@ export async function adjustRawMaterialLotDb(
     }
 
     const status = deriveRawLotStatus(nextQty, nextReorder, nextExpiry);
-    const [updated] = await db
+    return await db.transaction(async (tx) => {
+    const [updated] = await tx
       .update(rawMaterials)
       .set({
         lotNumber: nextLotNumber,
@@ -1538,7 +1503,13 @@ export async function adjustRawMaterialLotDb(
       .where(and(eq(rawMaterials.id, lotId), eq(rawMaterials.ownerId, ownerId)))
       .returning();
 
+    // The received date decides which month the lot's price counts for.
+    const months = [lotPriceMonth(existing), lotPriceMonth(updated)].sort();
+    if (months[0] !== months[1] && !updated.pricePending) {
+      await recostForLot(tx, ownerId, updated, months[0], actor);
+    }
     return updated as unknown as RawMaterialLot;
+    });
   } catch (error) {
     console.error('Failed to adjust raw material lot:', error);
     if (error instanceof ValidationError) throw error;
@@ -1553,7 +1524,8 @@ export async function adjustRawMaterialLotDb(
 
 export async function deleteRawMaterialLotDb(
   ownerId: string,
-  lotId: string
+  lotId: string,
+  actor: ActorContext = defaultActor(ownerId)
 ): Promise<void> {
   try {
     const [existing] = await db
@@ -1579,9 +1551,14 @@ export async function deleteRawMaterialLotDb(
       );
     }
 
-    await db
-      .delete(rawMaterials)
-      .where(and(eq(rawMaterials.id, lotId), eq(rawMaterials.ownerId, ownerId)));
+    await db.transaction(async (tx) => {
+      await tx
+        .delete(rawMaterials)
+        .where(and(eq(rawMaterials.id, lotId), eq(rawMaterials.ownerId, ownerId)));
+      if (!existing.pricePending && existing.unitCost > 0) {
+        await recostForLot(tx, ownerId, existing, lotPriceMonth(existing), actor);
+      }
+    });
   } catch (error) {
     console.error('Failed to delete raw material lot:', error);
     const msg =
@@ -2022,6 +1999,11 @@ export async function updateBatchHeaderDb(
           : `Edited EBR header (${diff.changedLabels.join(', ')})`,
       });
 
+      if (nextHeader.plannedDate !== batch.plannedDate && !batch.productionDate) {
+        await recostBatch(tx, ownerId, batchId, effectiveActor);
+        const [recosted] = await tx.select().from(batches).where(eq(batches.id, batchId));
+        return recosted as unknown as ProductionBatch;
+      }
       return updated as unknown as ProductionBatch;
     });
   } catch (error) {
@@ -2396,7 +2378,7 @@ export async function issueMaterialLotDb(
             )
           : 0;
       const withinTolerance = Math.abs(variancePct) <= payload.tolerancePct;
-      const cost = Number((deductQtyInLotUnit * rawLot.unitCost).toFixed(2));
+      const cost = await issuedMaterialCost(tx, ownerId, batch, rawLot, deductQtyInLotUnit);
       const nowStamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
       const actorDisplayName = (payload.operatorName || effectiveActor.name).slice(0, 60);
 
@@ -2636,7 +2618,13 @@ export async function updateIssuedMaterialLotDb(
             )
           : 0;
       const withinTolerance = Math.abs(variancePct) <= payload.tolerancePct;
-      const cost = Number((nextDeductInLotUnit * nextRawLot.unitCost).toFixed(2));
+      const cost = await issuedMaterialCost(
+        tx,
+        ownerId,
+        batch,
+        nextRawLot,
+        nextDeductInLotUnit
+      );
       const nowStamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
       const actorDisplayName = (payload.operatorName || effectiveActor.name).slice(0, 60);
 
@@ -3673,6 +3661,7 @@ export async function reportBatchOutputDb(
             ? `Edited batch output (${diff.changedLabels.join(', ')})`
             : 'Reported finished output and loss reason codes',
       });
+      await recostBatch(tx, ownerId, batchId, effectiveActor);
     });
   } catch (error) {
     if (error instanceof ForbiddenError || error instanceof ValidationError) throw error;
@@ -6145,6 +6134,7 @@ export async function importWmsRawMaterialsDb(
         existingLots.map((l) => [lotKey(l.lotNumber, l.materialCode, l.batchNumber), l])
       );
 
+      const newlyPriced = new Set<string>();
       let createdCount = 0;
       let updatedCount = 0;
       let skippedCount = 0;
@@ -6262,10 +6252,19 @@ export async function importWmsRawMaterialsDb(
           };
           await tx.insert(rawMaterials).values(insertedLot);
           byLotNumber.set(key, insertedLot as typeof existingLots[number]);
+          if (importedCost > 0) newlyPriced.add(materialCode);
           createdCount += 1;
         }
       }
 
+      await recostForMaterials(
+        tx,
+        ownerId,
+        [...newlyPriced],
+        new Date().toISOString().slice(0, 7),
+        effectiveActor,
+        'Raw lots with prices imported'
+      );
       await writeAuditLog(tx, {
         ownerId,
         actor: effectiveActor,

@@ -76,6 +76,7 @@ export type ActiveTab =
   | 'batches'
   | 'inventory'
   | 'materials'
+  | 'prices'
   | 'batch-check'
   | 'lines-machines'
   | 'formulas'
@@ -243,6 +244,70 @@ export type MaterialInput = Pick<
 /** Stock and BOMs count raw materials in kg and packaging in pcs. */
 export function baseUnitFor(category: MaterialCategory): 'kg' | 'pcs' {
   return category === 'Packaging' ? 'pcs' : 'kg';
+}
+
+export interface MonthPrice {
+  /** YYYY-MM the price is from; earlier than the month shown when it is carried over. */
+  month: string;
+  /** Per kg (raw material) or pcs (packaging). */
+  price: number;
+  source: 'manual' | 'invoice' | 'import';
+  note: string;
+}
+
+export interface MaterialPriceRow {
+  code: string;
+  name: string;
+  category: MaterialCategory;
+  materialType: string;
+  unit: 'kg' | 'pcs';
+  /** Price in December of the year before. */
+  previous: MonthPrice | null;
+  /** January to December. */
+  months: (MonthPrice | null)[];
+}
+
+/** What a price change does to batches that are already made. */
+export interface RecostResult {
+  updatedBatches: number;
+  /** Finished-goods lots with a new unit cost: sent to ApexWMS again. */
+  updatedLots: number;
+  costBefore: number;
+  costAfter: number;
+}
+
+export interface PriceImportRow {
+  code: string;
+  /** YYYY-MM -> price */
+  prices: Record<string, number>;
+}
+
+export interface PriceImportResult extends RecostResult {
+  materials: number;
+  prices: number;
+  /** Not in Raw Materials & Packaging, so left out. */
+  unknownCodes: string[];
+}
+
+export interface FormulaMonthCost {
+  month: string;
+  lines: {
+    code: string;
+    name: string;
+    quantity: number;
+    unit: string;
+    priceUnit: 'kg' | 'pcs';
+    price: number | null;
+    priceMonth: string | null;
+    cost: number | null;
+  }[];
+  materialCost: number;
+  laborCost: number;
+  overheadCost: number;
+  totalCost: number;
+  outputQty: number;
+  outputUnit: string;
+  cartonQty: number | null;
 }
 
 export interface RawMaterialLot {

@@ -53,7 +53,16 @@ There are no automated tests in this repo, so test each change by hand at localh
 - **Admin role only** (the Manager signs in with an Admin account): the materials list, prices, converting old lots
   to kg/pcs, and importing raw lots. Other roles see prices but can't change them.
 - **Prices come later, from the invoice:** new lots have `price_pending`. `applyLotUnitCost()` saves the price and
-  recalculates every batch and finished-goods lot that used the lot. Always change a lot's price through it.
+  recalculates the batches it affects. Always change a lot's price through it.
+- **Batches are costed at the month's price** (`src/db/materialPrices.ts`), not the price of the lot used. The month is
+  the production date (planned date before Step 6). Price of a month: Admin's correction → latest invoice received that
+  month → imported price list → last earlier month. No price at all: the lot's own price. Anything that changes a price
+  or a batch's month must call `recostBatches()` (or a helper there); it also sends changed lots to ApexWMS again.
+  Admin sees how many batches change before saving a correction or import. The Material Prices tab is Admin only.
+- **Many job orders:** the workspace (`/api/workspace`, reloaded after every save) only holds open job orders and the
+  latest 300 finished ones. For all of them use `src/db/batchList.ts` (`/api/batches`, `/api/history`), and never
+  count or total the `batches` prop as if it were complete.
+- Text sizes are set in `src/index.css` (`@theme`). Don't use sizes below `text-xs`, or grey lighter than `slate-500`.
 - Never commit `.env`, backups (`*.bak`, `*.dump`), `pgpass.conf` or passwords. They are in `.gitignore`.
 - Don't run `npm audit fix --force`.
 - One commit per change, with a clear message. **Say clearly when a change needs `npm run db:push`**, because

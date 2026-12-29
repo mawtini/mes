@@ -142,6 +142,29 @@ export const materials = pgTable(
   (t) => [unique('materials_owner_code_unique').on(t.ownerId, t.code)]
 );
 
+/** Monthly price of a material per kg / pcs. Invoice prices come from the raw lots themselves. */
+export const materialPrices = pgTable(
+  'material_prices',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id')
+      .references(() => users.uid, { onDelete: 'cascade' })
+      .notNull(),
+    materialCode: text('material_code').notNull(),
+    /** YYYY-MM */
+    month: text('month').notNull(),
+    /** Corrected by an Admin: used before the invoice price. */
+    manualPrice: doublePrecision('manual_price'),
+    /** From the imported price list: used when the month has no invoice price. */
+    importedPrice: doublePrecision('imported_price'),
+    updatedBy: text('updated_by').notNull().default(''),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [
+    unique('material_prices_owner_code_month_unique').on(t.ownerId, t.materialCode, t.month),
+  ]
+);
+
 export const rawMaterials = pgTable('raw_materials', {
   id: text('id').primaryKey(),
   ownerId: text('owner_id')

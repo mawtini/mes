@@ -24,6 +24,7 @@ import {
   type RawMaterialLot,
 } from '../types.ts';
 import { areUnitsCompatible, convertQuantity } from '../utils/units.ts';
+import { lotPriceMonth, recostForLot } from './materialPrices.ts';
 
 function assertAdmin(actor: ActorContext, what: string): void {
   if (actor.role !== 'admin') throw new ForbiddenError(`Only an Admin can ${what}.`);
@@ -446,6 +447,10 @@ export async function convertLotToBaseUnitDb(
       },
       reason: `Converted lot ${lot.lotNumber}: 1 ${lot.unit} = ${factor} ${base}`,
     });
+    // In kg / pcs its price counts as a monthly price.
+    if (!updated.pricePending && updated.unitCost > 0) {
+      await recostForLot(tx, ownerId, updated, lotPriceMonth(updated), actor);
+    }
     return updated as unknown as RawMaterialLot;
   });
 }

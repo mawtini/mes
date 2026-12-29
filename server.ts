@@ -87,6 +87,12 @@ import {
   updateMaterialDb,
 } from './src/db/materials.ts';
 import {
+  getFormulaMonthCostDb,
+  getMaterialPricesDb,
+  importMonthPricesDb,
+  setMonthPriceDb,
+} from './src/db/materialPrices.ts';
+import {
   getAllFinishedGoodsDb,
   getBatchDetailDb,
   getFullHistoryDb,
@@ -483,6 +489,46 @@ async function startServer() {
     }
   });
 
+  // Monthly prices and formula costs: Admin only (checked in src/db/materialPrices.ts).
+  // Without `confirmed: true` a change is only tried, to show which batches it would change.
+  app.get('/api/material-prices', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const actor = await resolveActor(req);
+      res.json(await getMaterialPricesDb(req.user!.uid, req.query.year, actor));
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to load the monthly prices');
+    }
+  });
+
+  app.put('/api/material-prices', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      res.json(await setMonthPriceDb(req.user!.uid, req.body || {}, await resolveActor(req)));
+      if (req.body?.confirmed === true) kickApexWmsSync();
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to save the price');
+    }
+  });
+
+  app.post('/api/material-prices/import', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      res.json(await importMonthPricesDb(req.user!.uid, req.body || {}, await resolveActor(req)));
+      if (req.body?.confirmed === true) kickApexWmsSync();
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to import the prices');
+    }
+  });
+
+  app.get('/api/formulas/:id/cost', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const actor = await resolveActor(req);
+      res.json(
+        await getFormulaMonthCostDb(req.user!.uid, String(req.params.id), req.query.month, actor)
+      );
+    } catch (error: unknown) {
+      handleRouteError(res, error, 'Failed to work out the formula cost');
+    }
+  });
+
   // Price from the invoice, and converting older lots to kg / pcs: Admin only.
   app.patch('/api/raw-materials/:id/price', requireAuth, async (req: AuthRequest, res) => {
     try {
@@ -566,7 +612,8 @@ async function startServer() {
       const lot = await adjustRawMaterialLotDb(
         req.user!.uid,
         String(req.params.id),
-        req.body
+        req.body,
+        await resolveActor(req)
       );
       res.json({ lot });
     } catch (error: unknown) {
@@ -639,7 +686,11 @@ async function startServer() {
 
   app.delete('/api/raw-materials/:id', requireAuth, async (req: AuthRequest, res) => {
     try {
-      await deleteRawMaterialLotDb(req.user!.uid, String(req.params.id));
+      await deleteRawMaterialLotDb(
+        req.user!.uid,
+        String(req.params.id),
+        await resolveActor(req)
+      );
       res.json({ ok: true });
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Failed to delete raw lot';

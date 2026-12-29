@@ -51,6 +51,7 @@ import {
 } from '../utils/formulaCsv';
 import { triggerBrowserDownload } from '../services/wmsConnector';
 import { Pager, usePaged } from './Pager';
+import { FormulaCostPanel } from './FormulaCostPanel';
 import { FormulaCsvImportModal, isValidShelfLife } from './FormulaCsvImportModal';
 
 interface FormulasViewProps {
@@ -1258,6 +1259,10 @@ export function FormulasView({
                   </table>
                 </div>
               </div>
+
+              {userRole === 'admin' && !isMasked && (
+                <FormulaCostPanel formula={selectedFormula} refreshKey={rawMaterials} />
+              )}
 
               {/* Recipe Process Parameter Specs (Preset Category + All Editable Parameters) */}
               <div className="p-5 space-y-3">
