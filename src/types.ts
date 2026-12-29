@@ -440,8 +440,12 @@ export interface ProcessCheckRecord {
 export interface ProductionBatch {
   id: string;
   ownerId: string;
+  /** Job order number, made by the MES. */
   batchNumber: string;
+  /** Batch number typed by staff in Step 6; ApexWMS shows it as the batch number. */
   lotNumber: string;
+  /** Actual production date (YYYY-MM-DD) from Step 6. Empty until it is entered. */
+  productionDate?: string;
   formulaId: string;
   formulaVersion: string;
   sku: string;

@@ -924,7 +924,7 @@ export function InventoryView({
                           {fg.lotNumber}
                         </div>
                         <div className="font-mono text-[11px] text-slate-500">
-                          Batch {fg.batchNumber}
+                          Job order {fg.batchNumber}
                         </div>
                       </td>
                       <td className="py-3 px-4">

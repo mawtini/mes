@@ -400,7 +400,7 @@ export function TraceabilityView({
             </div>
             {serverTrace && (
               <span className="font-mono text-xs text-slate-500">
-                Batch {serverTrace.batch.batchNumber} · {serverTrace.batch.sku} (
+                Job order {serverTrace.batch.batchNumber} · {serverTrace.batch.sku} (
                 {serverTrace.batch.formulaVersion})
               </span>
             )}
@@ -476,7 +476,7 @@ export function TraceabilityView({
                           {fg.lotNumber}
                         </span>{' '}
                         <span className="text-slate-500">
-                          → Batch {fg.batchNumber} ({fg.productName})
+                          → Job order {fg.batchNumber} ({fg.productName})
                         </span>
                       </div>
                       <button

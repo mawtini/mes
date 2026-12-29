@@ -7,8 +7,9 @@ export interface AuditFieldChange {
 
 export const AUDIT_FIELD_LABELS: Record<string, string> = {
   // Batch Identity & Header
-  batchNumber: 'Batch No.',
-  lotNumber: 'Lot No.',
+  batchNumber: 'Job Order No.',
+  lotNumber: 'Batch / Lot No.',
+  productionDate: 'Production Date',
   formulaVersion: 'Recipe Version',
   sku: 'SKU',
   productName: 'Product',

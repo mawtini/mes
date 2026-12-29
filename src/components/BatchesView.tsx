@@ -41,7 +41,9 @@ import { buildDefaultRecipeProcessParameters } from '../data/seedData';
 import { hasFeaturePermission } from '../services/permissions';
 import {
   calculateBomAvailability,
+  calculateExpiryDate,
   formatCurrency,
+  localTodayIso,
 } from '../utils/units';
 import { useSensorAdapter } from '../hooks/useSensorAdapter';
 import { SensorAdapterBanner } from './SensorAdapterBanner';
@@ -344,6 +346,8 @@ export function BatchesView({
   const [outGood, setOutGood] = useState('');
   const [outMassQty, setOutMassQty] = useState('');
   const [outMassUnit, setOutMassUnit] = useState<'kg' | 'L'>('kg');
+  const [outLotNumber, setOutLotNumber] = useState('');
+  const [outProductionDate, setOutProductionDate] = useState('');
   const [outPackSize, setOutPackSize] = useState('');
   const [outRejected, setOutRejected] = useState('14');
   const [outSample, setOutSample] = useState('6');
@@ -503,6 +507,9 @@ export function BatchesView({
   }, [selectedBatchIdForReset, selectedBatchCheckCount]);
 
   function syncOutputFormFromBatch(b: ProductionBatch, formula?: FormulaBOM) {
+    // Without a production date, the number is an old automatic code: ask for the real one.
+    setOutLotNumber(b.finishedGoodId || b.productionDate ? b.lotNumber : '');
+    setOutProductionDate(b.productionDate || '');
     setOutPackSize(b.packSize || formula?.packSize || '');
     if (b.goodQty > 0) {
       setOutGood(String(b.goodQty));
@@ -763,8 +770,8 @@ export function BatchesView({
     if (!selectedBatch) return;
     setBusy(true);
     try {
-      const lot = await releaseWorkOrder(selectedBatch, batches.length);
-      onNotify(`Batch ${selectedBatch.batchNumber} released with lot ${lot}`);
+      await releaseWorkOrder(selectedBatch, batches.length);
+      onNotify(`Job order ${selectedBatch.batchNumber} released to production.`);
     } finally {
       setBusy(false);
     }
@@ -1386,6 +1393,8 @@ export function BatchesView({
     setBusy(true);
     try {
       await reportBatchOutput(selectedBatch, {
+        lotNumber: outLotNumber.trim(),
+        productionDate: outProductionDate,
         goodQty,
         outputMassQty,
         outputMassUnit: outMassUnit,
@@ -1400,7 +1409,7 @@ export function BatchesView({
       });
       setEditingOutput(false);
       onNotify(
-        `Output reported (${goodQty} ${selectedBatch.outputUnit} / ${outputMassQty} ${outMassUnit}).`
+        `Output reported for batch ${outLotNumber.trim()} (${goodQty} ${selectedBatch.outputUnit} / ${outputMassQty} ${outMassUnit}).`
       );
     } catch (error) {
       onNotify(
@@ -1691,7 +1700,9 @@ export function BatchesView({
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono">
-                        {selectedBatch.lotNumber || 'Lot unassigned'}
+                        {selectedBatch.lotNumber
+                          ? `Batch ${selectedBatch.lotNumber}`
+                          : 'Batch no. entered in Step 6'}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>
@@ -3929,6 +3940,68 @@ export function BatchesView({
                         </span>
                       </div>
                     )}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div>
+                        <label
+                          htmlFor="out-lot-number"
+                          className="block text-[11px] text-slate-600 mb-1"
+                        >
+                          Batch Number *
+                        </label>
+                        <input
+                          id="out-lot-number"
+                          type="text"
+                          required
+                          maxLength={64}
+                          autoComplete="off"
+                          disabled={Boolean(selectedBatch.finishedGoodId)}
+                          value={outLotNumber}
+                          onChange={(e) => setOutLotNumber(e.target.value)}
+                          placeholder="As printed on the pack"
+                          className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs font-mono bg-white disabled:bg-slate-100"
+                        />
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          {selectedBatch.finishedGoodId
+                            ? 'Locked: this lot is already posted.'
+                            : 'Shown in ApexWMS. Cannot be changed after QC Pass.'}
+                        </p>
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="out-production-date"
+                          className="block text-[11px] text-slate-600 mb-1"
+                        >
+                          Production Date *
+                        </label>
+                        <input
+                          id="out-production-date"
+                          type="date"
+                          required={!selectedBatch.finishedGoodId || Boolean(selectedBatch.productionDate)}
+                          max={localTodayIso()}
+                          value={outProductionDate}
+                          onChange={(e) => setOutProductionDate(e.target.value)}
+                          className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs font-mono bg-white"
+                        />
+                        {selectedBatch.finishedGoodId && (
+                          <p className="mt-1 text-[11px] text-slate-500">
+                            After a change here, save QC Pass again to update ApexWMS.
+                          </p>
+                        )}
+                      </div>
+                      <div>
+                        <div className="text-[11px] text-slate-600 mb-1">Expiry Date</div>
+                        <div className="py-1.5 text-xs font-mono text-slate-900">
+                          {outProductionDate && selectedFormula
+                            ? calculateExpiryDate(outProductionDate, selectedFormula.shelfLifeDays)
+                            : linkedFinishedGood?.expiryDate || '—'}
+                        </div>
+                        {selectedFormula && (
+                          <p className="mt-1 text-[11px] text-slate-500">
+                            Production date + {selectedFormula.shelfLifeDays} days shelf life
+                          </p>
+                        )}
+                      </div>
+                    </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
                       <div>
                         <label className="block text-[11px] text-slate-500 mb-1">
@@ -4561,13 +4634,13 @@ export function BatchesView({
                 </div>
                 <div className="border border-slate-200 rounded-md p-3 bg-[#F7F8FA] text-xs space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-slate-500">Finished Product Lot:</span>
+                    <span className="text-slate-500">Finished Product Batch:</span>
                     <span className="font-mono font-semibold text-slate-900">
                       {linkedFinishedGood
                         ? `${linkedFinishedGood.lotNumber} (${linkedFinishedGood.quantityProduced} ${linkedFinishedGood.unit} · ${linkedFinishedGood.warehouseZone})`
                         : selectedBatch.lotNumber
                           ? `${selectedBatch.lotNumber} (Pending FG release)`
-                          : 'Not yet generated'}
+                          : 'Not entered yet'}
                     </span>
                   </div>
                   {selectedBatch.issuedMaterials.length === 0 ? (

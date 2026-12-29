@@ -96,7 +96,8 @@ import {
   convertQuantity,
   deriveRawLotStatus,
   evaluateSensorStatus,
-  generateBatchAndLotNumbers,
+  generateJobOrderNumber,
+  localTodayIso,
 } from '../utils/units.ts';
 
 export interface ActorContext {
@@ -1636,11 +1637,7 @@ export async function createWorkOrderDb(
 
     const batchId = makeSafeId('bat');
     const plannedQty = Math.max(1, Number(input.plannedQty));
-    const { batchNumber } = generateBatchAndLotNumbers(
-      formula.sku,
-      input.lineName,
-      existingBatches.length
-    );
+    const batchNumber = generateJobOrderNumber(existingBatches.length);
     const scaleFactor =
       formula.standardBatchSize > 0 ? plannedQty / formula.standardBatchSize : 1;
     const plannedDate = input.plannedDate.slice(0, 32);
@@ -2122,34 +2119,21 @@ export async function releaseWorkOrderDb(
   ownerId: string,
   batchId: string,
   actor?: ActorContext
-): Promise<string> {
+): Promise<void> {
   const effectiveActor = actor || defaultActor(ownerId);
   try {
     assertActorPermission(effectiveActor, 'planReleaseJobOrders', 'release job orders to production');
-    return await db.transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       const [batch] = await tx
         .select()
         .from(batches)
         .where(and(eq(batches.id, batchId), eq(batches.ownerId, ownerId)));
       if (!batch) throw new ValidationError('Batch not found.');
 
-      const existingBatches = await tx
-        .select({ id: batches.id })
-        .from(batches)
-        .where(eq(batches.ownerId, ownerId));
-
-      const { lotNumber } = generateBatchAndLotNumbers(
-        batch.sku,
-        batch.lineName,
-        existingBatches.length
-      );
-      const assignedLot = batch.lotNumber || lotNumber;
-
       await tx
         .update(batches)
         .set({
           status: 'Released',
-          lotNumber: assignedLot,
           availabilityChecked: true,
           updatedAt: new Date(),
         })
@@ -2158,12 +2142,10 @@ export async function releaseWorkOrderDb(
       const releaseDiff = computeFieldDiff(
         {
           status: batch.status,
-          lotNumber: batch.lotNumber,
           availabilityChecked: batch.availabilityChecked,
         },
         {
           status: 'Released',
-          lotNumber: assignedLot,
           availabilityChecked: true,
         }
       );
@@ -2179,8 +2161,6 @@ export async function releaseWorkOrderDb(
         newValue: releaseDiff.newValue,
         reason: 'Job order released to floor',
       });
-
-      return assignedLot;
     });
   } catch (error) {
     if (error instanceof ForbiddenError || error instanceof ValidationError) throw error;
@@ -3442,10 +3422,91 @@ export async function deleteProcessCheckDb(
   }
 }
 
+const MISSING_BATCH_NUMBER =
+  'Enter the batch number and production date in Step 6 (Edit Reported Output) first.';
+
+/**
+ * Checks the batch number and production date typed in Step 6.
+ * The number is what ApexWMS uses to recognise a lot, so it must be unique, and it is
+ * locked after QC Pass: a new number would arrive in ApexWMS as a second lot.
+ */
+async function resolveBatchIdentity(
+  tx: DbOrTx,
+  batch: typeof batches.$inferSelect,
+  input: { lotNumber?: string; productionDate?: string }
+): Promise<{ lotNumber: string; productionDate: string }> {
+  const posted = Boolean(batch.finishedGoodId);
+  const lotNumber = String(input.lotNumber ?? batch.lotNumber).trim().replace(/\s+/g, ' ');
+  const productionDate = String(input.productionDate ?? batch.productionDate).trim();
+
+  if (!lotNumber) throw new ValidationError('Enter the batch number.');
+  if (lotNumber.length > 64) {
+    throw new ValidationError('The batch number can have at most 64 characters.');
+  }
+  if (posted && lotNumber !== batch.lotNumber) {
+    throw new ValidationError(
+      `The batch number can't be changed after QC Pass: ApexWMS already has this lot as ${batch.lotNumber}.`
+    );
+  }
+
+  // Lots posted before this field existed have no production date and keep their old dates.
+  if (productionDate || !posted || batch.productionDate) {
+    const parsed = new Date(`${productionDate}T00:00:00Z`);
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(productionDate) ||
+      Number.isNaN(parsed.getTime()) ||
+      parsed.toISOString().slice(0, 10) !== productionDate
+    ) {
+      throw new ValidationError('Enter a valid production date.');
+    }
+    if (productionDate > localTodayIso()) {
+      throw new ValidationError("The production date can't be in the future.");
+    }
+  }
+
+  if (!posted) {
+    // One check at a time, so two people can't save the same number at the same moment.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('mes-batch-number'))`);
+    const [usedBatch] = await tx
+      .select({ jobOrder: batches.batchNumber })
+      .from(batches)
+      .where(
+        and(
+          eq(batches.ownerId, batch.ownerId),
+          ne(batches.id, batch.id),
+          sql`lower(${batches.lotNumber}) = lower(${lotNumber})`
+        )
+      )
+      .limit(1);
+    const [usedLot] = await tx
+      .select({ jobOrder: finishedGoods.batchNumber })
+      .from(finishedGoods)
+      .where(
+        and(
+          eq(finishedGoods.ownerId, batch.ownerId),
+          ne(finishedGoods.batchId, batch.id),
+          sql`lower(${finishedGoods.lotNumber}) = lower(${lotNumber})`
+        )
+      )
+      .limit(1);
+    const used = usedBatch || usedLot;
+    if (used) {
+      throw new ValidationError(
+        `Batch number ${lotNumber} is already used by job order ${used.jobOrder}. Every execution needs its own number.`
+      );
+    }
+  }
+  return { lotNumber, productionDate };
+}
+
 export async function reportBatchOutputDb(
   ownerId: string,
   batchId: string,
   output: {
+    /** Batch number typed by staff. */
+    lotNumber?: string;
+    /** Actual production date, YYYY-MM-DD. */
+    productionDate?: string;
     goodQty: number;
     outputMassQty?: number;
     outputMassUnit?: string;
@@ -3484,6 +3545,7 @@ export async function reportBatchOutputDb(
         );
       }
 
+      const { lotNumber, productionDate } = await resolveBatchIdentity(tx, batch, output);
       const goodQty = Math.max(0, Number(output.goodQty));
       const rejectedQty = Math.max(0, Number(output.rejectedQty) || 0);
       const sampleQty = Math.max(0, Number(output.sampleQty) || 0);
@@ -3545,6 +3607,8 @@ export async function reportBatchOutputDb(
 
       const oldOutput: Record<string, unknown> = {
         status: batch.status,
+        lotNumber: batch.lotNumber,
+        productionDate: batch.productionDate,
         goodQty: batch.goodQty,
         outputMassQty: batch.outputMassQty,
         outputMassUnit: batch.outputMassUnit,
@@ -3565,6 +3629,8 @@ export async function reportBatchOutputDb(
           batch.status === 'Closed' || batch.status === 'QC Review' || batch.status === 'QC Hold'
             ? batch.status
             : 'Completed',
+        lotNumber,
+        productionDate,
         goodQty,
         outputMassQty,
         outputMassUnit,
@@ -3644,6 +3710,9 @@ export async function startQcReviewDb(
       if (!batch) throw new ValidationError('Batch not found.');
       if (batch.status === 'Closed') {
         throw new ForbiddenError('Batch is Closed and locked.');
+      }
+      if (!batch.finishedGoodId && (!batch.lotNumber || !batch.productionDate)) {
+        throw new ValidationError(MISSING_BATCH_NUMBER);
       }
 
       await tx
@@ -3824,16 +3893,20 @@ export async function executeQcDecisionDb(
         return null;
       }
 
+      if (!batch.finishedGoodId && (!batch.lotNumber || !batch.productionDate)) {
+        throw new ValidationError(MISSING_BATCH_NUMBER);
+      }
+
       const [formula] = await tx
         .select()
         .from(formulas)
         .where(and(eq(formulas.id, batch.formulaId), eq(formulas.ownerId, ownerId)));
 
-      const todayIso = new Date().toISOString().slice(0, 10);
       const shelfLifeDays = formula?.shelfLifeDays ?? 180;
-      const expiryDate = calculateExpiryDate(todayIso, shelfLifeDays);
+      const productionDate = batch.productionDate;
+      const expiryDate = calculateExpiryDate(productionDate, shelfLifeDays);
       const fgId = batch.finishedGoodId || makeSafeId('fg');
-      const lotNumber = batch.lotNumber || `LOT-${batch.batchNumber}`;
+      const lotNumber = batch.lotNumber;
 
       await tx
         .insert(finishedGoods)
@@ -3848,7 +3921,7 @@ export async function executeQcDecisionDb(
           quantityProduced: batch.goodQty,
           quantityAvailable: batch.goodQty,
           unit: batch.outputUnit,
-          productionDate: todayIso,
+          productionDate,
           expiryDate,
           qcStatus: 'Released',
           warehouseZone: targetZone,
@@ -3860,6 +3933,8 @@ export async function executeQcDecisionDb(
           set: {
             quantityProduced: batch.goodQty,
             quantityAvailable: batch.goodQty,
+            // Empty on lots posted before Step 6 asked for it: those keep their dates.
+            ...(productionDate ? { productionDate, expiryDate } : {}),
             warehouseZone: targetZone,
             unitCost: batch.unitCost,
             updatedAt: new Date(),

@@ -694,8 +694,8 @@ async function startServer() {
   app.post('/api/batches/:id/release', requireAuth, async (req: AuthRequest, res) => {
     try {
       const actor = await resolveActor(req);
-      const lotNumber = await releaseWorkOrderDb(req.user!.uid, String(req.params.id), actor);
-      res.json({ lotNumber });
+      await releaseWorkOrderDb(req.user!.uid, String(req.params.id), actor);
+      res.json({ ok: true });
     } catch (error: unknown) {
       handleRouteError(res, error, 'Failed to release job order');
     }

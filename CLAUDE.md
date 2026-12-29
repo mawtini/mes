@@ -32,6 +32,11 @@ There are no automated tests in this repo, so test each change by hand at localh
   60 s (md5 fingerprint, errors in `finished_goods.wms_sync_error`). The trigger is QC Pass, not "Released".
   Cost is not in the fingerprint: when it changes, only that lot's `wms_synced_hash` is cleared, so it is sent again.
   MES output unit must match the ApexWMS SKU unit; there is no conversion. SKU codes are the same in both.
+- **Batch number:** staff type it in Step 6 (Report Output) with the actual production date. It is saved in
+  `batches.lot_number` / `finished_goods.lot_number`, and ApexWMS shows it as the batch number and uses it to recognise
+  the lot. So it must be unique per execution (checked on the server) and is locked after QC Pass: a changed number
+  would arrive in ApexWMS as a second lot. `batch_number` is the automatic **job order** number (`B-YYMMDD-NNN`).
+  Expiry date = production date + the formula's shelf life. QC Pass is refused while either field is empty.
 - Keep the browser "WMS REST Connector" (`src/services/wmsConnector.ts`) OFF in Admin Settings; the server-side
   sync is the one in use.
 - Sign-in is local (`src/services/localAuth.ts`): username + password, scrypt hashes, 12 h sessions, one shared

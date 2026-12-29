@@ -142,22 +142,21 @@ export function calculateExpiryDate(productionDateIso: string, shelfLifeDays: nu
   return base.toISOString().slice(0, 10);
 }
 
-export function generateBatchAndLotNumbers(
-  sku: string,
-  lineName: string,
-  existingCount: number
-): { batchNumber: string; lotNumber: string } {
+export function generateJobOrderNumber(existingCount: number): string {
   const now = new Date();
   const yy = String(now.getFullYear()).slice(-2);
   const mm = String(now.getMonth() + 1).padStart(2, '0');
   const dd = String(now.getDate()).padStart(2, '0');
   const seq = String(existingCount + 1).padStart(3, '0');
-  const lineCode = lineName.replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || 'L1';
-  const skuCode = sku.replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase();
-  return {
-    batchNumber: `B-${yy}${mm}${dd}-${seq}`,
-    lotNumber: `LOT-${yy}${mm}${dd}-${lineCode}-${skuCode}-${seq}`,
-  };
+  return `B-${yy}${mm}${dd}-${seq}`;
+}
+
+/** Today in local time as YYYY-MM-DD (toISOString() would give the UTC date). */
+export function localTodayIso(): string {
+  const now = new Date();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${mm}-${dd}`;
 }
 
 export function evaluateSensorStatus(

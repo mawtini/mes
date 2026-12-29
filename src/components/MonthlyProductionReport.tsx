@@ -2252,7 +2252,7 @@ export function MonthlyProductionReport({
                           {batch.batchNumber}
                         </div>
                         <div className="font-mono text-[11px] text-slate-500">
-                          {batch.lotNumber || 'Pending lot'}
+                          {batch.lotNumber || 'Batch no. not entered'}
                         </div>
                       </td>
                       <td className="py-3 px-4">

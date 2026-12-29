@@ -208,7 +208,7 @@ export function generateBatchCompliancePdf(payload: BatchReportPayload): string 
       3: { cellWidth: 57 },
     },
     body: [
-      ['Batch Number', batch.batchNumber, 'Traceable Lot #', batch.lotNumber || 'Pending Release'],
+      ['Job Order No.', batch.batchNumber, 'Batch Number', batch.lotNumber || 'Not entered yet'],
       ['Product Name', batch.productName, 'SKU / Version', `${batch.sku} (${batch.formulaVersion})`],
       [
         'Line / Equipment',
@@ -700,7 +700,7 @@ export function generateBatchCompliancePdf(payload: BatchReportPayload): string 
         finishedGood?.warehouseZone || '—',
       ],
       [
-        'FG Lot / Expiry',
+        'FG Batch / Expiry',
         finishedGood ? `${finishedGood.lotNumber} · Exp ${finishedGood.expiryDate}` : '—',
         'Customer Shipments',
         finishedGood && finishedGood.shipments.length > 0

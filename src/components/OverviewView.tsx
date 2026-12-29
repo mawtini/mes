@@ -490,7 +490,7 @@ export function OverviewView({
                       {batch.batchNumber}
                     </div>
                     <div className="font-mono text-[11px] text-slate-500">
-                      {batch.lotNumber || 'Lot pending release'}
+                      {batch.lotNumber || 'Batch no. not entered'}
                     </div>
                   </td>
                   <td className="py-3 px-4">

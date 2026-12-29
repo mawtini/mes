@@ -494,13 +494,9 @@ export async function runAvailabilityCheck(
 export async function releaseWorkOrder(
   batch: ProductionBatch,
   _existingBatchCount: number
-): Promise<string> {
-  const res = await apiRequest<{ lotNumber: string }>(
-    `/api/batches/${encodeURIComponent(batch.id)}/release`,
-    { method: 'POST' }
-  );
+): Promise<void> {
+  await apiRequest(`/api/batches/${encodeURIComponent(batch.id)}/release`, { method: 'POST' });
   notifyWorkspaceChanged();
-  return res.lotNumber;
 }
 
 export async function allocateMaterialLotToBatch(
@@ -615,6 +611,8 @@ export async function deleteBatchProcessCheck(
 export async function reportBatchOutput(
   batch: ProductionBatch,
   output: {
+    lotNumber: string;
+    productionDate: string;
     goodQty: number;
     outputMassQty?: number;
     outputMassUnit?: string;

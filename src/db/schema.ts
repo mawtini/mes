@@ -217,8 +217,12 @@ export const batches = pgTable('batches', {
   ownerId: text('owner_id')
     .references(() => users.uid, { onDelete: 'cascade' })
     .notNull(),
+  /** Job order number, made by the MES (B-261229-001). */
   batchNumber: text('batch_number').notNull(),
+  /** Batch number typed by staff in Step 6. ApexWMS shows it as the batch number. */
   lotNumber: text('lot_number').notNull().default(''),
+  /** Actual production date (YYYY-MM-DD) from Step 6. The expiry date counts from it. */
+  productionDate: text('production_date').notNull().default(''),
   formulaId: text('formula_id')
     .references(() => formulas.id)
     .notNull(),

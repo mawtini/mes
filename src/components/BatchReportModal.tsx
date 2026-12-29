@@ -314,15 +314,15 @@ export function BatchReportModal({
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 border-y border-slate-200 py-3.5 text-xs">
                 <div>
-                  <div className="text-slate-500">Batch Number</div>
+                  <div className="text-slate-500">Job Order No.</div>
                   <div className="mt-0.5 font-mono font-semibold text-slate-900">
                     {batch.batchNumber}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Traceable Lot #</div>
+                  <div className="text-slate-500">Batch Number</div>
                   <div className="mt-0.5 font-mono font-semibold text-slate-900">
-                    {batch.lotNumber || 'Pending Release'}
+                    {batch.lotNumber || 'Not entered yet'}
                   </div>
                 </div>
                 <div>
