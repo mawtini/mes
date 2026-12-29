@@ -349,11 +349,11 @@ export function BatchesView({
   const [outLotNumber, setOutLotNumber] = useState('');
   const [outProductionDate, setOutProductionDate] = useState('');
   const [outPackSize, setOutPackSize] = useState('');
-  const [outRejected, setOutRejected] = useState('14');
-  const [outSample, setOutSample] = useState('6');
+  const [outRejected, setOutRejected] = useState('');
+  const [outSample, setOutSample] = useState('');
   const [outRework, setOutRework] = useState('0');
   const [outByProduct, setOutByProduct] = useState('0');
-  const [outWasteKg, setOutWasteKg] = useState('6.5');
+  const [outWasteKg, setOutWasteKg] = useState('');
   const [outRejectReason, setOutRejectReason] = useState('SEAL-DEFECT');
   const [outReworkReason, setOutReworkReason] = useState('REWORK-BLENDING');
   const [outByProductReason, setOutByProductReason] = useState('TRIM-BYPRODUCT');
@@ -530,11 +530,11 @@ export function BatchesView({
       setOutGood('');
       setOutMassQty('');
       setOutMassUnit('kg');
-      setOutRejected('14');
-      setOutSample('6');
+      setOutRejected('');
+      setOutSample('');
       setOutRework('0');
       setOutByProduct('0');
-      setOutWasteKg('6.5');
+      setOutWasteKg('');
     }
   }
 
@@ -4055,10 +4055,12 @@ export function BatchesView({
                       </div>
                       <div>
                         <label className="block text-[11px] text-slate-500 mb-1">
-                          Rejected
+                          Rejected *
                         </label>
                         <input
                           type="number"
+                          required
+                          min="0"
                           value={outRejected}
                           onChange={(e) => setOutRejected(e.target.value)}
                           className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs font-mono bg-white"
@@ -4066,10 +4068,12 @@ export function BatchesView({
                       </div>
                       <div>
                         <label className="block text-[11px] text-slate-500 mb-1">
-                          QC Samples
+                          QC Samples *
                         </label>
                         <input
                           type="number"
+                          required
+                          min="0"
                           value={outSample}
                           onChange={(e) => setOutSample(e.target.value)}
                           className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs font-mono bg-white"
@@ -4100,11 +4104,13 @@ export function BatchesView({
                       </div>
                       <div>
                         <label className="block text-[11px] text-slate-500 mb-1">
-                          Waste (kg)
+                          Waste (kg) *
                         </label>
                         <input
                           type="number"
                           step="0.1"
+                          required
+                          min="0"
                           value={outWasteKg}
                           onChange={(e) => setOutWasteKg(e.target.value)}
                           className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs font-mono bg-white"
