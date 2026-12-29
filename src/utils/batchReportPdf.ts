@@ -153,7 +153,7 @@ export function generateBatchCompliancePdf(payload: BatchReportPayload): string 
   doc.setFontSize(8.5);
   doc.setTextColor(203, 213, 225);
   doc.text(
-    `Manufacturing Execution System   |   Document ID: ${reportDocId}   |   Generated: ${generatedIso}`,
+    `Document ID: ${reportDocId}   |   Generated: ${generatedIso}`,
     marginX,
     18.5
   );
