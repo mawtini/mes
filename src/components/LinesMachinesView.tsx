@@ -18,7 +18,6 @@ import {
 import type {
   BatchCheckProductCategory,
   LineOperationalStatus,
-  MachineCategory,
   MachineParameterSetting,
   ProductionBatch,
   ProductionLineMachine,
@@ -59,8 +58,8 @@ const DEFAULT_PRODUCT_CATEGORIES: BatchCheckProductCategory[] = [
   'Powder',
 ];
 
-const MACHINE_CATEGORIES: MachineCategory[] = [
-  'Thermal Kettle',
+/** Suggestions only: any category can be typed. */
+const MACHINE_CATEGORY_SUGGESTIONS = [
   'Pasteurizer / Beverage',
   'Filling & Sealing',
   'Dry Blending / Powder',
@@ -219,7 +218,7 @@ export function LinesMachinesView({
   const [lineName, setLineName] = useState('');
   const [machineName, setMachineName] = useState('');
   const [machineModel, setMachineModel] = useState('');
-  const [category, setCategory] = useState<MachineCategory>('Thermal Kettle');
+  const [category, setCategory] = useState('');
   const [supportedProductTypes, setSupportedProductTypes] = useState<
     BatchCheckProductCategory[]
   >(['Sauce']);
@@ -573,7 +572,7 @@ export function LinesMachinesView({
     setLineName('');
     setMachineName('');
     setMachineModel('');
-    setCategory('Thermal Kettle');
+    setCategory('');
     setSupportedProductTypes([availableCategories[0] || 'Sauce']);
     setStatus(availableStatuses[0] || 'Active');
     setBatchCapacity('1000');
@@ -976,7 +975,7 @@ export function LinesMachinesView({
                     type="text"
                     value={probeName}
                     onChange={(e) => setProbeName(e.target.value)}
-                    placeholder="Kettle Jacket Core RTD"
+                    placeholder="Core Temperature Probe"
                     className="w-full border border-slate-200 bg-white rounded px-2.5 py-1.5 text-xs"
                     required
                   />
@@ -1278,7 +1277,7 @@ export function LinesMachinesView({
                   type="text"
                   value={lineName}
                   onChange={(e) => setLineName(e.target.value)}
-                  placeholder="Kettle Line 5"
+                  placeholder="Production Line 5"
                   className="w-full border border-slate-200 rounded px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-teal-600"
                   required
                 />
@@ -1291,7 +1290,7 @@ export function LinesMachinesView({
                   type="text"
                   value={machineName}
                   onChange={(e) => setMachineName(e.target.value)}
-                  placeholder="1200L Vacuum Kettle"
+                  placeholder="1200L Vacuum Mixer"
                   className="w-full border border-slate-200 rounded px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-teal-600"
                   required
                 />
@@ -1304,7 +1303,7 @@ export function LinesMachinesView({
                   type="text"
                   value={machineModel}
                   onChange={(e) => setMachineModel(e.target.value)}
-                  placeholder="KTL-1200V"
+                  placeholder="MIX-1200V"
                   className="w-full border border-slate-200 rounded px-3 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:border-teal-600"
                 />
               </div>
@@ -1313,19 +1312,23 @@ export function LinesMachinesView({
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Equipment Category
+                  Equipment Category *
                 </label>
-                <select
+                <input
+                  type="text"
+                  required
+                  maxLength={60}
+                  list="machine-categories"
                   value={category}
-                  onChange={(e) => setCategory(e.target.value as MachineCategory)}
+                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="Type the equipment category"
                   className="w-full border border-slate-200 rounded px-3 py-2 text-xs bg-white text-slate-800 focus:outline-none focus:border-teal-600"
-                >
-                  {MACHINE_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
+                />
+                <datalist id="machine-categories">
+                  {MACHINE_CATEGORY_SUGGESTIONS.map((c) => (
+                    <option key={c} value={c} />
                   ))}
-                </select>
+                </datalist>
               </div>
 
               <div>

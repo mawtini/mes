@@ -285,8 +285,8 @@ export function BatchesView({
   const [newPlannedDate, setNewPlannedDate] = useState(
     new Date().toISOString().slice(0, 10)
   );
-  const [newLineName, setNewLineName] = useState('Kettle Line 1');
-  const [newEquipmentName, setNewEquipmentName] = useState('Kettle Line 1 · High-Shear Vat');
+  const [newLineName, setNewLineName] = useState('');
+  const [newEquipmentName, setNewEquipmentName] = useState('');
   const [newTeam, setNewTeam] = useState('Shift A · Thermal Crew');
   const [newShift, setNewShift] = useState('Shift A (06:00–14:00)');
   const [newPlannedStartAt, setNewPlannedStartAt] = useState(
@@ -615,7 +615,7 @@ export function BatchesView({
 
   function openHeaderEditor() {
     if (!selectedBatch) return;
-    setHdrLineName(selectedBatch.lineName || 'Kettle Line 1');
+    setHdrLineName(selectedBatch.lineName);
     setHdrEquipment(selectedBatch.equipmentName || selectedBatch.lineName);
     setHdrPackSize(selectedBatch.packSize || selectedFormula?.packSize || '');
     setHdrPlannedQty(String(selectedBatch.plannedQty));
@@ -713,6 +713,23 @@ export function BatchesView({
     }
   }
 
+  /** A typed line that is set up in Lines & Machines also fills in its equipment and crew. */
+  function applyKnownLine() {
+    const typed = newLineName.trim().toLowerCase();
+    const known = productionLines.find((l) => l.lineName.trim().toLowerCase() === typed);
+    if (!known) return;
+    setNewLineName(known.lineName);
+    const equipmentOf = (l: ProductionLineMachine) =>
+      `${l.lineName} · ${l.machineModel || l.machineName}`;
+    // Keep equipment the user typed; replace only an empty box or another line's equipment.
+    if (newEquipmentName.trim() && !productionLines.some((l) => equipmentOf(l) === newEquipmentName)) {
+      return;
+    }
+    if (newEquipmentName === equipmentOf(known)) return;
+    setNewEquipmentName(equipmentOf(known));
+    if (known.defaultCrew) setNewTeam(known.defaultCrew);
+  }
+
   async function handleCreateWorkOrder(e: React.FormEvent) {
     e.preventDefault();
     const formula =
@@ -724,7 +741,7 @@ export function BatchesView({
         formula,
         plannedQty: Number(newPlannedQty) || formula.standardBatchSize,
         plannedDate: newPlannedDate,
-        lineName: newLineName,
+        lineName: newLineName.trim(),
         equipmentName: newEquipmentName,
         assignedTeam: newTeam,
         shift: newShift,
@@ -742,6 +759,8 @@ export function BatchesView({
       setShowCreateModal(false);
       onSelectBatch(id);
       onNotify(`Job order planned for ${formula.productName}`);
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : 'Unable to create the job order.');
     } finally {
       setBusy(false);
     }
@@ -1492,6 +1511,13 @@ export function BatchesView({
 
   return (
     <div className="space-y-5">
+      {/* Suggestions for the typed production line boxes */}
+      <datalist id="production-line-names">
+        {Array.from(new Set(productionLines.map((l) => l.lineName))).map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
+
       {/* Toolbar: Segmented Filter + Search + Plan Button */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto max-w-full">
@@ -1884,22 +1910,15 @@ export function BatchesView({
                         <label className="block text-[11px] text-slate-500 mb-1">
                           Production Line
                         </label>
-                        <select
+                        <input
+                          type="text"
+                          required
+                          maxLength={80}
+                          list="production-line-names"
                           value={hdrLineName}
                           onChange={(e) => setHdrLineName(e.target.value)}
                           className="w-full border border-slate-200 rounded px-2.5 py-1.5 text-xs bg-white"
-                        >
-                          {Array.from(
-                            new Set([
-                              ...productionLines.map((l) => l.lineName),
-                              hdrLineName || 'Kettle Line 1',
-                            ])
-                          ).map((ln) => (
-                            <option key={ln} value={ln}>
-                              {ln}
-                            </option>
-                          ))}
-                        </select>
+                        />
                       </div>
                       <div>
                         <label className="block text-[11px] text-slate-500 mb-1">
@@ -4974,41 +4993,19 @@ export function BatchesView({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Production Line / Machine
+                    Production Line / Machine *
                   </label>
-                  <select
+                  <input
+                    type="text"
+                    required
+                    maxLength={80}
+                    list="production-line-names"
                     value={newLineName}
-                    onChange={(e) => {
-                      const nextName = e.target.value;
-                      setNewLineName(nextName);
-                      const matched = productionLines.find(
-                        (l) => l.lineName === nextName
-                      );
-                      if (matched) {
-                        setNewEquipmentName(
-                          `${matched.lineName} · ${matched.machineModel || 'Kettle Unit'}`
-                        );
-                        if (matched.defaultCrew) {
-                          setNewTeam(matched.defaultCrew);
-                        }
-                      }
-                    }}
+                    onChange={(e) => setNewLineName(e.target.value)}
+                    onBlur={applyKnownLine}
+                    placeholder="Type the production line"
                     className="w-full border border-slate-200 rounded-md px-3 py-2 text-sm bg-white"
-                  >
-                    {productionLines.length > 0 ? (
-                      productionLines.map((line) => (
-                        <option key={line.id} value={line.lineName}>
-                          {line.lineName} ({line.status})
-                        </option>
-                      ))
-                    ) : (
-                      <>
-                        <option value="Kettle Line 1">Kettle Line 1</option>
-                        <option value="Kettle Line 2">Kettle Line 2</option>
-                        <option value="Beverage Line 3">Beverage Line 3</option>
-                      </>
-                    )}
-                  </select>
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">

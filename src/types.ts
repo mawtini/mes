@@ -657,13 +657,6 @@ export interface BatchCheckRecord {
 
 export type LineOperationalStatus = string;
 
-export type MachineCategory =
-  | 'Thermal Kettle'
-  | 'Pasteurizer / Beverage'
-  | 'Filling & Sealing'
-  | 'Dry Blending / Powder'
-  | 'Cooling / Retort';
-
 export interface MachineParameterSetting {
   id: string;
   parameterName: string;
@@ -681,7 +674,8 @@ export interface ProductionLineMachine {
   lineName: string;
   machineName: string;
   machineModel: string;
-  category: MachineCategory;
+  /** Typed by the user. */
+  category: string;
   supportedProductTypes: BatchCheckProductCategory[];
   status: LineOperationalStatus;
   batchCapacity: number;

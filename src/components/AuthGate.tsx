@@ -80,7 +80,7 @@ export function AuthGate({ onSignedIn }: { onSignedIn: (user: SessionUser) => vo
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">Live HACCP Sensors</h2>
                 <p className="mt-1 text-sm text-slate-600">
-                  Monitor kettles, pasteurizers, blast chillers, and cold rooms with live safe-band
+                  Monitor cookers, pasteurizers, blast chillers, and cold rooms with live safe-band
                   drift alerts.
                 </p>
               </div>

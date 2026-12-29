@@ -90,7 +90,7 @@ const DEFAULT_ROUTING_STEPS: RoutingStep[] = [
     targetBrix: null,
     targetPh: 4.5,
     targetWeightG: null,
-    equipment: 'Kettle Line 1',
+    equipment: '',
   },
   {
     stepNumber: 2,
@@ -1346,7 +1346,7 @@ export function FormulasView({
                           <td className="py-2.5 px-3 font-medium text-slate-900">
                             {step.stepNumber}. {step.name}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-600">{step.equipment}</td>
+                          <td className="py-2.5 px-3 text-slate-600">{step.equipment || '—'}</td>
                           <td className="py-2.5 px-3 text-right font-mono tabular-nums">
                             {step.targetDurationMin} min
                           </td>

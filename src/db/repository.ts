@@ -58,7 +58,6 @@ import type {
   FormulaBOM,
   IssuedMaterialRecord,
   LineOperationalStatus,
-  MachineCategory,
   MachineParameterSetting,
   MaintenanceType,
   MaterialCategory,
@@ -1629,6 +1628,9 @@ export async function createWorkOrderDb(
       .from(formulas)
       .where(and(eq(formulas.id, input.formulaId), eq(formulas.ownerId, ownerId)));
     if (!formula) throw new ValidationError('Selected formula not found.');
+    if (!String(input.lineName || '').trim()) {
+      throw new ValidationError('Enter the production line.');
+    }
 
     const existingBatches = await db
       .select({ id: batches.id })
@@ -5654,7 +5656,7 @@ export async function upsertProductionLineDb(
     lineName: string;
     machineName: string;
     machineModel: string;
-    category: MachineCategory;
+    category: string;
     supportedProductTypes: BatchCheckProductCategory[];
     status: LineOperationalStatus;
     batchCapacity: number;
@@ -5678,16 +5680,8 @@ export async function upsertProductionLineDb(
       throw new Error('Line code, line name, and machine name are required.');
     }
 
-    const validCategories: MachineCategory[] = [
-      'Thermal Kettle',
-      'Pasteurizer / Beverage',
-      'Filling & Sealing',
-      'Dry Blending / Powder',
-      'Cooling / Retort',
-    ];
-    const category: MachineCategory = validCategories.includes(input.category)
-      ? input.category
-      : 'Thermal Kettle';
+    const category = (input.category || '').trim().slice(0, 60);
+    if (!category) throw new Error('Equipment category is required.');
 
     const status: LineOperationalStatus =
       (input.status || '').trim().slice(0, 40) || 'Active';

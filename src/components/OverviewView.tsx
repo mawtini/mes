@@ -224,7 +224,7 @@ export function OverviewView({
                 Hot-Line Thermal Telemetry (°C)
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Live probe feed for kettles, pasteurizers, and retort vessels
+                Live probe feed for cookers, pasteurizers, and retort vessels
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">

@@ -19,7 +19,6 @@ import type {
   FinishedGoodShipment,
   FormulaBOM,
   LineOperationalStatus,
-  MachineCategory,
   MachineParameterSetting,
   MaintenanceType,
   MaterialCategory,
@@ -887,7 +886,7 @@ export async function saveProductionLine(payload: {
   lineName: string;
   machineName: string;
   machineModel: string;
-  category: MachineCategory;
+  category: string;
   supportedProductTypes: BatchCheckProductCategory[];
   status: LineOperationalStatus;
   batchCapacity: number;

@@ -378,7 +378,7 @@ export function MonthlyProductionReport({
               type="text"
               value={managementNotes}
               onChange={(e) => setManagementNotes(e.target.value)}
-              placeholder="e.g., Kettle Line 2 filler calibration scheduled before December peak run..."
+              placeholder="e.g., Production Line 2 filler calibration scheduled before December peak run..."
               className="w-full min-h-[40px] px-3 text-xs bg-white border border-slate-200 rounded-md text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600"
             />
           </div>
